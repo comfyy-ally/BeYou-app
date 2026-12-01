@@ -314,7 +314,6 @@
     const auth = firebase.auth();
     const db = firebase.firestore();
 
-    // Form data storage across steps
     let regData = {
       dob: "",
       fullName: "",
@@ -371,7 +370,6 @@
       }
 
       try {
-        // Check if username already exists in Firestore
         const querySnapshot = await db.collection("users").where("username", "==", usernameInput).get();
         if (!querySnapshot.empty) {
           showError("This username is already taken. Please choose another one.");
@@ -406,11 +404,9 @@
       regData.password = password;
 
       try {
-        // 1. Create Firebase Auth user
         const userCredential = await auth.createUserWithEmailAndPassword(regData.email, regData.password);
         const user = userCredential.user;
 
-        // 2. Save user details in Firestore
         await db.collection("users").doc(user.uid).set({
           uid: user.uid,
           dob: regData.dob,
@@ -420,10 +416,8 @@
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
 
-        // 3. Send email verification link
         await user.sendEmailVerification();
 
-        // 4. Move to step 5 (Verification Notice)
         document.querySelectorAll(".reg-step").forEach(s => s.classList.remove("active"));
         document.getElementById("step5").classList.add("active");
 
