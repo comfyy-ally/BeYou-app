@@ -170,23 +170,6 @@
 
     .google-btn:active { transform: scale(0.97); }
 
-    .divider {
-      display: flex;
-      align-items: center;
-      text-align: center;
-      color: #61285c;
-      font-size: 12px;
-      font-weight: 700;
-      margin: 12px 0;
-    }
-    .divider::before, .divider::after {
-      content: '';
-      flex: 1;
-      border-bottom: 1px solid rgba(97, 40, 92, 0.25);
-    }
-    .divider:not(:empty)::before { margin-right: 10px; }
-    .divider:not(:empty)::after { margin-left: 10px; }
-
     .switch-link { color: #3d123b; font-size: 14px; font-weight: 600; text-decoration: none; }
     .switch-link span { color: #ff1a9c; font-weight: 800; text-decoration: underline; }
     .error-msg { color: #b30000; font-size: 13px; font-weight: 700; margin-bottom: 12px; display: none; }
@@ -212,10 +195,10 @@
 
     <div class="error-msg" id="errorMsg"></div>
 
-    <!-- STEP 1: Date of Birth (or Fast Google Sign-Up) -->
+    <!-- STEP 1: Google Sign-In & Profile Setup -->
     <div class="reg-step active" id="step1">
       <div class="step-title">Create your account</div>
-      <div class="step-subtitle">Fast sign-up or enter your birthday</div>
+      <div class="step-subtitle">Secure, instant sign-up with Google</div>
 
       <button type="button" class="google-btn" onclick="signUpWithGoogle()">
         <svg width="20" height="20" viewBox="0 0 48 48">
@@ -226,65 +209,17 @@
         </svg>
         Continue with Google
       </button>
+    </div>
 
-      <div class="divider">OR USE PHONE NUMBER</div>
-
+    <!-- STEP 2: Date of Birth & Username -->
+    <div class="reg-step" id="step2">
+      <div class="step-title">Almost done!</div>
+      <div class="step-subtitle">Complete your profile details</div>
       <div class="form-group">
         <input type="date" id="dobInput" class="form-input" required>
       </div>
-      <button type="button" class="action-btn" onclick="nextStep(1)">Next</button>
-    </div>
-
-    <!-- STEP 2: Full Name -->
-    <div class="reg-step" id="step2">
-      <div class="step-title">What's your name?</div>
-      <div class="step-subtitle">Step 2 of 5</div>
       <div class="form-group">
-        <input type="text" id="fullNameInput" class="form-input" placeholder="Real Full Name" required>
-      </div>
-      <button type="button" class="action-btn" onclick="nextStep(2)">Next</button>
-    </div>
-
-    <!-- STEP 3: Unique Username -->
-    <div class="reg-step" id="step3">
-      <div class="step-title">Choose your username</div>
-      <div class="step-subtitle">Finalizing your profile</div>
-      <div class="form-group">
-        <input type="text" id="usernameInput" class="form-input" placeholder="Unique Username" required>
-      </div>
-      <button type="button" class="action-btn" onclick="validateUsernameAndNext()">Next</button>
-    </div>
-
-    <!-- STEP 4: Phone Number -->
-    <div class="reg-step" id="step4">
-      <div class="step-title">Enter your mobile number</div>
-      <div class="step-subtitle">Step 4 of 5</div>
-      <div class="form-group">
-        <input type="tel" id="phoneInput" class="form-input" placeholder="+27 12 345 6789" required>
-      </div>
-      <div id="recaptcha-container"></div>
-      <button type="button" class="action-btn" onclick="sendPhoneVerificationCode()">Send SMS Code</button>
-    </div>
-
-    <!-- STEP 5: SMS Code Verification -->
-    <div class="reg-step" id="step5">
-      <div class="step-title">Verify SMS Code</div>
-      <div class="step-subtitle">Step 5 of 5</div>
-      <div class="form-group">
-        <input type="text" id="smsCodeInput" class="form-input" placeholder="6-digit SMS Code" maxlength="6" required>
-      </div>
-      <button type="button" class="action-btn" onclick="verifySmsCodeAndComplete()">Verify & Complete</button>
-    </div>
-
-    <!-- GOOGLE EXTRA STEP: DOB & Username for Google Users -->
-    <div class="reg-step" id="googleProfileStep">
-      <div class="step-title">Finish your TexUs Profile</div>
-      <div class="step-subtitle">Just two quick details</div>
-      <div class="form-group">
-        <input type="date" id="googleDobInput" class="form-input" required>
-      </div>
-      <div class="form-group">
-        <input type="text" id="googleUsernameInput" class="form-input" placeholder="Choose a Unique Username" required>
+        <input type="text" id="usernameInput" class="form-input" placeholder="Choose a Unique Username" required>
       </div>
       <button type="button" class="action-btn" onclick="completeGoogleRegistration()">Enter TexUs</button>
     </div>
@@ -309,8 +244,6 @@
     const auth = firebase.auth();
     const db = firebase.firestore();
 
-    let regData = { dob: "", fullName: "", username: "", phone: "" };
-    let confirmationResultGlobal = null;
     let googleUserGlobal = null;
 
     function showError(msg) {
@@ -323,9 +256,6 @@
       document.getElementById("errorMsg").style.display = "none";
     }
 
-    /* =========================
-       GOOGLE SIGN-UP FLOW
-    ========================== */
     async function signUpWithGoogle() {
       hideError();
       const provider = new firebase.auth.GoogleAuthProvider();
@@ -334,7 +264,6 @@
         const result = await auth.signInWithPopup(provider);
         const user = result.user;
 
-        // Check if user already has a profile in Firestore
         const existingDoc = await db.collection("users").doc(user.uid).get();
         if (existingDoc.exists && existingDoc.data().username) {
           localStorage.setItem("texus_username", existingDoc.data().username);
@@ -342,10 +271,9 @@
           return;
         }
 
-        // Otherwise ask for DOB and Unique Username
         googleUserGlobal = user;
         document.querySelectorAll(".reg-step").forEach(s => s.classList.remove("active"));
-        document.getElementById("googleProfileStep").classList.add("active");
+        document.getElementById("step2").classList.add("active");
       } catch (err) {
         console.error("Google sign-in error:", err);
         showError(err.message);
@@ -354,8 +282,8 @@
 
     async function completeGoogleRegistration() {
       hideError();
-      const dob = document.getElementById("googleDobInput").value;
-      const username = document.getElementById("googleUsernameInput").value.trim().toLowerCase();
+      const dob = document.getElementById("dobInput").value;
+      const username = document.getElementById("usernameInput").value.trim().toLowerCase();
 
       if (!dob) return showError("Please select your date of birth.");
       if (!username || username.length < 3) return showError("Username must be at least 3 characters.");
@@ -378,84 +306,8 @@
         localStorage.setItem("texus_username", username);
         window.location.replace("dashboard.html");
       } catch (err) {
-        console.error("Google profile save error:", err);
+        console.error("Profile save error:", err);
         showError(err.message);
-      }
-    }
-
-    /* =========================
-       PHONE NUMBER SIGN-UP FLOW
-    ========================== */
-    function nextStep(current) {
-      hideError();
-      if (current === 1) {
-        regData.dob = document.getElementById("dobInput").value;
-        if (!regData.dob) return showError("Please select your date of birth.");
-      } else if (current === 2) {
-        regData.fullName = document.getElementById("fullNameInput").value.trim();
-        if (!regData.fullName) return showError("Please enter your full name.");
-      }
-      document.querySelectorAll(".reg-step").forEach(s => s.classList.remove("active"));
-      document.getElementById("step" + (current + 1)).classList.add("active");
-    }
-
-    async function validateUsernameAndNext() {
-      hideError();
-      const usernameInput = document.getElementById("usernameInput").value.trim().toLowerCase();
-      if (!usernameInput || usernameInput.length < 3) return showError("Username must be at least 3 characters.");
-
-      try {
-        const snap = await db.collection("users").where("username", "==", usernameInput).get();
-        if (!snap.empty) return showError("This username is already taken.");
-        regData.username = usernameInput;
-        document.querySelectorAll(".reg-step").forEach(s => s.classList.remove("active"));
-        document.getElementById("step4").classList.add("active");
-
-        window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', { 'size': 'invisible' });
-      } catch (err) {
-        showError("Error validating username.");
-      }
-    }
-
-    async function sendPhoneVerificationCode() {
-      hideError();
-      const phone = document.getElementById("phoneInput").value.trim();
-      if (!phone) return showError("Please enter a valid phone number with country code.");
-      regData.phone = phone;
-
-      try {
-        const appVerifier = window.recaptchaVerifier;
-        confirmationResultGlobal = await auth.signInWithPhoneNumber(regData.phone, appVerifier);
-        document.querySelectorAll(".reg-step").forEach(s => s.classList.remove("active"));
-        document.getElementById("step5").classList.add("active");
-      } catch (err) {
-        showError(err.message);
-      }
-    }
-
-    async function verifySmsCodeAndComplete() {
-      hideError();
-      const code = document.getElementById("smsCodeInput").value.trim();
-      if (!code) return showError("Please enter the SMS code.");
-
-      try {
-        const result = await confirmationResultGlobal.confirm(code);
-        const user = result.user;
-
-        await db.collection("users").doc(user.uid).set({
-          uid: user.uid,
-          dob: regData.dob,
-          fullName: regData.fullName,
-          username: regData.username,
-          phone: regData.phone,
-          verified: true,
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-
-        localStorage.setItem("texus_username", regData.username);
-        window.location.replace("dashboard.html");
-      } catch (err) {
-        showError("Invalid verification code. Please try again.");
       }
     }
   </script>
