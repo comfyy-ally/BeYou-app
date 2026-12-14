@@ -252,7 +252,7 @@
     .reels-list {
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 20px;
     }
 
     .post-card {
@@ -266,6 +266,122 @@
     .post-card.highlighted-reel {
       border: 2px solid #ff1a9c;
       box-shadow: 0 10px 28px rgba(217, 0, 126, 0.28);
+    }
+
+    .reel-card {
+      position: relative;
+      background: #140213;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(120, 0, 70, 0.35);
+    }
+
+    .reel-top-overlay {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .reel-author-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px 6px 6px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.24);
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #ffffff;
+    }
+
+    .reel-author-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    .reel-author-handle {
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .reel-video-box {
+      width: 100%;
+      min-height: 440px;
+      max-height: 640px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #120210;
+    }
+
+    .reel-video-player {
+      width: 100%;
+      max-height: 640px;
+      display: block;
+      background: #120210;
+      object-fit: contain;
+    }
+
+    /* Right-side vertical Reels action rail */
+    .reel-right-rail {
+      position: absolute;
+      right: 14px;
+      bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      z-index: 6;
+    }
+
+    .reel-rail-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .reel-rail-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.28), rgba(255, 160, 225, 0.16));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #ffffff;
+      font-size: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .reel-rail-btn:active { transform: scale(0.92); }
+
+    .reel-rail-btn.liked {
+      background: linear-gradient(135deg, rgba(255, 26, 156, 0.85), rgba(217, 0, 126, 0.85));
+      border-color: #ffffff;
+    }
+
+    .reel-rail-count {
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
     }
 
     .post-top {
@@ -299,13 +415,14 @@
       justify-content: center;
       box-shadow: 0 4px 12px rgba(217, 0, 126, 0.3);
       transition: transform 0.15s ease;
+      pointer-events: auto;
     }
 
     .follow-plus-btn:active { transform: scale(0.92); }
 
     .follow-plus-btn.following {
-      background: rgba(255, 26, 156, 0.14);
-      color: #b30077;
+      background: rgba(255, 26, 156, 0.18);
+      color: #ffffff;
       font-size: 14px;
       box-shadow: none;
     }
@@ -328,14 +445,6 @@
     }
 
     .post-media-video {
-      background: #120210;
-      object-fit: contain;
-    }
-
-    .reel-video-player {
-      width: 100%;
-      max-height: 620px;
-      display: block;
       background: #120210;
       object-fit: contain;
     }
@@ -382,6 +491,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .like-btn,
@@ -398,10 +508,45 @@
       gap: 5px;
     }
 
+    .like-btn.liked {
+      background: linear-gradient(135deg, #ff1a9c, #d9007e);
+      color: #ffffff;
+    }
+
     .post-time {
       font-size: 11px;
       font-weight: 600;
       color: #7a3e74;
+    }
+
+    /* Comments Modal */
+    .comments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+
+    .comment-item {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #ffffff;
+      border-radius: 16px;
+      padding: 10px 12px;
+    }
+
+    .comment-author {
+      font-size: 12px;
+      font-weight: 800;
+      color: #b30077;
+      margin-bottom: 2px;
+    }
+
+    .comment-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1f0521;
     }
 
     /* Share Action Sheet Modal */
@@ -1073,17 +1218,36 @@
     </section>
   </div>
 
+  <!-- COMMENTS MODAL -->
+  <div class="share-modal-backdrop" id="commentsModal" onclick="if (event.target === this) closeCommentsModal();">
+    <div class="share-sheet">
+      <div class="share-sheet-header">
+        <span class="share-sheet-title" id="commentsModalTitle">Comments</span>
+        <button type="button" class="secondary-btn" onclick="closeCommentsModal()">✕</button>
+      </div>
+
+      <div class="comments-list" id="commentsModalList">
+        <div class="empty-state">No comments yet.</div>
+      </div>
+
+      <form id="commentForm" onsubmit="submitComment(event)" style="display:flex; gap:8px;">
+        <input type="text" id="commentInput" class="glass-input" placeholder="Add a comment..." autocomplete="off" required style="margin-bottom:0;">
+        <button type="submit" class="primary-btn">Post</button>
+      </form>
+    </div>
+  </div>
+
   <!-- SHARE ACTION SHEET MODAL -->
   <div class="share-modal-backdrop" id="shareModal" onclick="if (event.target === this) closeShareModal();">
     <div class="share-sheet">
       <div class="share-sheet-header">
-        <span class="share-sheet-title">Share Post</span>
+        <span class="share-sheet-title">Share</span>
         <button type="button" class="secondary-btn" onclick="closeShareModal()">✕</button>
       </div>
 
-      <button type="button" class="share-option-btn" onclick="copySharePostLink()">
-        <span>🔗</span>
-        <span>Copy Link</span>
+      <button type="button" class="share-option-btn" id="saveVideoOptionBtn" onclick="saveSelectedVideo()">
+        <span>💾</span>
+        <span>Save Video</span>
       </button>
 
       <button type="button" class="share-option-btn" onclick="reshareSelectedPost()">
@@ -1097,6 +1261,11 @@
       </button>
 
       <div class="share-friends-picker" id="shareFriendsPicker"></div>
+
+      <button type="button" class="share-option-btn" onclick="copySharePostLink()">
+        <span>🔗</span>
+        <span>Copy Link</span>
+      </button>
 
       <button type="button" class="share-option-btn danger" id="deleteSharePostBtn" onclick="deleteSelectedPost()" style="display:none;">
         <span>🗑️</span>
@@ -1140,6 +1309,9 @@
     let otherProfiles = [];
     let profileMap = {};
     let postsMap = {};
+    let likeCountsMap = {};
+    let likedPostIds = new Set();
+    let commentCountsMap = {};
     let followingIds = new Set();
     let followerIds = new Set();
     let activeFeedTab = "home";
@@ -1147,6 +1319,7 @@
     let activeChatTab = "suggested";
     let selectedPartner = null;
     let activeSharePost = null;
+    let activeCommentPostId = null;
     let unreadInboxCount = 0;
 
     // Camera & Recording state
@@ -1193,6 +1366,13 @@
         return `<img src="${escapeHtml(userObj.avatar_url)}" alt="${escapeHtml(userObj.username || "Avatar")}">`;
       }
       return escapeHtml(initial);
+    }
+
+    function formatStatCount(num) {
+      const n = Number(num || 0);
+      if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+      if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "K";
+      return String(n);
     }
 
     async function initDashboard() {
@@ -1323,7 +1503,7 @@
       await loadFollows();
     }
 
-    /* ---------------- 1. HOME FEED, REELS & SHARE ACTIONS ---------------- */
+    /* ---------------- 1. HOME FEED, REELS, LIKES, COMMENTS & SHARE ---------------- */
     function isMediaPost(post) {
       return Boolean(post.media_url) && (post.media_type === "image" || post.media_type === "video");
     }
@@ -1354,6 +1534,35 @@
       });
     }
 
+    async function loadEngagementStats(postIds) {
+      likeCountsMap = {};
+      likedPostIds = new Set();
+      commentCountsMap = {};
+
+      if (!postIds.length) return;
+
+      const { data: likesRows } = await supabaseClient
+        .from("post_likes")
+        .select("post_id, user_id")
+        .in("post_id", postIds);
+
+      (likesRows || []).forEach(row => {
+        likeCountsMap[row.post_id] = (likeCountsMap[row.post_id] || 0) + 1;
+        if (row.user_id === currentUser.id) {
+          likedPostIds.add(row.post_id);
+        }
+      });
+
+      const { data: commentRows } = await supabaseClient
+        .from("post_comments")
+        .select("post_id")
+        .in("post_id", postIds);
+
+      (commentRows || []).forEach(row => {
+        commentCountsMap[row.post_id] = (commentCountsMap[row.post_id] || 0) + 1;
+      });
+    }
+
     async function loadFeed() {
       const { data, error } = await supabaseClient
         .from("posts")
@@ -1379,69 +1588,59 @@
       postsMap = {};
       mediaPosts.forEach(p => { postsMap[p.id] = p; });
 
+      await loadEngagementStats(mediaPosts.map(p => p.id));
+
       const myPosts = mediaPosts.filter(p => p.user_id === currentUser.id);
       document.getElementById("profilePostCount").textContent = `${myPosts.length} Post${myPosts.length === 1 ? "" : "s"}`;
 
       if (!mediaPosts.length) {
         feedList.innerHTML = `<div class="empty-state">No photos or videos in the Home Feed yet.</div>`;
       } else {
-        feedList.innerHTML = mediaPosts.map(p => renderPostCard(p, { context: "home" })).join("");
+        feedList.innerHTML = mediaPosts.map(p => renderHomePostCard(p)).join("");
       }
 
       if (!videoPosts.length) {
         reelsList.innerHTML = `<div class="empty-state">No reels available yet.</div>`;
       } else {
-        reelsList.innerHTML = videoPosts.map(p => renderPostCard(p, { context: "reels" })).join("");
+        reelsList.innerHTML = videoPosts.map(p => renderReelCard(p)).join("");
       }
 
       if (!myPosts.length) {
         myPostsList.innerHTML = `<div class="empty-state">You haven't posted any photos or videos yet.</div>`;
       } else {
-        myPostsList.innerHTML = myPosts.map(p => renderPostCard(p, { context: "profile" })).join("");
+        myPostsList.innerHTML = myPosts.map(p => renderHomePostCard(p)).join("");
       }
     }
 
-    function renderPostCard(post, options = {}) {
-      const context = options.context || "home";
+    function renderHomePostCard(post) {
       const author = profileMap[post.user_id] || { username: "member", full_name: "TexUs Member" };
       const timeStr = new Date(post.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
       const safeUrl = escapeHtml(post.media_url);
       const isOwnPost = post.user_id === currentUser.id;
       const isFollowingAuthor = followingIds.has(post.user_id);
+      const likesCount = likeCountsMap[post.id] || 0;
+      const isLiked = likedPostIds.has(post.id);
+      const commentsCount = commentCountsMap[post.id] || 0;
 
       const followPlusHtml = isOwnPost
         ? ""
         : `<button type="button" class="follow-plus-btn ${isFollowingAuthor ? "following" : ""}" onclick="toggleFollow('${post.user_id}')" title="${isFollowingAuthor ? "Following" : "Follow"}">${isFollowingAuthor ? "✓" : "+"}</button>`;
 
-      let mediaHtml = "";
-      if (post.media_type === "video") {
-        if (context === "home") {
-          mediaHtml = `
-            <div class="post-media-wrap home-video-trigger" onclick="openVideoInReels('${post.id}')" title="Open in Reels">
-              <video class="post-media-video" src="${safeUrl}" playsinline preload="metadata" muted></video>
-              <span class="home-video-badge">🎬 Watch in Reels</span>
-            </div>
-          `;
-        } else {
-          mediaHtml = `
-            <div class="post-media-wrap">
-              <video class="reel-video-player" src="${safeUrl}" controls playsinline preload="metadata" ${highlightedReelId === post.id ? "autoplay" : ""}></video>
-            </div>
-          `;
-        }
-      } else {
-        mediaHtml = `<div class="post-media-wrap"><img class="post-media-img" src="${safeUrl}" alt="TexUs media post" loading="lazy"></div>`;
-      }
+      const mediaHtml = post.media_type === "video"
+        ? `
+          <div class="post-media-wrap home-video-trigger" onclick="openVideoInReels('${post.id}')" title="Open in Reels">
+            <video class="post-media-video" src="${safeUrl}" playsinline preload="metadata" muted></video>
+            <span class="home-video-badge">🎬 Watch in Reels</span>
+          </div>
+        `
+        : `<div class="post-media-wrap"><img class="post-media-img" src="${safeUrl}" alt="TexUs media post" loading="lazy"></div>`;
 
       const captionHtml = post.caption && post.caption.trim()
         ? `<div class="post-body">${escapeHtml(post.caption)}</div>`
         : "";
 
-      const cardIdAttr = context === "reels" ? `id="reel-card-${post.id}"` : "";
-      const highlightClass = context === "reels" && highlightedReelId === post.id ? "highlighted-reel" : "";
-
       return `
-        <div class="post-card ${highlightClass}" ${cardIdAttr}>
+        <div class="post-card">
           <div class="post-top">
             <div class="post-author">
               <div class="avatar-circle">${renderAvatarContent(author)}</div>
@@ -1456,11 +1655,14 @@
           ${captionHtml}
           <div class="post-actions">
             <div class="post-action-buttons">
-              <button type="button" class="like-btn" onclick="likePost('${post.id}', ${post.likes_count || 0})">
-                💖 ${post.likes_count || 0} Likes
+              <button type="button" class="like-btn ${isLiked ? "liked" : ""}" onclick="togglePostLike('${post.id}')">
+                ${isLiked ? "♥" : "♡"} ${formatStatCount(likesCount)}
+              </button>
+              <button type="button" class="share-btn" onclick="openCommentsModal('${post.id}')">
+                💬 ${formatStatCount(commentsCount)}
               </button>
               <button type="button" class="share-btn" onclick="openShareModal('${post.id}')">
-                ↗ Share
+                ↗ ${formatStatCount(post.shares_count || 0)}
               </button>
             </div>
             <span class="post-time">${timeStr}</span>
@@ -1469,18 +1671,172 @@
       `;
     }
 
-    async function likePost(postId, currentLikes) {
-      await supabaseClient
-        .from("posts")
-        .update({ likes_count: currentLikes + 1 })
-        .eq("id", postId);
+    function renderReelCard(post) {
+      const author = profileMap[post.user_id] || { username: "member", full_name: "TexUs Member" };
+      const safeUrl = escapeHtml(post.media_url);
+      const isOwnPost = post.user_id === currentUser.id;
+      const isFollowingAuthor = followingIds.has(post.user_id);
+      const likesCount = likeCountsMap[post.id] || 0;
+      const isLiked = likedPostIds.has(post.id);
+      const commentsCount = commentCountsMap[post.id] || 0;
+      const sharesCount = post.shares_count || 0;
+      const highlightClass = highlightedReelId === post.id ? "highlighted-reel" : "";
+
+      const followPlusHtml = isOwnPost
+        ? ""
+        : `<button type="button" class="follow-plus-btn ${isFollowingAuthor ? "following" : ""}" onclick="toggleFollow('${post.user_id}')" title="${isFollowingAuthor ? "Following" : "Follow"}">${isFollowingAuthor ? "✓" : "+"}</button>`;
+
+      return `
+        <div class="reel-card ${highlightClass}" id="reel-card-${post.id}">
+          <div class="reel-top-overlay">
+            <div class="reel-author-pill">
+              <div class="avatar-circle" style="width:34px; height:34px; font-size:13px;">${renderAvatarContent(author)}</div>
+              <div>
+                <div class="reel-author-name">${escapeHtml(author.full_name || author.username)}</div>
+                <div class="reel-author-handle">@${escapeHtml(author.username)}</div>
+              </div>
+            </div>
+            ${followPlusHtml}
+          </div>
+
+          <div class="reel-video-box">
+            <video class="reel-video-player" src="${safeUrl}" controls playsinline preload="metadata" ${highlightedReelId === post.id ? "autoplay" : ""}></video>
+          </div>
+
+          <div class="reel-right-rail">
+            <div class="reel-rail-item">
+              <button type="button" class="reel-rail-btn ${isLiked ? "liked" : ""}" onclick="togglePostLike('${post.id}')" aria-label="Like reel">
+                ${isLiked ? "♥" : "♡"}
+              </button>
+              <span class="reel-rail-count">${formatStatCount(likesCount)}</span>
+            </div>
+
+            <div class="reel-rail-item">
+              <button type="button" class="reel-rail-btn" onclick="openCommentsModal('${post.id}')" aria-label="Comment on reel">
+                💬
+              </button>
+              <span class="reel-rail-count">${formatStatCount(commentsCount)}</span>
+            </div>
+
+            <div class="reel-rail-item">
+              <button type="button" class="reel-rail-btn" onclick="openShareModal('${post.id}')" aria-label="Share reel">
+                ↗
+              </button>
+              <span class="reel-rail-count">${formatStatCount(sharesCount)}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function togglePostLike(postId) {
+      if (likedPostIds.has(postId)) {
+        const { error } = await supabaseClient
+          .from("post_likes")
+          .delete()
+          .eq("post_id", postId)
+          .eq("user_id", currentUser.id);
+
+        if (error) {
+          alert("Could not remove like: " + error.message);
+          return;
+        }
+      } else {
+        const { error } = await supabaseClient
+          .from("post_likes")
+          .insert({
+            post_id: postId,
+            user_id: currentUser.id
+          });
+
+        if (error) {
+          alert("Could not like post: " + error.message);
+          return;
+        }
+      }
+
       await loadFeed();
     }
 
+    /* ---------------- COMMENTS MODAL ---------------- */
+    async function openCommentsModal(postId) {
+      activeCommentPostId = postId;
+      document.getElementById("commentsModal").classList.add("open");
+      document.getElementById("commentInput").focus();
+      await loadCommentsForPost(postId);
+    }
+
+    function closeCommentsModal() {
+      activeCommentPostId = null;
+      document.getElementById("commentsModal").classList.remove("open");
+    }
+
+    async function loadCommentsForPost(postId) {
+      const listEl = document.getElementById("commentsModalList");
+      listEl.innerHTML = `<div class="empty-state" style="padding:16px;">Loading comments...</div>`;
+
+      const { data, error } = await supabaseClient
+        .from("post_comments")
+        .select("*")
+        .eq("post_id", postId)
+        .order("created_at", { ascending: true });
+
+      if (error) {
+        listEl.innerHTML = `<div class="empty-state" style="padding:16px;">Could not load comments.</div>`;
+        return;
+      }
+
+      if (!data || !data.length) {
+        listEl.innerHTML = `<div class="empty-state" style="padding:16px;">No comments yet. Be the first!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = data.map(c => {
+        const commenter = profileMap[c.user_id] || { username: "member", full_name: "Member" };
+        return `
+          <div class="comment-item">
+            <div class="comment-author">@${escapeHtml(commenter.username)}</div>
+            <div class="comment-text">${escapeHtml(c.text)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function submitComment(event) {
+      event.preventDefault();
+      if (!activeCommentPostId) return;
+
+      const input = document.getElementById("commentInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = "";
+
+      const { error } = await supabaseClient
+        .from("post_comments")
+        .insert({
+          post_id: activeCommentPostId,
+          user_id: currentUser.id,
+          text
+        });
+
+      if (error) {
+        alert("Could not post comment: " + error.message);
+        return;
+      }
+
+      await loadCommentsForPost(activeCommentPostId);
+      await loadFeed();
+    }
+
+    /* ---------------- SHARE ACTION SHEET ---------------- */
     function openShareModal(postId) {
       const post = postsMap[postId];
       if (!post) return;
       activeSharePost = post;
+
+      const saveBtn = document.getElementById("saveVideoOptionBtn");
+      saveBtn.style.display = post.media_type === "video" ? "flex" : "none";
 
       const deleteBtn = document.getElementById("deleteSharePostBtn");
       deleteBtn.style.display = post.user_id === currentUser.id ? "flex" : "none";
@@ -1497,21 +1853,58 @@
       document.getElementById("shareModal").classList.remove("open");
     }
 
+    async function incrementShareCount(post) {
+      if (!post) return;
+      await supabaseClient
+        .from("posts")
+        .update({ shares_count: (post.shares_count || 0) + 1 })
+        .eq("id", post.id);
+    }
+
+    async function saveSelectedVideo() {
+      if (!activeSharePost || !activeSharePost.media_url) return;
+      const post = activeSharePost;
+
+      try {
+        const res = await fetch(post.media_url);
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = `texus_reel_${post.id}.mp4`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+      } catch (_) {
+        window.open(post.media_url, "_blank");
+      }
+
+      await incrementShareCount(post);
+      closeShareModal();
+      await loadFeed();
+    }
+
     async function copySharePostLink() {
       if (!activeSharePost) return;
-      const link = activeSharePost.media_url || window.location.href;
+      const post = activeSharePost;
+      const link = post.media_url || window.location.href;
       try {
         await navigator.clipboard.writeText(link);
         alert("Link copied!");
       } catch (_) {
         prompt("Copy this link:", link);
       }
+
+      await incrementShareCount(post);
       closeShareModal();
+      await loadFeed();
     }
 
     async function reshareSelectedPost() {
       if (!activeSharePost) return;
-      const originalAuthor = profileMap[activeSharePost.user_id];
+      const post = activeSharePost;
+      const originalAuthor = profileMap[post.user_id];
       const reshareCaption = originalAuthor && originalAuthor.username
         ? `Reshared from @${originalAuthor.username}`
         : "";
@@ -1522,8 +1915,8 @@
           user_id: currentUser.id,
           caption: reshareCaption,
           mood: "",
-          media_url: activeSharePost.media_url,
-          media_type: activeSharePost.media_type
+          media_url: post.media_url,
+          media_type: post.media_type
         });
 
       closeShareModal();
@@ -1533,6 +1926,7 @@
         return;
       }
 
+      await incrementShareCount(post);
       await loadFeed();
     }
 
@@ -1566,9 +1960,10 @@
 
     async function sendPostToFriend(friendId) {
       if (!activeSharePost) return;
-      const author = profileMap[activeSharePost.user_id];
+      const post = activeSharePost;
+      const author = profileMap[post.user_id];
       const fromHandle = author && author.username ? `@${author.username}` : "TexUs";
-      const shareText = `Shared a post from ${fromHandle}: ${activeSharePost.media_url}`;
+      const shareText = `Shared a post from ${fromHandle}: ${post.media_url}`;
 
       const { error } = await supabaseClient
         .from("messages")
@@ -1585,6 +1980,8 @@
         return;
       }
 
+      await incrementShareCount(post);
+      await loadFeed();
       alert("Sent to your friend!");
     }
 
@@ -2051,6 +2448,21 @@
         .channel("public:posts")
         .on("postgres_changes", { event: "*", schema: "public", table: "posts" }, () => {
           loadFeed();
+        })
+        .subscribe();
+
+      supabaseClient
+        .channel("public:post_likes")
+        .on("postgres_changes", { event: "*", schema: "public", table: "post_likes" }, () => {
+          loadFeed();
+        })
+        .subscribe();
+
+      supabaseClient
+        .channel("public:post_comments")
+        .on("postgres_changes", { event: "*", schema: "public", table: "post_comments" }, () => {
+          loadFeed();
+          if (activeCommentPostId) loadCommentsForPost(activeCommentPostId);
         })
         .subscribe();
     }
