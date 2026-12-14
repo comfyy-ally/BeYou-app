@@ -450,7 +450,7 @@
 
     .chat-input-bar .glass-input { margin-bottom: 0; }
 
-    /* 4. INBOX PAGE */
+    /* 4. NOTIFICATIONS PAGE */
     .inbox-list {
       display: flex;
       flex-direction: column;
@@ -561,7 +561,7 @@
       justify-content: center;
       gap: 3px;
       color: #61285c;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       position: relative;
       transition: all 0.16s ease;
@@ -709,10 +709,10 @@
       </div>
     </section>
 
-    <!-- PAGE 4: INBOX -->
+    <!-- PAGE 4: NOTIFICATIONS -->
     <section class="page-view" id="page-inbox">
       <div class="glass-panel page-card">
-        <div class="page-title">Inbox</div>
+        <div class="page-title">Notifications</div>
         <div class="page-subtitle">Recent messages and activity sent to you</div>
         <div class="inbox-list" id="inboxList">
           <div class="empty-state">No new notifications yet.</div>
@@ -773,7 +773,7 @@
     <button type="button" class="nav-btn" id="nav-inbox" onclick="switchPage('inbox')">
       <span class="nav-icon">🔔</span>
       <span class="inbox-badge" id="inboxBadge">0</span>
-      <span>Inbox</span>
+      <span>Notifications</span>
     </button>
     <button type="button" class="nav-btn" id="nav-profile" onclick="switchPage('profile')">
       <span class="nav-icon">👤</span>
@@ -972,7 +972,9 @@
       const myPostsList = document.getElementById("myPostsList");
 
       if (error) {
-        feedList.innerHTML = `<div class="empty-state">Run the SQL snippet in Supabase to enable media posts!</div>`;
+        console.error("Feed load error:", error);
+        feedList.innerHTML = `<div class="empty-state">No photos or videos in the Home Feed yet. Tap Create to share one!</div>`;
+        myPostsList.innerHTML = `<div class="empty-state">You haven't posted any photos or videos yet.</div>`;
         return;
       }
 
@@ -1123,7 +1125,6 @@
         (u.full_name && u.full_name.toLowerCase().includes(query));
 
       if (activeChatTab === "suggested") {
-        // Suggested users: other members who are not already mutual friends
         const suggestedUsers = otherProfiles.filter(u => !isMutualFriend(u.id) && matchesSearch(u));
 
         if (!suggestedUsers.length) {
@@ -1155,7 +1156,6 @@
           `;
         }).join("");
       } else {
-        // Friends tab: only users who follow you back (mutual follow)
         const friendsList = otherProfiles.filter(u => isMutualFriend(u.id) && matchesSearch(u));
 
         if (!friendsList.length) {
@@ -1268,7 +1268,7 @@
       if (error) console.error("Send error:", error);
     }
 
-    /* ---------------- 4. INBOX ---------------- */
+    /* ---------------- 4. NOTIFICATIONS ---------------- */
     async function loadInbox() {
       const { data, error } = await supabaseClient
         .from("messages")
@@ -1281,7 +1281,7 @@
 
       const inboxList = document.getElementById("inboxList");
       if (!data || !data.length) {
-        inboxList.innerHTML = `<div class="empty-state">No messages received yet.</div>`;
+        inboxList.innerHTML = `<div class="empty-state">No new notifications yet.</div>`;
         return;
       }
 
