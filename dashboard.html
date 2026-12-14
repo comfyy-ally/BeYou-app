@@ -235,11 +235,24 @@
       padding: 32px 16px;
     }
 
-    /* 1. HOME FEED */
+    /* 1. HOME FEED & REELS TABS */
+    .feed-subtabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
     .feed-list {
       display: flex;
       flex-direction: column;
       gap: 14px;
+    }
+
+    .reels-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
     }
 
     .post-card {
@@ -248,6 +261,11 @@
       border-radius: 26px;
       padding: 18px;
       box-shadow: 0 6px 18px rgba(150, 0, 85, 0.12);
+    }
+
+    .post-card.highlighted-reel {
+      border: 2px solid #ff1a9c;
+      box-shadow: 0 10px 28px rgba(217, 0, 126, 0.28);
     }
 
     .post-top {
@@ -293,10 +311,11 @@
     }
 
     .post-media-wrap {
+      position: relative;
       margin-bottom: 12px;
       border-radius: 20px;
       overflow: hidden;
-      background: rgba(31, 5, 33, 0.06);
+      background: rgba(31, 5, 33, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.9);
     }
 
@@ -309,8 +328,37 @@
     }
 
     .post-media-video {
-      background: #000000;
+      background: #120210;
       object-fit: contain;
+    }
+
+    .reel-video-player {
+      width: 100%;
+      max-height: 620px;
+      display: block;
+      background: #120210;
+      object-fit: contain;
+    }
+
+    .home-video-trigger {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .home-video-badge {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      padding: 7px 14px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(255, 26, 156, 0.88), rgba(179, 0, 119, 0.88));
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
     }
 
     .post-body {
@@ -878,15 +926,36 @@
       </button>
     </header>
 
-    <!-- PAGE 1: HOME FEED -->
+    <!-- PAGE 1: HOME FEED & REELS -->
     <section class="page-view active" id="page-home">
       <div class="glass-panel page-card">
-        <div style="margin-bottom: 14px;">
-          <div class="page-title">Home Feed</div>
-          <div class="page-subtitle" style="margin-bottom: 0;">Photos &amp; videos shared by TexUs members</div>
+        <div class="feed-subtabs">
+          <button type="button" class="subtab-btn active" id="feedtab-home" onclick="switchFeedTab('home')">
+            🏠 Home
+          </button>
+          <button type="button" class="subtab-btn" id="feedtab-reels" onclick="switchFeedTab('reels')">
+            🎬 Reels
+          </button>
         </div>
-        <div class="feed-list" id="feedList">
-          <div class="empty-state">Loading media posts...</div>
+
+        <div id="homeFeedView">
+          <div style="margin-bottom: 14px;">
+            <div class="page-title">Home Feed</div>
+            <div class="page-subtitle" style="margin-bottom: 0;">Photos &amp; videos shared by TexUs members</div>
+          </div>
+          <div class="feed-list" id="feedList">
+            <div class="empty-state">Loading media posts...</div>
+          </div>
+        </div>
+
+        <div id="reelsFeedView" style="display: none;">
+          <div style="margin-bottom: 14px;">
+            <div class="page-title">Reels</div>
+            <div class="page-subtitle" style="margin-bottom: 0;">Videos from TexUs members</div>
+          </div>
+          <div class="reels-list" id="reelsList">
+            <div class="empty-state">No reels available yet.</div>
+          </div>
         </div>
       </div>
     </section>
@@ -1073,6 +1142,8 @@
     let postsMap = {};
     let followingIds = new Set();
     let followerIds = new Set();
+    let activeFeedTab = "home";
+    let highlightedReelId = null;
     let activeChatTab = "suggested";
     let selectedPartner = null;
     let activeSharePost = null;
@@ -1252,9 +1323,35 @@
       await loadFollows();
     }
 
-    /* ---------------- 1. HOME FEED & SHARE ACTIONS ---------------- */
+    /* ---------------- 1. HOME FEED, REELS & SHARE ACTIONS ---------------- */
     function isMediaPost(post) {
       return Boolean(post.media_url) && (post.media_type === "image" || post.media_type === "video");
+    }
+
+    function switchFeedTab(tabName) {
+      activeFeedTab = tabName;
+      document.getElementById("feedtab-home").classList.toggle("active", tabName === "home");
+      document.getElementById("feedtab-reels").classList.toggle("active", tabName === "reels");
+
+      document.getElementById("homeFeedView").style.display = tabName === "home" ? "block" : "none";
+      document.getElementById("reelsFeedView").style.display = tabName === "reels" ? "block" : "none";
+
+      if (tabName === "reels" && highlightedReelId) {
+        const targetCard = document.getElementById("reel-card-" + highlightedReelId);
+        if (targetCard) {
+          targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+          const vid = targetCard.querySelector("video");
+          if (vid) vid.play().catch(() => {});
+        }
+      }
+    }
+
+    function openVideoInReels(postId) {
+      highlightedReelId = postId;
+      switchPage("home");
+      loadFeed().then(() => {
+        switchFeedTab("reels");
+      });
     }
 
     async function loadFeed() {
@@ -1265,16 +1362,20 @@
         .limit(50);
 
       const feedList = document.getElementById("feedList");
+      const reelsList = document.getElementById("reelsList");
       const myPostsList = document.getElementById("myPostsList");
 
       if (error) {
         console.error("Feed load error:", error);
         feedList.innerHTML = `<div class="empty-state">No photos or videos in the Home Feed yet.</div>`;
+        reelsList.innerHTML = `<div class="empty-state">No reels available yet.</div>`;
         myPostsList.innerHTML = `<div class="empty-state">You haven't posted any photos or videos yet.</div>`;
         return;
       }
 
       const mediaPosts = (data || []).filter(isMediaPost);
+      const videoPosts = mediaPosts.filter(p => p.media_type === "video");
+
       postsMap = {};
       mediaPosts.forEach(p => { postsMap[p.id] = p; });
 
@@ -1284,17 +1385,24 @@
       if (!mediaPosts.length) {
         feedList.innerHTML = `<div class="empty-state">No photos or videos in the Home Feed yet.</div>`;
       } else {
-        feedList.innerHTML = mediaPosts.map(renderPostCard).join("");
+        feedList.innerHTML = mediaPosts.map(p => renderPostCard(p, { context: "home" })).join("");
+      }
+
+      if (!videoPosts.length) {
+        reelsList.innerHTML = `<div class="empty-state">No reels available yet.</div>`;
+      } else {
+        reelsList.innerHTML = videoPosts.map(p => renderPostCard(p, { context: "reels" })).join("");
       }
 
       if (!myPosts.length) {
         myPostsList.innerHTML = `<div class="empty-state">You haven't posted any photos or videos yet.</div>`;
       } else {
-        myPostsList.innerHTML = myPosts.map(renderPostCard).join("");
+        myPostsList.innerHTML = myPosts.map(p => renderPostCard(p, { context: "profile" })).join("");
       }
     }
 
-    function renderPostCard(post) {
+    function renderPostCard(post, options = {}) {
+      const context = options.context || "home";
       const author = profileMap[post.user_id] || { username: "member", full_name: "TexUs Member" };
       const timeStr = new Date(post.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
       const safeUrl = escapeHtml(post.media_url);
@@ -1305,16 +1413,35 @@
         ? ""
         : `<button type="button" class="follow-plus-btn ${isFollowingAuthor ? "following" : ""}" onclick="toggleFollow('${post.user_id}')" title="${isFollowingAuthor ? "Following" : "Follow"}">${isFollowingAuthor ? "✓" : "+"}</button>`;
 
-      const mediaHtml = post.media_type === "video"
-        ? `<div class="post-media-wrap"><video class="post-media-video" src="${safeUrl}" controls playsinline preload="metadata"></video></div>`
-        : `<div class="post-media-wrap"><img class="post-media-img" src="${safeUrl}" alt="TexUs media post" loading="lazy"></div>`;
+      let mediaHtml = "";
+      if (post.media_type === "video") {
+        if (context === "home") {
+          mediaHtml = `
+            <div class="post-media-wrap home-video-trigger" onclick="openVideoInReels('${post.id}')" title="Open in Reels">
+              <video class="post-media-video" src="${safeUrl}" playsinline preload="metadata" muted></video>
+              <span class="home-video-badge">🎬 Watch in Reels</span>
+            </div>
+          `;
+        } else {
+          mediaHtml = `
+            <div class="post-media-wrap">
+              <video class="reel-video-player" src="${safeUrl}" controls playsinline preload="metadata" ${highlightedReelId === post.id ? "autoplay" : ""}></video>
+            </div>
+          `;
+        }
+      } else {
+        mediaHtml = `<div class="post-media-wrap"><img class="post-media-img" src="${safeUrl}" alt="TexUs media post" loading="lazy"></div>`;
+      }
 
       const captionHtml = post.caption && post.caption.trim()
         ? `<div class="post-body">${escapeHtml(post.caption)}</div>`
         : "";
 
+      const cardIdAttr = context === "reels" ? `id="reel-card-${post.id}"` : "";
+      const highlightClass = context === "reels" && highlightedReelId === post.id ? "highlighted-reel" : "";
+
       return `
-        <div class="post-card">
+        <div class="post-card ${highlightClass}" ${cardIdAttr}>
           <div class="post-top">
             <div class="post-author">
               <div class="avatar-circle">${renderAvatarContent(author)}</div>
@@ -1394,7 +1521,7 @@
         .insert({
           user_id: currentUser.id,
           caption: reshareCaption,
-          mood: "🔁 Reshare",
+          mood: "",
           media_url: activeSharePost.media_url,
           media_type: activeSharePost.media_type
         });
