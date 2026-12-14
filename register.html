@@ -9,10 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 
-  <!-- Firebase -->
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -109,7 +106,7 @@
     }
 
     .step-title { font-size: 20px; font-weight: 800; color: #1f0521; margin-bottom: 6px; }
-    .step-subtitle { font-size: 13px; font-weight: 600; color: #61285c; margin-bottom: 22px; }
+    .step-subtitle { font-size: 13px; font-weight: 600; color: #61285c; margin-bottom: 22px; line-height: 1.5; }
     .form-group { margin-bottom: 16px; text-align: left; }
 
     .form-input {
@@ -149,27 +146,6 @@
     }
 
     .action-btn:active { transform: scale(0.97); }
-
-    .google-btn {
-      width: 100%;
-      padding: 13px 20px;
-      border-radius: 30px;
-      border: 1.5px solid #ffffff;
-      background: rgba(255, 255, 255, 0.92);
-      color: #1f0521;
-      font-size: 15px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      box-shadow: 0 6px 18px rgba(150, 0, 85, 0.2);
-      margin-bottom: 14px;
-      transition: transform 0.16s ease;
-    }
-
-    .google-btn:active { transform: scale(0.97); }
-
     .switch-link { color: #3d123b; font-size: 14px; font-weight: 600; text-decoration: none; }
     .switch-link span { color: #ff1a9c; font-weight: 800; text-decoration: underline; }
     .error-msg { color: #b30000; font-size: 13px; font-weight: 700; margin-bottom: 12px; display: none; }
@@ -195,56 +171,72 @@
 
     <div class="error-msg" id="errorMsg"></div>
 
-    <!-- STEP 1: Google Sign-In & Profile Setup -->
+    <!-- STEP 1: Date of Birth -->
     <div class="reg-step active" id="step1">
-      <div class="step-title">Create your account</div>
-      <div class="step-subtitle">Secure, instant sign-up with Google</div>
-
-      <button type="button" class="google-btn" onclick="signUpWithGoogle()">
-        <svg width="20" height="20" viewBox="0 0 48 48">
-          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-        </svg>
-        Continue with Google
-      </button>
-    </div>
-
-    <!-- STEP 2: Date of Birth & Username -->
-    <div class="reg-step" id="step2">
-      <div class="step-title">Almost done!</div>
-      <div class="step-subtitle">Complete your profile details</div>
+      <div class="step-title">When is your birthday?</div>
+      <div class="step-subtitle">Step 1 of 4</div>
       <div class="form-group">
         <input type="date" id="dobInput" class="form-input" required>
       </div>
-      <div class="form-group">
-        <input type="text" id="usernameInput" class="form-input" placeholder="Choose a Unique Username" required>
-      </div>
-      <button type="button" class="action-btn" onclick="completeGoogleRegistration()">Enter TexUs</button>
+      <button type="button" class="action-btn" onclick="nextStep(1)">Next</button>
     </div>
 
-    <div style="margin-top: 14px;">
+    <!-- STEP 2: Full Name -->
+    <div class="reg-step" id="step2">
+      <div class="step-title">What's your name?</div>
+      <div class="step-subtitle">Step 2 of 4</div>
+      <div class="form-group">
+        <input type="text" id="fullNameInput" class="form-input" placeholder="Real Full Name" required>
+      </div>
+      <button type="button" class="action-btn" onclick="nextStep(2)">Next</button>
+    </div>
+
+    <!-- STEP 3: Unique Username -->
+    <div class="reg-step" id="step3">
+      <div class="step-title">Choose your username</div>
+      <div class="step-subtitle">Step 3 of 4</div>
+      <div class="form-group">
+        <input type="text" id="usernameInput" class="form-input" placeholder="Unique Username (e.g. alex_tex)" required>
+      </div>
+      <button type="button" class="action-btn" onclick="validateUsernameAndNext()">Next</button>
+    </div>
+
+    <!-- STEP 4: Account Credentials -->
+    <div class="reg-step" id="step4">
+      <div class="step-title">Create your login</div>
+      <div class="step-subtitle">Step 4 of 4</div>
+      <div class="form-group">
+        <input type="email" id="emailInput" class="form-input" placeholder="Email Address" required>
+      </div>
+      <div class="form-group">
+        <input type="password" id="passwordInput" class="form-input" placeholder="Password (min. 6 characters)" required>
+      </div>
+      <button type="button" id="submitBtn" class="action-btn" onclick="completeRegistration()">Complete Registration</button>
+    </div>
+
+    <!-- STEP 5: Email Confirmation Sent -->
+    <div class="reg-step" id="step5">
+      <div class="step-title">Check your inbox! ✉️</div>
+      <div class="step-subtitle">
+        We sent a confirmation link to <strong id="confirmEmailDisplay"></strong>.<br>
+        Click the link in your email to verify your account, then log in!
+      </div>
+      <a href="login.html" style="text-decoration: none;">
+        <button type="button" class="action-btn">Go to Log In</button>
+      </a>
+    </div>
+
+    <div style="margin-top: 14px;" id="loginFooter">
       <a href="login.html" class="switch-link">Already have an account? <span>Log In</span></a>
     </div>
   </div>
 
   <script>
-    const firebaseConfig = {
-      apiKey: "AIzaSyAwGvF8YZ6wH6QVPTHLe0QzmTPewWQvr00o",
-      authDomain: "texus-5c99e.firebaseapp.com",
-      projectId: "texus-5c99e",
-      storageBucket: "texus-5c99e.firebasestorage.app",
-      messagingSenderId: "1040040305137",
-      appId: "1:1040040305137:web:86f4f717204378a22da450",
-      measurementId: "G-KCF9J53BGH"
-    };
+    const SUPABASE_URL = "https://ptinhgtgjnnvvkiygvmm.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_UljINJnFX0qvPmTT2RwL3w_0VbCprP9";
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    const db = firebase.firestore();
-
-    let googleUserGlobal = null;
+    const regData = { dob: "", fullName: "", username: "" };
 
     function showError(msg) {
       const err = document.getElementById("errorMsg");
@@ -256,58 +248,92 @@
       document.getElementById("errorMsg").style.display = "none";
     }
 
-    async function signUpWithGoogle() {
+    function nextStep(current) {
       hideError();
-      const provider = new firebase.auth.GoogleAuthProvider();
+      if (current === 1) {
+        regData.dob = document.getElementById("dobInput").value;
+        if (!regData.dob) return showError("Please select your date of birth.");
+      } else if (current === 2) {
+        regData.fullName = document.getElementById("fullNameInput").value.trim();
+        if (!regData.fullName) return showError("Please enter your full name.");
+      }
+      document.querySelectorAll(".reg-step").forEach(s => s.classList.remove("active"));
+      document.getElementById("step" + (current + 1)).classList.add("active");
+    }
+
+    async function validateUsernameAndNext() {
+      hideError();
+      const rawUsername = document.getElementById("usernameInput").value.trim().toLowerCase();
+      const cleanUsername = rawUsername.replace(/[^a-z0-9_]/g, "");
+
+      if (!cleanUsername || cleanUsername.length < 3) {
+        return showError("Username must be at least 3 letters, numbers, or underscores.");
+      }
 
       try {
-        const result = await auth.signInWithPopup(provider);
-        const user = result.user;
+        const { data, error } = await supabaseClient
+          .from("profiles")
+          .select("id")
+          .eq("username", cleanUsername)
+          .maybeSingle();
 
-        const existingDoc = await db.collection("users").doc(user.uid).get();
-        if (existingDoc.exists && existingDoc.data().username) {
-          localStorage.setItem("texus_username", existingDoc.data().username);
+        if (error) throw error;
+        if (data) return showError("This username is already taken. Try another.");
+
+        regData.username = cleanUsername;
+        document.querySelectorAll(".reg-step").forEach(s => s.classList.remove("active"));
+        document.getElementById("step4").classList.add("active");
+      } catch (err) {
+        console.error(err);
+        showError("Could not check username availability.");
+      }
+    }
+
+    async function completeRegistration() {
+      hideError();
+      const email = document.getElementById("emailInput").value.trim();
+      const password = document.getElementById("passwordInput").value;
+      const submitBtn = document.getElementById("submitBtn");
+
+      if (!email) return showError("Please enter your email address.");
+      if (password.length < 6) return showError("Password must be at least 6 characters.");
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Creating account...";
+
+      try {
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: window.location.origin + "/login.html",
+            data: {
+              username: regData.username,
+              full_name: regData.fullName,
+              dob: regData.dob
+            }
+          }
+        });
+
+        if (error) throw error;
+
+        // If email confirmation is OFF and a session was returned immediately:
+        if (data.session) {
+          localStorage.setItem("texus_username", regData.username);
           window.location.replace("dashboard.html");
           return;
         }
 
-        googleUserGlobal = user;
+        // If email confirmation is ON, display the inbox verification screen:
+        document.getElementById("confirmEmailDisplay").textContent = email;
         document.querySelectorAll(".reg-step").forEach(s => s.classList.remove("active"));
-        document.getElementById("step2").classList.add("active");
+        document.getElementById("step5").classList.add("active");
+        document.getElementById("loginFooter").style.display = "none";
       } catch (err) {
-        console.error("Google sign-in error:", err);
-        showError(err.message);
-      }
-    }
-
-    async function completeGoogleRegistration() {
-      hideError();
-      const dob = document.getElementById("dobInput").value;
-      const username = document.getElementById("usernameInput").value.trim().toLowerCase();
-
-      if (!dob) return showError("Please select your date of birth.");
-      if (!username || username.length < 3) return showError("Username must be at least 3 characters.");
-
-      try {
-        const snap = await db.collection("users").where("username", "==", username).get();
-        if (!snap.empty) return showError("This username is already taken. Try another one.");
-
-        await db.collection("users").doc(googleUserGlobal.uid).set({
-          uid: googleUserGlobal.uid,
-          dob: dob,
-          fullName: googleUserGlobal.displayName || username,
-          username: username,
-          email: googleUserGlobal.email || "",
-          photoURL: googleUserGlobal.photoURL || "",
-          verified: true,
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-
-        localStorage.setItem("texus_username", username);
-        window.location.replace("dashboard.html");
-      } catch (err) {
-        console.error("Profile save error:", err);
-        showError(err.message);
+        console.error(err);
+        showError(err.message || "Registration failed.");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Complete Registration";
       }
     }
   </script>
