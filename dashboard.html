@@ -30,6 +30,12 @@
       overflow-x: hidden;
     }
 
+    body.camera-fullscreen {
+      padding: 0;
+      overflow: hidden;
+      background: #140213;
+    }
+
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -55,6 +61,18 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
+    }
+
+    body.camera-fullscreen .app-shell {
+      max-width: none;
+      gap: 0;
+      height: 100vh;
+    }
+
+    body.camera-fullscreen .topbar,
+    body.camera-fullscreen .ambient-bg,
+    body.camera-fullscreen .bottom-nav {
+      display: none;
     }
 
     .glass-panel {
@@ -124,6 +142,12 @@
     .page-view { display: none; }
     .page-view.active { display: block; }
 
+    body.camera-fullscreen #page-create.active {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+    }
+
     .page-card {
       padding: 24px;
     }
@@ -154,12 +178,6 @@
       color: #1f0521;
       outline: none;
       margin-bottom: 12px;
-    }
-
-    .glass-textarea {
-      min-height: 100px;
-      resize: vertical;
-      border-radius: 24px;
     }
 
     .primary-btn {
@@ -311,7 +329,7 @@
       color: #7a3e74;
     }
 
-    /* 2. CHATS PAGE (SUGGESTED & FRIENDS TABS) */
+    /* 2. CHATS PAGE */
     .chat-subtabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -449,6 +467,125 @@
     }
 
     .chat-input-bar .glass-input { margin-bottom: 0; }
+
+    /* 3. CREATE CAMERA PAGE (LIQUID GLASS CAMERA) */
+    .camera-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(circle at 25% 20%, rgba(255, 140, 215, 0.25), transparent 50%),
+        radial-gradient(circle at 80% 75%, rgba(255, 26, 156, 0.22), transparent 55%),
+        #160315;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .camera-video-feed {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .camera-video-feed.mirrored {
+      transform: scaleX(-1);
+    }
+
+    .camera-top-controls {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 65;
+      pointer-events: none;
+    }
+
+    .glass-circle-btn {
+      pointer-events: auto;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.32), rgba(255, 180, 230, 0.18));
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        inset 0 1px 4px rgba(255, 255, 255, 0.65),
+        0 8px 24px rgba(0, 0, 0, 0.3);
+      transition: transform 0.15s ease;
+    }
+
+    .glass-circle-btn:active { transform: scale(0.93); }
+
+    .camera-side-controls {
+      position: fixed;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 65;
+    }
+
+    .camera-shutter-wrap {
+      position: fixed;
+      bottom: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 65;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pink-glass-shutter {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      padding: 6px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(255, 150, 220, 0.25));
+      border: 2px solid rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow:
+        inset 0 2px 6px rgba(255, 255, 255, 0.8),
+        0 10px 30px rgba(255, 26, 156, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.16s ease;
+    }
+
+    .pink-glass-shutter:active { transform: scale(0.94); }
+
+    .pink-shutter-core {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: linear-gradient(145deg, rgba(255, 110, 200, 0.92), rgba(230, 0, 153, 0.88));
+      border: 1.5px solid rgba(255, 255, 255, 0.7);
+      box-shadow: inset 0 2px 8px rgba(255, 255, 255, 0.65);
+      transition: all 0.18s ease;
+    }
+
+    .pink-glass-shutter.recording .pink-shutter-core {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+    }
 
     /* 4. NOTIFICATIONS PAGE */
     .inbox-list {
@@ -623,7 +760,7 @@
       </button>
     </header>
 
-    <!-- PAGE 1: HOME FEED (PICTURES & VIDEOS ONLY) -->
+    <!-- PAGE 1: HOME FEED -->
     <section class="page-view active" id="page-home">
       <div class="glass-panel page-card">
         <div style="margin-bottom: 14px;">
@@ -654,7 +791,6 @@
           <div class="empty-state">Loading members...</div>
         </div>
 
-        <!-- Active Conversation Box (shown when chatting with a friend) -->
         <div class="active-chat-box" id="activeChatBox">
           <div class="chat-header">
             <div style="display:flex; align-items:center; gap:12px;">
@@ -679,33 +815,27 @@
       </div>
     </section>
 
-    <!-- PAGE 3: CREATE (PHOTO OR VIDEO POST) -->
+    <!-- PAGE 3: CREATE (CAMERA VIEW) -->
     <section class="page-view" id="page-create">
-      <div class="glass-panel page-card" style="max-width: 600px; margin: 0 auto;">
-        <div class="page-title">Create a Media Post</div>
-        <div class="page-subtitle">Upload a picture or video to share on the Home Feed</div>
+      <div class="camera-stage">
+        <video id="cameraPreview" class="camera-video-feed mirrored" autoplay playsinline muted></video>
 
-        <form onsubmit="createPost(event)">
-          <label style="display:block; font-size:13px; font-weight:800; margin-bottom:6px;">Picture or Video (Required)</label>
-          <input type="file" id="postMediaInput" class="glass-input" accept="image/*,video/*" required>
+        <div class="camera-top-controls">
+          <button type="button" class="glass-circle-btn" onclick="switchPage('home')" aria-label="Close camera">✕</button>
+          <button type="button" class="glass-circle-btn" onclick="triggerVideoUpload()" aria-label="Upload video">+</button>
+        </div>
 
-          <label style="display:block; font-size:13px; font-weight:800; margin-bottom:6px;">Mood / Tag</label>
-          <select id="postMoodInput" class="glass-select">
-            <option value="✨ Vibe">✨ Vibe</option>
-            <option value="💖 Love">💖 Love</option>
-            <option value="🎬 Clip">🎬 Clip</option>
-            <option value="📸 Snap">📸 Snap</option>
-            <option value="🌙 Late Night">🌙 Late Night</option>
-          </select>
+        <div class="camera-side-controls">
+          <button type="button" class="glass-circle-btn" onclick="flipCamera()" aria-label="Flip camera">↻</button>
+        </div>
 
-          <label style="display:block; font-size:13px; font-weight:800; margin-bottom:6px;">Caption</label>
-          <textarea id="postCaptionInput" class="glass-textarea" placeholder="Add a caption for your photo or video..." required></textarea>
+        <div class="camera-shutter-wrap">
+          <button type="button" class="pink-glass-shutter" id="shutterBtn" onclick="toggleCameraRecording()" aria-label="Record video">
+            <span class="pink-shutter-core"></span>
+          </button>
+        </div>
 
-          <div style="display: flex; justify-content: flex-end; gap: 10px;">
-            <button type="button" class="like-btn" onclick="switchPage('home')">Cancel</button>
-            <button type="submit" id="publishPostBtn" class="primary-btn">Post to Feed</button>
-          </div>
-        </form>
+        <input type="file" id="videoUploadInput" accept="video/*" style="display:none;" onchange="handleVideoFileSelected(event)">
       </div>
     </section>
 
@@ -790,11 +920,18 @@
     let myProfile = null;
     let otherProfiles = [];
     let profileMap = {};
-    let followingIds = new Set();     // Users I follow
-    let followerIds = new Set();      // Users who follow me
-    let activeChatTab = "suggested";  // "suggested" | "friends"
+    let followingIds = new Set();
+    let followerIds = new Set();
+    let activeChatTab = "suggested";
     let selectedPartner = null;
     let unreadInboxCount = 0;
+
+    // Camera & Recording state
+    let cameraStream = null;
+    let facingMode = "user"; // "user" (front) | "environment" (back)
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let isRecording = false;
 
     function switchPage(pageName) {
       document.querySelectorAll(".page-view").forEach(p => p.classList.remove("active"));
@@ -802,6 +939,14 @@
 
       document.getElementById("page-" + pageName).classList.add("active");
       document.getElementById("nav-" + pageName).classList.add("active");
+
+      if (pageName === "create") {
+        document.body.classList.add("camera-fullscreen");
+        startCamera();
+      } else {
+        document.body.classList.remove("camera-fullscreen");
+        stopCamera();
+      }
 
       if (pageName === "inbox") {
         unreadInboxCount = 0;
@@ -911,12 +1056,8 @@
       followerIds = new Set();
 
       (data || []).forEach(row => {
-        if (row.follower_id === currentUser.id) {
-          followingIds.add(row.following_id);
-        }
-        if (row.following_id === currentUser.id) {
-          followerIds.add(row.follower_id);
-        }
+        if (row.follower_id === currentUser.id) followingIds.add(row.following_id);
+        if (row.following_id === currentUser.id) followerIds.add(row.follower_id);
       });
 
       const mutualFriends = otherProfiles.filter(u => isMutualFriend(u.id));
@@ -956,7 +1097,7 @@
       await loadFollows();
     }
 
-    /* ---------------- 1. HOME FEED & 3. CREATE (MEDIA ONLY) ---------------- */
+    /* ---------------- 1. HOME FEED ---------------- */
     function isMediaPost(post) {
       return Boolean(post.media_url) && (post.media_type === "image" || post.media_type === "video");
     }
@@ -973,7 +1114,7 @@
 
       if (error) {
         console.error("Feed load error:", error);
-        feedList.innerHTML = `<div class="empty-state">No photos or videos in the Home Feed yet. Tap Create to share one!</div>`;
+        feedList.innerHTML = `<div class="empty-state">No photos or videos in the Home Feed yet.</div>`;
         myPostsList.innerHTML = `<div class="empty-state">You haven't posted any photos or videos yet.</div>`;
         return;
       }
@@ -983,7 +1124,7 @@
       document.getElementById("profilePostCount").textContent = `${myPosts.length} Post${myPosts.length === 1 ? "" : "s"}`;
 
       if (!mediaPosts.length) {
-        feedList.innerHTML = `<div class="empty-state">No photos or videos in the Home Feed yet. Tap Create to share one!</div>`;
+        feedList.innerHTML = `<div class="empty-state">No photos or videos in the Home Feed yet.</div>`;
       } else {
         feedList.innerHTML = mediaPosts.map(renderPostCard).join("");
       }
@@ -1028,73 +1169,6 @@
       `;
     }
 
-    async function createPost(event) {
-      event.preventDefault();
-      const fileInput = document.getElementById("postMediaInput");
-      const file = fileInput.files && fileInput.files[0];
-      const caption = document.getElementById("postCaptionInput").value.trim();
-      const mood = document.getElementById("postMoodInput").value;
-      const btn = document.getElementById("publishPostBtn");
-
-      if (!file) {
-        alert("Please choose a picture or video to post.");
-        return;
-      }
-
-      const isVideo = file.type.startsWith("video/");
-      const isImage = file.type.startsWith("image/");
-      if (!isVideo && !isImage) {
-        alert("Only image or video files are supported.");
-        return;
-      }
-
-      if (!caption) return;
-
-      btn.disabled = true;
-      btn.textContent = "Uploading...";
-
-      const ext = (file.name.split(".").pop() || (isVideo ? "mp4" : "jpg")).toLowerCase().replace(/[^a-z0-9]/g, "");
-      const filePath = `${currentUser.id}/${Date.now()}.${ext}`;
-
-      const { error: uploadError } = await supabaseClient.storage
-        .from("media")
-        .upload(filePath, file, { contentType: file.type, upsert: false });
-
-      if (uploadError) {
-        btn.disabled = false;
-        btn.textContent = "Post to Feed";
-        alert("Could not upload media: " + uploadError.message);
-        return;
-      }
-
-      const { data: publicUrlData } = supabaseClient.storage
-        .from("media")
-        .getPublicUrl(filePath);
-
-      const { error: insertError } = await supabaseClient
-        .from("posts")
-        .insert({
-          user_id: currentUser.id,
-          caption,
-          mood,
-          media_url: publicUrlData.publicUrl,
-          media_type: isVideo ? "video" : "image"
-        });
-
-      btn.disabled = false;
-      btn.textContent = "Post to Feed";
-
-      if (insertError) {
-        alert("Could not publish post: " + insertError.message);
-        return;
-      }
-
-      fileInput.value = "";
-      document.getElementById("postCaptionInput").value = "";
-      await loadFeed();
-      switchPage("home");
-    }
-
     async function likePost(postId, currentLikes) {
       await supabaseClient
         .from("posts")
@@ -1135,7 +1209,7 @@
         container.innerHTML = suggestedUsers.map(user => {
           const iFollow = followingIds.has(user.id);
           const theyFollowMe = followerIds.has(user.id);
-          const statusText = theyFollowMe ? "Follows you" : (iFollow ? "Requested / Following" : "Suggested");
+          const statusText = theyFollowMe ? "Follows you" : (iFollow ? "Following" : "Suggested");
 
           return `
             <div class="member-row-card">
@@ -1266,6 +1340,142 @@
         });
 
       if (error) console.error("Send error:", error);
+    }
+
+    /* ---------------- 3. CAMERA & VIDEO UPLOAD ---------------- */
+    async function startCamera() {
+      stopCamera();
+      const videoEl = document.getElementById("cameraPreview");
+      videoEl.classList.toggle("mirrored", facingMode === "user");
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        return;
+      }
+
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode },
+          audio: true
+        });
+        videoEl.srcObject = cameraStream;
+      } catch (err) {
+        console.error("Camera error:", err);
+      }
+    }
+
+    function stopCamera() {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        try { mediaRecorder.stop(); } catch (_) {}
+      }
+      isRecording = false;
+      document.getElementById("shutterBtn").classList.remove("recording");
+
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+      }
+      const videoEl = document.getElementById("cameraPreview");
+      if (videoEl) videoEl.srcObject = null;
+    }
+
+    async function flipCamera() {
+      facingMode = facingMode === "user" ? "environment" : "user";
+      await startCamera();
+    }
+
+    function toggleCameraRecording() {
+      if (!cameraStream) {
+        triggerVideoUpload();
+        return;
+      }
+
+      const shutterBtn = document.getElementById("shutterBtn");
+
+      if (!isRecording) {
+        recordedChunks = [];
+        try {
+          mediaRecorder = new MediaRecorder(cameraStream);
+        } catch (err) {
+          triggerVideoUpload();
+          return;
+        }
+
+        mediaRecorder.ondataavailable = e => {
+          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || "video/webm" });
+          const ext = blob.type.includes("mp4") ? "mp4" : "webm";
+          const file = new File([blob], `clip_${Date.now()}.${ext}`, { type: blob.type || "video/webm" });
+          await publishVideoToFeed(file);
+        };
+
+        mediaRecorder.start();
+        isRecording = true;
+        shutterBtn.classList.add("recording");
+      } else {
+        isRecording = false;
+        shutterBtn.classList.remove("recording");
+        if (mediaRecorder && mediaRecorder.state !== "inactive") {
+          mediaRecorder.stop();
+        }
+      }
+    }
+
+    function triggerVideoUpload() {
+      document.getElementById("videoUploadInput").click();
+    }
+
+    async function handleVideoFileSelected(event) {
+      const input = event.target;
+      const file = input.files && input.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith("video/")) {
+        alert("Please select a video file.");
+        input.value = "";
+        return;
+      }
+
+      await publishVideoToFeed(file);
+      input.value = "";
+    }
+
+    async function publishVideoToFeed(file) {
+      const ext = (file.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
+      const filePath = `${currentUser.id}/${Date.now()}.${ext}`;
+
+      const { error: uploadError } = await supabaseClient.storage
+        .from("media")
+        .upload(filePath, file, { contentType: file.type || "video/mp4", upsert: false });
+
+      if (uploadError) {
+        alert("Could not upload video: " + uploadError.message);
+        return;
+      }
+
+      const { data: publicUrlData } = supabaseClient.storage
+        .from("media")
+        .getPublicUrl(filePath);
+
+      const { error: insertError } = await supabaseClient
+        .from("posts")
+        .insert({
+          user_id: currentUser.id,
+          caption: "",
+          mood: "🎬 Clip",
+          media_url: publicUrlData.publicUrl,
+          media_type: "video"
+        });
+
+      if (insertError) {
+        alert("Could not publish video: " + insertError.message);
+        return;
+      }
+
+      await loadFeed();
+      switchPage("home");
     }
 
     /* ---------------- 4. NOTIFICATIONS ---------------- */
@@ -1415,6 +1625,7 @@
     }
 
     async function handleLogout() {
+      stopCamera();
       await supabaseClient.auth.signOut();
       localStorage.removeItem("texus_username");
       window.location.replace("login.html");
