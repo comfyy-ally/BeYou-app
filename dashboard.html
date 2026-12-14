@@ -180,6 +180,11 @@
       margin-bottom: 12px;
     }
 
+    .glass-textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
     .primary-btn {
       padding: 10px 20px;
       border-radius: 24px;
@@ -250,14 +255,7 @@
       padding: 32px 16px;
     }
 
-    /* 1. HOME FEED & REELS TABS */
-    .feed-subtabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
+    /* 1. HOME FEED */
     .feed-list {
       display: flex;
       flex-direction: column;
@@ -278,11 +276,6 @@
       box-shadow: 0 6px 18px rgba(150, 0, 85, 0.12);
     }
 
-    .post-card.highlighted-reel {
-      border: 2px solid #ff1a9c;
-      box-shadow: 0 10px 28px rgba(217, 0, 126, 0.28);
-    }
-
     .reel-card {
       position: relative;
       background: #140213;
@@ -290,6 +283,11 @@
       border-radius: 28px;
       overflow: hidden;
       box-shadow: 0 12px 30px rgba(120, 0, 70, 0.35);
+    }
+
+    .reel-card.highlighted-reel {
+      border-color: #ff1a9c;
+      box-shadow: 0 12px 34px rgba(255, 26, 156, 0.45);
     }
 
     .reel-top-overlay {
@@ -489,8 +487,24 @@
       font-weight: 600;
       color: #1f0521;
       line-height: 1.5;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
       white-space: pre-wrap;
+    }
+
+    .post-tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .post-tag-chip {
+      font-size: 12px;
+      font-weight: 800;
+      color: #d9007e;
+      background: rgba(255, 26, 156, 0.12);
+      padding: 4px 10px;
+      border-radius: 14px;
     }
 
     .post-actions {
@@ -531,6 +545,80 @@
       font-size: 11px;
       font-weight: 600;
       color: #7a3e74;
+    }
+
+    /* EDIT & POST COMPOSER TAB */
+    .composer-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .composer-preview-box {
+      border-radius: 22px;
+      overflow: hidden;
+      background: rgba(20, 2, 19, 0.9);
+      border: 1.5px solid #ffffff;
+      margin-bottom: 14px;
+      max-height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .composer-preview-box img,
+    .composer-preview-box video {
+      width: 100%;
+      max-height: 360px;
+      display: block;
+      object-fit: contain;
+      transition: filter 0.2s ease;
+    }
+
+    .composer-tools-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .composer-trim-box {
+      background: rgba(255, 255, 255, 0.8);
+      border: 1.5px solid #ffffff;
+      border-radius: 20px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .composer-trim-box.visible {
+      display: flex;
+    }
+
+    .tag-picker-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tag-user-chip {
+      padding: 6px 12px;
+      border-radius: 18px;
+      border: 1.5px solid #ffffff;
+      background: rgba(255, 255, 255, 0.78);
+      color: #3d123b;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .tag-user-chip.selected {
+      background: linear-gradient(135deg, #ff1a9c, #d9007e);
+      color: #ffffff;
     }
 
     /* Modals */
@@ -626,6 +714,34 @@
     .share-option-btn.danger {
       color: #c90035;
       background: rgba(255, 230, 238, 0.9);
+    }
+
+    .emoji-picker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid #ffffff;
+      border-radius: 20px;
+      padding: 8px 12px;
+    }
+
+    .emoji-choice-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid transparent;
+      background: transparent;
+      font-size: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .emoji-choice-btn.active {
+      background: rgba(255, 26, 156, 0.2);
+      border-color: #ff1a9c;
     }
 
     .share-friends-picker {
@@ -816,8 +932,10 @@
     .msg-row {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       max-width: 78%;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .msg-row.mine {
@@ -846,6 +964,11 @@
       line-height: 1.4;
       word-wrap: break-word;
       white-space: pre-wrap;
+      transition: transform 0.15s ease;
+    }
+
+    .msg-row.pressing .msg-bubble {
+      transform: scale(0.97);
     }
 
     .msg-sent {
@@ -859,6 +982,19 @@
       color: #1f0521;
       border-bottom-left-radius: 6px;
       box-shadow: 0 2px 8px rgba(150, 0, 85, 0.08);
+    }
+
+    .msg-media-img,
+    .msg-media-video {
+      max-width: 240px;
+      max-height: 260px;
+      border-radius: 14px;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .msg-media-video {
+      background: #120210;
     }
 
     .msg-reaction-badge {
@@ -899,47 +1035,11 @@
       color: #61285c;
     }
 
-    .msg-meta-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      padding: 0 4px;
-    }
-
-    .msg-action-link {
-      background: transparent;
-      border: none;
-      color: #61285c;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 10px;
-    }
-
-    .msg-action-link:hover {
-      background: rgba(255, 26, 156, 0.12);
-      color: #d9007e;
-    }
-
-    .msg-emoji-picker-btn {
-      background: rgba(255, 255, 255, 0.75);
-      border: 1px solid rgba(255, 26, 156, 0.2);
-      border-radius: 10px;
-      font-size: 12px;
-      padding: 1px 6px;
-      line-height: 1.3;
-    }
-
-    .msg-emoji-picker-btn.active {
-      background: rgba(255, 26, 156, 0.2);
-      border-color: #ff1a9c;
-    }
-
     .msg-time {
       font-size: 10px;
       font-weight: 700;
       color: #7a3e74;
+      padding: 0 4px;
     }
 
     .reply-banner {
@@ -963,7 +1063,24 @@
       padding: 12px 16px;
       border-top: 1px solid rgba(255, 26, 156, 0.15);
       display: flex;
-      gap: 10px;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chat-attach-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1.5px solid #ffffff;
+      background: linear-gradient(135deg, #ff1a9c, #d9007e);
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(217, 0, 126, 0.3);
     }
 
     .chat-input-bar .glass-input { margin-bottom: 0; }
@@ -1391,36 +1508,31 @@
       </button>
     </header>
 
-    <!-- PAGE 1: HOME FEED & REELS -->
+    <!-- PAGE 1: HOME FEED -->
     <section class="page-view active" id="page-home">
       <div class="glass-panel page-card">
-        <div class="feed-subtabs">
-          <button type="button" class="subtab-btn active" id="feedtab-home" onclick="switchFeedTab('home')">
-            🏠 Home
-          </button>
-          <button type="button" class="subtab-btn" id="feedtab-reels" onclick="switchFeedTab('reels')">
-            🎬 Reels
-          </button>
+        <div style="margin-bottom: 14px;">
+          <div class="page-title">Home Feed</div>
+          <div class="page-subtitle" style="margin-bottom: 0;">Photos &amp; videos shared by TexUs members</div>
         </div>
-
-        <div id="homeFeedView">
-          <div style="margin-bottom: 14px;">
-            <div class="page-title">Home Feed</div>
-            <div class="page-subtitle" style="margin-bottom: 0;">Photos &amp; videos shared by TexUs members</div>
-          </div>
-          <div class="feed-list" id="feedList">
-            <div class="empty-state">Loading media posts...</div>
-          </div>
+        <div class="feed-list" id="feedList">
+          <div class="empty-state">Loading media posts...</div>
         </div>
+      </div>
+    </section>
 
-        <div id="reelsFeedView" style="display: none;">
-          <div style="margin-bottom: 14px;">
+    <!-- DEDICATED REELS TAB (OPENS AUTOMATICALLY WHEN CLICKING A VIDEO) -->
+    <section class="page-view" id="page-reels">
+      <div class="glass-panel page-card">
+        <div class="composer-topbar">
+          <div>
             <div class="page-title">Reels</div>
-            <div class="page-subtitle" style="margin-bottom: 0;">Videos from TexUs members</div>
+            <div class="page-subtitle" style="margin-bottom: 0;">Keep watching videos</div>
           </div>
-          <div class="reels-list" id="reelsList">
-            <div class="empty-state">No reels available yet.</div>
-          </div>
+          <button type="button" class="secondary-btn" onclick="switchPage('home')">← Home Feed</button>
+        </div>
+        <div class="reels-list" id="reelsList">
+          <div class="empty-state">No reels available yet.</div>
         </div>
       </div>
     </section>
@@ -1478,8 +1590,10 @@
           </div>
 
           <form class="chat-input-bar" id="messageForm" onsubmit="sendMessage(event)">
-            <input type="text" id="messageInput" class="glass-input" placeholder="Write a private message..." autocomplete="off" required>
-            <button type="submit" class="primary-btn">Send</button>
+            <button type="button" class="chat-attach-btn" onclick="triggerChatMediaUpload()" title="Send photo or video">+</button>
+            <input type="file" id="chatMediaInput" accept="image/*,video/*" style="display:none;" onchange="handleChatMediaSelected(event)">
+            <input type="text" id="messageInput" class="glass-input" placeholder="Write a private message..." autocomplete="off">
+            <button type="submit" id="sendChatBtn" class="primary-btn">Send</button>
           </form>
         </div>
       </div>
@@ -1492,7 +1606,7 @@
 
         <div class="camera-top-controls">
           <button type="button" class="glass-circle-btn" onclick="switchPage('home')" aria-label="Close camera">✕</button>
-          <button type="button" class="glass-circle-btn" onclick="triggerVideoUpload()" aria-label="Upload video">+</button>
+          <button type="button" class="glass-circle-btn" onclick="triggerMediaUpload()" aria-label="Upload photo or video">+</button>
         </div>
 
         <div class="camera-side-controls">
@@ -1505,7 +1619,40 @@
           </button>
         </div>
 
-        <input type="file" id="videoUploadInput" accept="video/*" style="display:none;" onchange="handleVideoFileSelected(event)">
+        <input type="file" id="mediaUploadInput" accept="image/*,video/*" style="display:none;" onchange="handleMediaFileSelected(event)">
+      </div>
+    </section>
+
+    <!-- EDIT, CAPTION & TAG TAB (OPENS AFTER SELECTING/RECORDING MEDIA) -->
+    <section class="page-view" id="page-composer">
+      <div class="glass-panel page-card">
+        <div class="composer-topbar">
+          <button type="button" class="secondary-btn" onclick="switchPage('create')">← Back</button>
+          <span class="page-title" style="font-size:18px; margin:0;">Edit &amp; Post</span>
+          <button type="button" class="primary-btn" id="publishComposerBtn" onclick="publishComposerPost()">Post</button>
+        </div>
+
+        <div class="composer-preview-box" id="composerPreviewBox"></div>
+
+        <div class="composer-tools-row">
+          <button type="button" class="secondary-btn" onclick="cycleComposerFilter()">🎨 Filter: <span id="composerFilterLabel">Normal</span></button>
+          <button type="button" class="secondary-btn" id="composerTrimToggleBtn" onclick="toggleComposerTrimBox()" style="display:none;">✂️ Trim Video</button>
+        </div>
+
+        <div class="composer-trim-box" id="composerTrimBox">
+          <div style="display:flex; align-items:center; justify-content:space-between; font-size:12px; font-weight:800; color:#3d123b;">
+            <span>Start: <span id="trimStartVal">0.0</span>s</span>
+            <span>End: <span id="trimEndVal">0.0</span>s</span>
+          </div>
+          <input type="range" id="trimStartRange" min="0" max="10" step="0.5" value="0" oninput="updateTrimBounds()">
+          <input type="range" id="trimEndRange" min="0" max="10" step="0.5" value="10" oninput="updateTrimBounds()">
+        </div>
+
+        <textarea id="composerCaptionInput" class="glass-textarea" placeholder="Write a caption..."></textarea>
+
+        <div style="font-size:12px; font-weight:800; color:#61285c; margin-bottom:8px;">Tag Users in App</div>
+        <input type="text" id="composerTagSearch" class="glass-input" placeholder="Search @username to tag..." oninput="renderComposerTagChips()">
+        <div class="tag-picker-chips" id="composerTagChips"></div>
       </div>
     </section>
 
@@ -1584,6 +1731,33 @@
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- LONG-PRESS (2s) MESSAGE ACTION MENU MODAL -->
+  <div class="share-modal-backdrop" id="messageActionsModal" onclick="if (event.target === this) closeMessageActionsModal();">
+    <div class="share-sheet">
+      <div class="share-sheet-header">
+        <span class="share-sheet-title">Message Actions</span>
+        <button type="button" class="secondary-btn" onclick="closeMessageActionsModal()">✕</button>
+      </div>
+
+      <div class="emoji-picker-row" id="longPressEmojiRow"></div>
+
+      <button type="button" class="share-option-btn" id="longPressReplyBtn">
+        <span>↩</span>
+        <span>Reply</span>
+      </button>
+
+      <button type="button" class="share-option-btn" id="longPressForwardBtn">
+        <span>↪</span>
+        <span>Forward</span>
+      </button>
+
+      <button type="button" class="share-option-btn danger" id="longPressDeleteBtn" style="display:none;">
+        <span>🗑️</span>
+        <span>Delete Text</span>
+      </button>
+    </div>
   </div>
 
   <!-- FORWARD MESSAGE MODAL -->
@@ -1705,6 +1879,12 @@
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const QUICK_EMOJIS = ["😂", "❤️", "😭", "🔥", "👍", "😮"];
+    const COMPOSER_FILTERS = [
+      { label: "Normal", css: "none" },
+      { label: "Vivid Pink", css: "contrast(1.12) saturate(1.35)" },
+      { label: "Bright", css: "brightness(1.12) contrast(1.05)" },
+      { label: "Moody", css: "contrast(1.18) brightness(0.92)" }
+    ];
 
     let currentUser = null;
     let myProfile = null;
@@ -1723,9 +1903,9 @@
     let lastSeenSenderMsgIds = {};
     let conversationMessagesById = {};
     let messageReactionsMap = {};
+    let activeLongPressMsgId = null;
     let activeReplyMessage = null;
     let messageToForward = null;
-    let activeFeedTab = "home";
     let highlightedReelId = null;
     let activeChatTab = "suggested";
     let selectedPartner = null;
@@ -1733,6 +1913,15 @@
     let activeCommentPostId = null;
     let unreadInboxCount = 0;
     let syncPollTimer = null;
+
+    // Composer state
+    let draftMediaFile = null;
+    let draftMediaType = null; // "image" | "video"
+    let draftMediaPreviewUrl = null;
+    let composerFilterIdx = 0;
+    let selectedTaggedUserIds = new Set();
+    let videoTrimStart = 0;
+    let videoTrimEnd = 0;
 
     // Camera & Recording state
     let cameraStream = null;
@@ -1745,13 +1934,18 @@
       if (pageName !== "private-chat") {
         selectedPartner = null;
         clearReplyTarget();
+        closeMessageActionsModal();
       }
 
       document.querySelectorAll(".page-view").forEach(p => p.classList.remove("active"));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
 
       document.getElementById("page-" + pageName).classList.add("active");
-      const navTarget = pageName === "private-chat" ? "chats" : pageName;
+      const navTarget =
+        pageName === "private-chat" ? "chats" :
+        pageName === "composer" ? "create" :
+        pageName === "reels" ? "home" :
+        pageName;
       document.getElementById("nav-" + navTarget).classList.add("active");
 
       if (pageName === "create") {
@@ -1887,6 +2081,7 @@
       otherProfiles = (data || []).filter(p => p.id !== currentUser.id);
       renderChatTabList();
       renderFollowNotifications();
+      renderComposerTagChips();
     }
 
     /* ---------------- FOLLOWS, NOTIFICATIONS & MUTUAL FRIENDS ---------------- */
@@ -2019,35 +2214,39 @@
       await loadFollows(false);
     }
 
-    /* ---------------- 1. HOME FEED, REELS, LIKES, COMMENTS & SHARE ---------------- */
+    /* ---------------- 1. HOME FEED & AUTO-OPENING REELS ---------------- */
     function isMediaPost(post) {
       return Boolean(post.media_url) && (post.media_type === "image" || post.media_type === "video");
     }
 
-    function switchFeedTab(tabName) {
-      activeFeedTab = tabName;
-      document.getElementById("feedtab-home").classList.toggle("active", tabName === "home");
-      document.getElementById("feedtab-reels").classList.toggle("active", tabName === "reels");
-
-      document.getElementById("homeFeedView").style.display = tabName === "home" ? "block" : "none";
-      document.getElementById("reelsFeedView").style.display = tabName === "reels" ? "block" : "none";
-
-      if (tabName === "reels" && highlightedReelId) {
-        const targetCard = document.getElementById("reel-card-" + highlightedReelId);
-        if (targetCard) {
-          targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
-          const vid = targetCard.querySelector("video");
-          if (vid) vid.play().catch(() => {});
-        }
+    function parseCaptionAndTags(rawCaption) {
+      const text = String(rawCaption || "");
+      const lines = text.split("\n");
+      const lastLine = lines[lines.length - 1] || "";
+      const tagMatch = lastLine.match(/^Tagged:\s*(.+)$/i);
+      if (tagMatch) {
+        const tags = tagMatch[1].split(/[\s,]+/).map(t => t.trim()).filter(Boolean);
+        lines.pop();
+        return {
+          cleanCaption: lines.join("\n").trim(),
+          tags
+        };
       }
+      return {
+        cleanCaption: text.trim(),
+        tags: []
+      };
     }
 
     function openVideoInReels(postId) {
       highlightedReelId = postId;
-      switchPage("home");
-      loadFeed().then(() => {
-        switchFeedTab("reels");
-      });
+      switchPage("reels");
+      const targetCard = document.getElementById("reel-card-" + postId);
+      if (targetCard) {
+        targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        const vid = targetCard.querySelector("video");
+        if (vid) vid.play().catch(() => {});
+      }
     }
 
     async function loadEngagementStats(postIds) {
@@ -2084,7 +2283,7 @@
       const isVideo = post.media_type === "video";
       const clickHandler = isVideo
         ? `openVideoInReels('${post.id}')`
-        : `switchPage('home'); switchFeedTab('home');`;
+        : `switchPage('home');`;
 
       const mediaTag = isVideo
         ? `<video src="${safeUrl}" playsinline preload="metadata" muted></video><span class="profile-tile-badge">🎬 Reel</span>`
@@ -2158,6 +2357,7 @@
       const likesCount = likeCountsMap[post.id] || 0;
       const isLiked = likedPostIds.has(post.id);
       const commentsCount = commentCountsMap[post.id] || 0;
+      const parsedCap = parseCaptionAndTags(post.caption);
 
       const followPlusHtml = isOwnPost
         ? ""
@@ -2172,8 +2372,12 @@
         `
         : `<div class="post-media-wrap"><img class="post-media-img" src="${safeUrl}" alt="TexUs media post" loading="lazy"></div>`;
 
-      const captionHtml = post.caption && post.caption.trim()
-        ? `<div class="post-body">${escapeHtml(post.caption)}</div>`
+      const captionHtml = parsedCap.cleanCaption
+        ? `<div class="post-body">${escapeHtml(parsedCap.cleanCaption)}</div>`
+        : "";
+
+      const tagsHtml = parsedCap.tags.length
+        ? `<div class="post-tags-row">${parsedCap.tags.map(t => `<span class="post-tag-chip">${escapeHtml(t)}</span>`).join("")}</div>`
         : "";
 
       return `
@@ -2190,6 +2394,7 @@
           </div>
           ${mediaHtml}
           ${captionHtml}
+          ${tagsHtml}
           <div class="post-actions">
             <div class="post-action-buttons">
               <button type="button" class="like-btn ${isLiked ? "liked" : ""}" onclick="togglePostLike('${post.id}')">
@@ -2551,22 +2756,147 @@
       await loadFeed();
     }
 
-    /* ---------------- 2. CHATS, NEW MESSAGE CIRCLE, RECEIVED TOTAL, REPLY, FORWARD & EMOJI REACTIONS ---------------- */
+    /* ---------------- 2. CHATS, 2s LONG-PRESS ACTIONS, MEDIA UPLOAD & RECEIVED TOTAL ---------------- */
     function parseMessageText(rawText) {
       const text = String(rawText || "");
-      const match = text.match(/^\[Reply to (@[^:\]]+):\s*"([\s\S]*?)"\]\n([\s\S]*)$/);
-      if (match) {
-        return {
-          replyHandle: match[1],
-          replySnippet: match[2],
-          body: match[3]
-        };
+      let replyHandle = null;
+      let replySnippet = null;
+      let rest = text;
+
+      const replyMatch = rest.match(/^\[Reply to (@[^:\]]+):\s*"([\s\S]*?)"\]\n([\s\S]*)$/);
+      if (replyMatch) {
+        replyHandle = replyMatch[1];
+        replySnippet = replyMatch[2];
+        rest = replyMatch[3];
       }
+
+      let mediaUrl = null;
+      let mediaType = null;
+      let body = rest;
+
+      const mediaMatch = rest.match(/^\[(Image|Video):\s*(https?:\/\/\S+)\](?:\n([\s\S]*))?$/);
+      if (mediaMatch) {
+        mediaType = mediaMatch[1].toLowerCase();
+        mediaUrl = mediaMatch[2];
+        body = (mediaMatch[3] || "").trim();
+      }
+
       return {
-        replyHandle: null,
-        replySnippet: null,
-        body: text
+        replyHandle,
+        replySnippet,
+        mediaUrl,
+        mediaType,
+        body
       };
+    }
+
+    function bindLongPressToMessageRow(rowEl, msgId) {
+      let timer = null;
+      let triggered = false;
+
+      const startPress = () => {
+        triggered = false;
+        rowEl.classList.add("pressing");
+        timer = setTimeout(() => {
+          triggered = true;
+          rowEl.classList.remove("pressing");
+          openMessageActionsModal(msgId);
+        }, 2000);
+      };
+
+      const cancelPress = () => {
+        if (timer) {
+          clearTimeout(timer);
+          timer = null;
+        }
+        rowEl.classList.remove("pressing");
+      };
+
+      rowEl.addEventListener("pointerdown", startPress);
+      rowEl.addEventListener("pointerup", cancelPress);
+      rowEl.addEventListener("pointerleave", cancelPress);
+      rowEl.addEventListener("pointercancel", cancelPress);
+      rowEl.addEventListener("contextmenu", e => {
+        if (triggered) e.preventDefault();
+      });
+    }
+
+    function openMessageActionsModal(msgId) {
+      const msg = conversationMessagesById[String(msgId)];
+      if (!msg) return;
+
+      activeLongPressMsgId = String(msgId);
+      const reactions = Array.isArray(messageReactionsMap[activeLongPressMsgId])
+        ? messageReactionsMap[activeLongPressMsgId]
+        : [];
+
+      const emojiRow = document.getElementById("longPressEmojiRow");
+      emojiRow.innerHTML = QUICK_EMOJIS.map(em => {
+        const isActive = reactions.includes(em) ? "active" : "";
+        return `<button type="button" class="emoji-choice-btn ${isActive}" onclick="reactFromLongPress('${em}')">${em}</button>`;
+      }).join("");
+
+      document.getElementById("longPressReplyBtn").onclick = () => {
+        const id = activeLongPressMsgId;
+        closeMessageActionsModal();
+        setReplyToMessage(id);
+      };
+
+      document.getElementById("longPressForwardBtn").onclick = () => {
+        const id = activeLongPressMsgId;
+        closeMessageActionsModal();
+        openForwardMessageModal(id);
+      };
+
+      const deleteBtn = document.getElementById("longPressDeleteBtn");
+      if (msg.sender_id === currentUser.id) {
+        deleteBtn.style.display = "flex";
+        deleteBtn.onclick = () => {
+          const id = activeLongPressMsgId;
+          closeMessageActionsModal();
+          deleteChatMessage(id);
+        };
+      } else {
+        deleteBtn.style.display = "none";
+        deleteBtn.onclick = null;
+      }
+
+      document.getElementById("messageActionsModal").classList.add("open");
+    }
+
+    function closeMessageActionsModal() {
+      activeLongPressMsgId = null;
+      document.getElementById("messageActionsModal").classList.remove("open");
+    }
+
+    function reactFromLongPress(emoji) {
+      if (!activeLongPressMsgId) return;
+      const id = activeLongPressMsgId;
+      closeMessageActionsModal();
+      toggleMessageReaction(id, emoji);
+    }
+
+    async function deleteChatMessage(msgId) {
+      if (!msgId) return;
+      const { error } = await supabaseClient
+        .from("messages")
+        .delete()
+        .eq("id", msgId)
+        .eq("sender_id", currentUser.id);
+
+      if (error) {
+        alert("Could not delete text: " + error.message);
+        return;
+      }
+
+      delete conversationMessagesById[String(msgId)];
+      delete messageReactionsMap[String(msgId)];
+      saveReactionState();
+
+      const row = document.querySelector(`[data-msg-id="${CSS.escape(String(msgId))}"]`);
+      if (row) row.remove();
+
+      await loadChatStats(false);
     }
 
     function setReplyToMessage(msgId) {
@@ -2575,10 +2905,11 @@
 
       const sender = profileMap[msg.sender_id] || { username: "member" };
       const parsed = parseMessageText(msg.text);
+      const previewSource = parsed.body || (parsed.mediaType === "video" ? "Video" : parsed.mediaType === "image" ? "Photo" : msg.text);
 
       activeReplyMessage = {
         handle: "@" + (sender.username || "member"),
-        snippet: parsed.body.slice(0, 90)
+        snippet: String(previewSource).slice(0, 90)
       };
 
       document.getElementById("replyTargetHandle").textContent = activeReplyMessage.handle;
@@ -2621,9 +2952,13 @@
       if (!msg) return;
 
       const parsed = parseMessageText(msg.text);
-      messageToForward = parsed.body;
+      messageToForward = parsed.mediaUrl
+        ? `[${parsed.mediaType === "video" ? "Video" : "Image"}: ${parsed.mediaUrl}]${parsed.body ? "\n" + parsed.body : ""}`
+        : parsed.body;
 
-      document.getElementById("forwardPreviewText").textContent = `"${messageToForward}"`;
+      document.getElementById("forwardPreviewText").textContent = parsed.body
+        ? `"${parsed.body}"`
+        : (parsed.mediaType === "video" ? "🎬 Video message" : "📷 Photo message");
 
       const friends = otherProfiles.filter(u => isMutualFriend(u.id));
       const listEl = document.getElementById("forwardFriendsList");
@@ -2679,6 +3014,83 @@
           appendMessageToUI(data);
         }
         await loadChatStats(false);
+      }
+    }
+
+    function triggerChatMediaUpload() {
+      if (!selectedPartner || !isMutualFriend(selectedPartner.id)) return;
+      document.getElementById("chatMediaInput").click();
+    }
+
+    async function handleChatMediaSelected(event) {
+      const input = event.target;
+      const file = input.files && input.files[0];
+      if (!file || !selectedPartner) return;
+
+      const isImage = file.type.startsWith("image/");
+      const isVideo = file.type.startsWith("video/");
+      if (!isImage && !isVideo) {
+        alert("Please select a picture or video file.");
+        input.value = "";
+        return;
+      }
+
+      const sendBtn = document.getElementById("sendChatBtn");
+      sendBtn.disabled = true;
+
+      const ext = (file.name.split(".").pop() || (isVideo ? "mp4" : "jpg")).toLowerCase().replace(/[^a-z0-9]/g, "") || (isVideo ? "mp4" : "jpg");
+      const filePath = `${currentUser.id}/chat_${Date.now()}.${ext}`;
+
+      const { error: uploadError } = await supabaseClient.storage
+        .from("media")
+        .upload(filePath, file, { contentType: file.type, upsert: false });
+
+      input.value = "";
+
+      if (uploadError) {
+        sendBtn.disabled = false;
+        alert("Could not upload media: " + uploadError.message);
+        return;
+      }
+
+      const { data: publicUrlData } = supabaseClient.storage
+        .from("media")
+        .getPublicUrl(filePath);
+
+      const captionInput = document.getElementById("messageInput");
+      const captionText = captionInput.value.trim();
+      captionInput.value = "";
+
+      const mediaTag = `[${isVideo ? "Video" : "Image"}: ${publicUrlData.publicUrl}]`;
+      const combinedBody = captionText ? `${mediaTag}\n${captionText}` : mediaTag;
+      const finalText = activeReplyMessage
+        ? `[Reply to ${activeReplyMessage.handle}: "${activeReplyMessage.snippet}"]\n${combinedBody}`
+        : combinedBody;
+
+      clearReplyTarget();
+
+      const { data, error } = await supabaseClient
+        .from("messages")
+        .insert({
+          sender_id: currentUser.id,
+          receiver_id: selectedPartner.id,
+          text: finalText
+        })
+        .select()
+        .single();
+
+      sendBtn.disabled = false;
+
+      if (error) {
+        alert("Could not send media message: " + error.message);
+        return;
+      }
+
+      if (data) {
+        appendMessageToUI(data);
+        await loadChatStats(false);
+      } else {
+        await loadConversation();
       }
     }
 
@@ -2856,6 +3268,7 @@
     function closePrivateChatTab() {
       selectedPartner = null;
       clearReplyTarget();
+      closeMessageActionsModal();
       activeChatTab = "friends";
       document.getElementById("subtab-suggested").classList.remove("active");
       document.getElementById("subtab-friends").classList.add("active");
@@ -2920,23 +3333,21 @@
         ? `<div class="msg-quote-box">${escapeHtml(parsed.replyHandle)}: ${escapeHtml(parsed.replySnippet)}</div>`
         : "";
 
+      let mediaHtml = "";
+      if (parsed.mediaUrl && parsed.mediaType === "video") {
+        mediaHtml = `<video class="msg-media-video" src="${escapeHtml(parsed.mediaUrl)}" controls playsinline preload="metadata"></video>`;
+      } else if (parsed.mediaUrl && parsed.mediaType === "image") {
+        mediaHtml = `<img class="msg-media-img" src="${escapeHtml(parsed.mediaUrl)}" alt="Shared image" loading="lazy">`;
+      }
+
+      const textBodyHtml = parsed.body ? `<div>${escapeHtml(parsed.body)}</div>` : "";
+
       const reactions = msgIdStr && Array.isArray(messageReactionsMap[msgIdStr])
         ? messageReactionsMap[msgIdStr]
         : [];
 
       const reactionBadgeHtml = reactions.length
         ? `<div class="msg-reaction-badge">${reactions.map(e => `<span>${e}</span>`).join("")}</div>`
-        : "";
-
-      const actionButtonsHtml = msgIdStr
-        ? `
-          <button type="button" class="msg-action-link" onclick="setReplyToMessage('${escapeHtml(msgIdStr)}')">↩ Reply</button>
-          <button type="button" class="msg-action-link" onclick="openForwardMessageModal('${escapeHtml(msgIdStr)}')">↪ Forward</button>
-          ${QUICK_EMOJIS.map(em => {
-            const active = reactions.includes(em) ? "active" : "";
-            return `<button type="button" class="msg-emoji-picker-btn ${active}" onclick="toggleMessageReaction('${escapeHtml(msgIdStr)}', '${em}')" title="React with ${em}">${em}</button>`;
-          }).join("")}
-        `
         : "";
 
       const row = document.createElement("div");
@@ -2946,14 +3357,16 @@
       }
       row.innerHTML = `
         <div class="msg-bubble-wrap">
-          <div class="msg-bubble ${isMine ? "msg-sent" : "msg-received"}">${quoteHtml}${escapeHtml(parsed.body)}</div>
+          <div class="msg-bubble ${isMine ? "msg-sent" : "msg-received"}">${quoteHtml}${mediaHtml}${textBodyHtml}</div>
           ${reactionBadgeHtml}
         </div>
-        <div class="msg-meta-row">
-          ${actionButtonsHtml}
-          <span class="msg-time">${time}</span>
-        </div>
+        <span class="msg-time">${time}</span>
       `;
+
+      if (msgIdStr) {
+        bindLongPressToMessageRow(row, msgIdStr);
+      }
+
       box.appendChild(row);
       box.scrollTop = box.scrollHeight;
     }
@@ -2997,7 +3410,7 @@
       }
     }
 
-    /* ---------------- 3. CAMERA & VIDEO UPLOAD ---------------- */
+    /* ---------------- 3. CAMERA, COMPOSER EDIT TAB & POSTING ---------------- */
     async function startCamera() {
       stopCamera();
       const videoEl = document.getElementById("cameraPreview");
@@ -3040,7 +3453,7 @@
 
     function toggleCameraRecording() {
       if (!cameraStream) {
-        triggerVideoUpload();
+        triggerMediaUpload();
         return;
       }
 
@@ -3051,7 +3464,7 @@
         try {
           mediaRecorder = new MediaRecorder(cameraStream);
         } catch (err) {
-          triggerVideoUpload();
+          triggerMediaUpload();
           return;
         }
 
@@ -3063,7 +3476,7 @@
           const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || "video/webm" });
           const ext = blob.type.includes("mp4") ? "mp4" : "webm";
           const file = new File([blob], `clip_${Date.now()}.${ext}`, { type: blob.type || "video/webm" });
-          await publishVideoToFeed(file);
+          openComposerWithMedia(file, "video");
         };
 
         mediaRecorder.start();
@@ -3078,35 +3491,163 @@
       }
     }
 
-    function triggerVideoUpload() {
-      document.getElementById("videoUploadInput").click();
+    function triggerMediaUpload() {
+      document.getElementById("mediaUploadInput").click();
     }
 
-    async function handleVideoFileSelected(event) {
+    function handleMediaFileSelected(event) {
       const input = event.target;
       const file = input.files && input.files[0];
       if (!file) return;
 
-      if (!file.type.startsWith("video/")) {
-        alert("Please select a video file.");
+      const isImage = file.type.startsWith("image/");
+      const isVideo = file.type.startsWith("video/");
+      if (!isImage && !isVideo) {
+        alert("Please select a photo or video file.");
         input.value = "";
         return;
       }
 
-      await publishVideoToFeed(file);
+      openComposerWithMedia(file, isVideo ? "video" : "image");
       input.value = "";
     }
 
-    async function publishVideoToFeed(file) {
-      const ext = (file.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
+    function openComposerWithMedia(file, mediaType) {
+      if (draftMediaPreviewUrl) {
+        URL.revokeObjectURL(draftMediaPreviewUrl);
+      }
+      draftMediaFile = file;
+      draftMediaType = mediaType;
+      draftMediaPreviewUrl = URL.createObjectURL(file);
+      composerFilterIdx = 0;
+      selectedTaggedUserIds = new Set();
+      videoTrimStart = 0;
+      videoTrimEnd = 0;
+
+      document.getElementById("composerFilterLabel").textContent = COMPOSER_FILTERS[0].label;
+      document.getElementById("composerCaptionInput").value = "";
+      document.getElementById("composerTagSearch").value = "";
+      document.getElementById("composerTrimBox").classList.remove("visible");
+
+      const previewBox = document.getElementById("composerPreviewBox");
+      const trimToggleBtn = document.getElementById("composerTrimToggleBtn");
+
+      if (mediaType === "video") {
+        trimToggleBtn.style.display = "inline-block";
+        previewBox.innerHTML = `<video id="composerMediaEl" src="${escapeHtml(draftMediaPreviewUrl)}" controls playsinline></video>`;
+        const vidEl = document.getElementById("composerMediaEl");
+        vidEl.onloadedmetadata = () => {
+          const dur = Math.max(1, Number(vidEl.duration) || 10);
+          const startSlider = document.getElementById("trimStartRange");
+          const endSlider = document.getElementById("trimEndRange");
+          startSlider.max = dur;
+          startSlider.value = 0;
+          endSlider.max = dur;
+          endSlider.value = dur;
+          videoTrimStart = 0;
+          videoTrimEnd = dur;
+          document.getElementById("trimStartVal").textContent = "0.0";
+          document.getElementById("trimEndVal").textContent = dur.toFixed(1);
+        };
+        vidEl.ontimeupdate = () => {
+          if (videoTrimEnd > 0 && vidEl.currentTime >= videoTrimEnd) {
+            vidEl.currentTime = videoTrimStart;
+          }
+        };
+      } else {
+        trimToggleBtn.style.display = "none";
+        previewBox.innerHTML = `<img id="composerMediaEl" src="${escapeHtml(draftMediaPreviewUrl)}" alt="Preview">`;
+      }
+
+      renderComposerTagChips();
+      switchPage("composer");
+    }
+
+    function cycleComposerFilter() {
+      composerFilterIdx = (composerFilterIdx + 1) % COMPOSER_FILTERS.length;
+      const filterObj = COMPOSER_FILTERS[composerFilterIdx];
+      document.getElementById("composerFilterLabel").textContent = filterObj.label;
+      const mediaEl = document.getElementById("composerMediaEl");
+      if (mediaEl) {
+        mediaEl.style.filter = filterObj.css;
+      }
+    }
+
+    function toggleComposerTrimBox() {
+      document.getElementById("composerTrimBox").classList.toggle("visible");
+    }
+
+    function updateTrimBounds() {
+      const startSlider = document.getElementById("trimStartRange");
+      const endSlider = document.getElementById("trimEndRange");
+      let s = parseFloat(startSlider.value) || 0;
+      let e = parseFloat(endSlider.value) || 0;
+      if (s > e) {
+        const temp = s;
+        s = e;
+        e = temp;
+      }
+      videoTrimStart = s;
+      videoTrimEnd = e;
+      document.getElementById("trimStartVal").textContent = s.toFixed(1);
+      document.getElementById("trimEndVal").textContent = e.toFixed(1);
+      const vidEl = document.getElementById("composerMediaEl");
+      if (vidEl && vidEl.tagName === "VIDEO") {
+        vidEl.currentTime = s;
+      }
+    }
+
+    function renderComposerTagChips() {
+      const container = document.getElementById("composerTagChips");
+      if (!container) return;
+      const searchInput = document.getElementById("composerTagSearch");
+      const q = searchInput ? searchInput.value.trim().toLowerCase() : "";
+
+      const candidates = otherProfiles.filter(u =>
+        !q ||
+        (u.username && u.username.toLowerCase().includes(q)) ||
+        (u.full_name && u.full_name.toLowerCase().includes(q))
+      );
+
+      if (!candidates.length) {
+        container.innerHTML = `<span style="font-size:12px; color:#61285c; font-weight:700;">No users found.</span>`;
+        return;
+      }
+
+      container.innerHTML = candidates.map(u => {
+        const active = selectedTaggedUserIds.has(u.id) ? "selected" : "";
+        return `<button type="button" class="tag-user-chip ${active}" onclick="toggleComposerTag('${u.id}')">@${escapeHtml(u.username)}</button>`;
+      }).join("");
+    }
+
+    function toggleComposerTag(userId) {
+      if (selectedTaggedUserIds.has(userId)) {
+        selectedTaggedUserIds.delete(userId);
+      } else {
+        selectedTaggedUserIds.add(userId);
+      }
+      renderComposerTagChips();
+    }
+
+    async function publishComposerPost() {
+      if (!draftMediaFile || !draftMediaType) return;
+
+      const btn = document.getElementById("publishComposerBtn");
+      btn.disabled = true;
+      btn.textContent = "Posting...";
+
+      const defaultExt = draftMediaType === "video" ? "mp4" : "jpg";
+      const ext = (draftMediaFile.name.split(".").pop() || defaultExt).toLowerCase().replace(/[^a-z0-9]/g, "") || defaultExt;
       const filePath = `${currentUser.id}/${Date.now()}.${ext}`;
 
       const { error: uploadError } = await supabaseClient.storage
         .from("media")
-        .upload(filePath, file, { contentType: file.type || "video/mp4", upsert: false });
+        .upload(filePath, draftMediaFile, { contentType: draftMediaFile.type || (draftMediaType === "video" ? "video/mp4" : "image/jpeg"), upsert: false });
 
       if (uploadError) {
-        alert("Could not upload video: " + uploadError.message);
+        btn.disabled = false;
+        btn.textContent = "Post";
+        alert("Could not upload media: " + uploadError.message);
         return;
       }
 
@@ -3114,21 +3655,36 @@
         .from("media")
         .getPublicUrl(filePath);
 
+      const captionText = document.getElementById("composerCaptionInput").value.trim();
+      const taggedHandles = Array.from(selectedTaggedUserIds)
+        .map(id => profileMap[id] && profileMap[id].username ? `@${profileMap[id].username}` : null)
+        .filter(Boolean);
+
+      const finalCaption = taggedHandles.length
+        ? `${captionText}${captionText ? "\n" : ""}Tagged: ${taggedHandles.join(" ")}`
+        : captionText;
+
       const { error: insertError } = await supabaseClient
         .from("posts")
         .insert({
           user_id: currentUser.id,
-          caption: "",
-          mood: "",
+          caption: finalCaption,
+          mood: COMPOSER_FILTERS[composerFilterIdx].label,
           media_url: publicUrlData.publicUrl,
-          media_type: "video"
+          media_type: draftMediaType
         });
 
+      btn.disabled = false;
+      btn.textContent = "Post";
+
       if (insertError) {
-        alert("Could not publish video: " + insertError.message);
+        alert("Could not publish post: " + insertError.message);
         return;
       }
 
+      draftMediaFile = null;
+      draftMediaType = null;
+      selectedTaggedUserIds.clear();
       await loadFeed();
       switchPage("home");
     }
@@ -3277,18 +3833,26 @@
 
       supabaseClient
         .channel("public:messages")
-        .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, payload => {
-          const msg = payload.new;
-          const involvesMe = msg.sender_id === currentUser.id || msg.receiver_id === currentUser.id;
+        .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, payload => {
+          const record = payload.new || payload.old;
+          if (!record) return;
+          const involvesMe = record.sender_id === currentUser.id || record.receiver_id === currentUser.id;
           if (!involvesMe) return;
 
           loadChatStats(false);
 
           if (selectedPartner) {
             const isRelevant =
-              (msg.sender_id === currentUser.id && msg.receiver_id === selectedPartner.id) ||
-              (msg.sender_id === selectedPartner.id && msg.receiver_id === currentUser.id);
-            if (isRelevant) appendMessageToUI(msg);
+              (record.sender_id === currentUser.id && record.receiver_id === selectedPartner.id) ||
+              (record.sender_id === selectedPartner.id && record.receiver_id === currentUser.id);
+            if (isRelevant) {
+              if (payload.eventType === "DELETE" && payload.old && payload.old.id) {
+                const row = document.querySelector(`[data-msg-id="${CSS.escape(String(payload.old.id))}"]`);
+                if (row) row.remove();
+              } else if (payload.new) {
+                appendMessageToUI(payload.new);
+              }
+            }
           }
         })
         .subscribe();
