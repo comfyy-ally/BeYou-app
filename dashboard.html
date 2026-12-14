@@ -205,6 +205,21 @@
       font-weight: 800;
     }
 
+    .three-stripes-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1.5px solid #ffffff;
+      background: rgba(255, 255, 255, 0.88);
+      color: #1f0521;
+      font-size: 18px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(150, 0, 85, 0.14);
+    }
+
     .avatar-circle {
       width: 44px;
       height: 44px;
@@ -518,7 +533,7 @@
       color: #7a3e74;
     }
 
-    /* Comments Modal */
+    /* Modals */
     .comments-list {
       display: flex;
       flex-direction: column;
@@ -548,7 +563,6 @@
       color: #1f0521;
     }
 
-    /* Share Action Sheet Modal */
     .share-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1054,9 +1068,8 @@
       margin-bottom: 18px;
     }
 
-    .profile-action-row .primary-btn,
-    .profile-action-row .secondary-btn {
-      flex: 1;
+    .profile-action-row .primary-btn {
+      width: 100%;
       text-align: center;
     }
 
@@ -1073,11 +1086,8 @@
       display: block;
     }
 
-    .profile-tabs-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 16px;
+    .profile-posts-header {
+      margin-bottom: 14px;
     }
 
     .profile-media-grid {
@@ -1320,7 +1330,7 @@
     <section class="page-view" id="page-inbox">
       <div class="glass-panel page-card">
         <div class="page-title">Notifications</div>
-        <div class="page-subtitle">Recent messages and activity sent to you</div>
+        <div class="page-subtitle">Recent messages sent to you</div>
         <div class="inbox-list" id="inboxList">
           <div class="empty-state">No new notifications yet.</div>
         </div>
@@ -1332,7 +1342,7 @@
       <div class="glass-panel page-card">
         <div class="profile-top-actions">
           <span class="page-title" style="font-size:18px; margin:0;">Profile</span>
-          <button type="button" class="secondary-btn" onclick="handleLogout()">Log Out</button>
+          <button type="button" class="three-stripes-btn" onclick="openSettingsModal()" aria-label="Settings" title="Settings">☰</button>
         </div>
 
         <div class="profile-hero-card">
@@ -1367,7 +1377,6 @@
 
         <div class="profile-action-row">
           <button type="button" class="primary-btn" onclick="toggleProfileEditPanel()">Edit Profile</button>
-          <button type="button" class="secondary-btn" onclick="switchPage('create')">+ Create</button>
         </div>
 
         <div class="profile-edit-panel" id="profileEditPanel">
@@ -1381,24 +1390,37 @@
           </form>
         </div>
 
-        <div class="profile-tabs-bar">
-          <button type="button" class="subtab-btn active" id="profiletab-posts" onclick="switchProfileTab('posts')">
+        <div class="profile-posts-header">
+          <button type="button" class="subtab-btn active" style="width:100%;">
             🎬 Posts (<span id="profilePostCount">0</span>)
-          </button>
-          <button type="button" class="subtab-btn" id="profiletab-liked" onclick="switchProfileTab('liked')">
-            ♥ Liked (<span id="profileLikedCount">0</span>)
           </button>
         </div>
 
         <div class="profile-media-grid" id="myPostsGrid">
           <div class="empty-state" style="grid-column: 1 / -1;">No posts yet.</div>
         </div>
-
-        <div class="profile-media-grid" id="myLikedGrid" style="display:none;">
-          <div class="empty-state" style="grid-column: 1 / -1;">No liked posts yet.</div>
-        </div>
       </div>
     </section>
+  </div>
+
+  <!-- SETTINGS MODAL (THREE STRIPES MENU) -->
+  <div class="share-modal-backdrop" id="settingsModal" onclick="if (event.target === this) closeSettingsModal();">
+    <div class="share-sheet">
+      <div class="share-sheet-header">
+        <span class="share-sheet-title">Settings</span>
+        <button type="button" class="secondary-btn" onclick="closeSettingsModal()">✕</button>
+      </div>
+
+      <button type="button" class="share-option-btn" onclick="closeSettingsModal(); toggleProfileEditPanel();">
+        <span>✏️</span>
+        <span>Edit Profile</span>
+      </button>
+
+      <button type="button" class="share-option-btn danger" onclick="closeSettingsModal(); handleLogout();">
+        <span>🚪</span>
+        <span>Log Out</span>
+      </button>
+    </div>
   </div>
 
   <!-- COMMENTS MODAL -->
@@ -1498,13 +1520,14 @@
     let followingIds = new Set();
     let followerIds = new Set();
     let activeFeedTab = "home";
-    let activeProfileTab = "posts";
     let highlightedReelId = null;
     let activeChatTab = "suggested";
     let selectedPartner = null;
     let activeSharePost = null;
     let activeCommentPostId = null;
     let unreadInboxCount = 0;
+    let lastKnownIncomingMessageId = null;
+    let inboxPollTimer = null;
 
     // Camera & Recording state
     let cameraStream = null;
@@ -1536,7 +1559,16 @@
       if (pageName === "inbox") {
         unreadInboxCount = 0;
         updateInboxBadge();
+        loadInbox();
       }
+    }
+
+    function openSettingsModal() {
+      document.getElementById("settingsModal").classList.add("open");
+    }
+
+    function closeSettingsModal() {
+      document.getElementById("settingsModal").classList.remove("open");
     }
 
     function updateInboxBadge() {
@@ -1592,8 +1624,9 @@
       await loadAllProfiles();
       await loadFollows();
       await loadFeed();
-      await loadInbox();
+      await loadInbox(true);
       subscribeRealtime();
+      startMessageSyncLoop();
     }
 
     function renderMyProfile() {
@@ -1786,14 +1819,12 @@
       const feedList = document.getElementById("feedList");
       const reelsList = document.getElementById("reelsList");
       const myPostsGrid = document.getElementById("myPostsGrid");
-      const myLikedGrid = document.getElementById("myLikedGrid");
 
       if (error) {
         console.error("Feed load error:", error);
         feedList.innerHTML = `<div class="empty-state">No photos or videos in the Home Feed yet.</div>`;
         reelsList.innerHTML = `<div class="empty-state">No reels available yet.</div>`;
         myPostsGrid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No posts yet.</div>`;
-        myLikedGrid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No liked posts yet.</div>`;
         return;
       }
 
@@ -1806,11 +1837,9 @@
       await loadEngagementStats(mediaPosts.map(p => p.id));
 
       const myPosts = mediaPosts.filter(p => p.user_id === currentUser.id);
-      const myLikedPosts = mediaPosts.filter(p => likedPostIds.has(p.id));
       const totalLikesReceived = myPosts.reduce((sum, p) => sum + (likeCountsMap[p.id] || 0), 0);
 
       document.getElementById("profilePostCount").textContent = String(myPosts.length);
-      document.getElementById("profileLikedCount").textContent = String(myLikedPosts.length);
       document.getElementById("profileLikesReceivedCount").textContent = formatStatCount(totalLikesReceived);
 
       if (!mediaPosts.length) {
@@ -1829,12 +1858,6 @@
         myPostsGrid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No posts yet.</div>`;
       } else {
         myPostsGrid.innerHTML = myPosts.map(renderProfileTile).join("");
-      }
-
-      if (!myLikedPosts.length) {
-        myLikedGrid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No liked posts yet.</div>`;
-      } else {
-        myLikedGrid.innerHTML = myLikedPosts.map(renderProfileTile).join("");
       }
     }
 
@@ -2191,19 +2214,25 @@
       const fromHandle = author && author.username ? `@${author.username}` : "TexUs";
       const shareText = `Shared a post from ${fromHandle}: ${post.media_url}`;
 
-      const { error } = await supabaseClient
+      const { data, error } = await supabaseClient
         .from("messages")
         .insert({
           sender_id: currentUser.id,
           receiver_id: friendId,
           text: shareText
-        });
+        })
+        .select()
+        .single();
 
       closeShareModal();
 
       if (error) {
         alert("Could not send to friend: " + error.message);
         return;
+      }
+
+      if (data && selectedPartner && selectedPartner.id === friendId) {
+        appendMessageToUI(data);
       }
 
       await incrementShareCount(post);
@@ -2319,6 +2348,7 @@
       document.getElementById("chatHeaderAvatar").innerHTML = renderAvatarContent(selectedPartner, "✦");
       document.getElementById("chatPartnerName").textContent = selectedPartner.full_name || selectedPartner.username;
       document.getElementById("chatPartnerHandle").textContent = "@" + selectedPartner.username;
+      document.getElementById("chatMessages").innerHTML = `<div class="empty-state">Loading conversation...</div>`;
 
       switchPage("private-chat");
       await loadConversation();
@@ -2342,11 +2372,15 @@
         .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${selectedPartner.id}),and(sender_id.eq.${selectedPartner.id},receiver_id.eq.${currentUser.id})`)
         .order("created_at", { ascending: true });
 
-      if (error) return console.error(error);
+      if (error) {
+        console.error("Conversation load error:", error);
+        document.getElementById("chatMessages").innerHTML = `<div class="empty-state">Could not load conversation: ${escapeHtml(error.message)}</div>`;
+        return;
+      }
 
       const box = document.getElementById("chatMessages");
       if (!data || !data.length) {
-        box.innerHTML = `<div class="empty-state">Say hello to @${escapeHtml(selectedPartner.username)}!</div>`;
+        box.innerHTML = `<div class="empty-state">Start a private conversation!</div>`;
         return;
       }
 
@@ -2357,14 +2391,23 @@
 
     function appendMessageToUI(msg) {
       const box = document.getElementById("chatMessages");
+      if (!box) return;
+
+      if (msg.id && box.querySelector(`[data-msg-id="${CSS.escape(String(msg.id))}"]`)) {
+        return;
+      }
+
       const empty = box.querySelector(".empty-state");
       if (empty) empty.remove();
 
       const isMine = msg.sender_id === currentUser.id;
-      const time = new Date(msg.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const time = new Date(msg.created_at || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
       const div = document.createElement("div");
       div.className = `msg-bubble ${isMine ? "msg-sent" : "msg-received"}`;
+      if (msg.id) {
+        div.setAttribute("data-msg-id", String(msg.id));
+      }
       div.innerHTML = `${escapeHtml(msg.text)}<span class="msg-time">${time}</span>`;
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
@@ -2380,15 +2423,27 @@
 
       input.value = "";
 
-      const { error } = await supabaseClient
+      const { data, error } = await supabaseClient
         .from("messages")
         .insert({
           sender_id: currentUser.id,
           receiver_id: selectedPartner.id,
           text
-        });
+        })
+        .select()
+        .single();
 
-      if (error) console.error("Send error:", error);
+      if (error) {
+        console.error("Send error:", error);
+        alert("Could not send message: " + error.message);
+        return;
+      }
+
+      if (data) {
+        appendMessageToUI(data);
+      } else {
+        await loadConversation();
+      }
     }
 
     /* ---------------- 3. CAMERA & VIDEO UPLOAD ---------------- */
@@ -2528,7 +2583,7 @@
     }
 
     /* ---------------- 4. NOTIFICATIONS ---------------- */
-    async function loadInbox() {
+    async function loadInbox(isInitial = false) {
       const { data, error } = await supabaseClient
         .from("messages")
         .select("*")
@@ -2536,15 +2591,43 @@
         .order("created_at", { ascending: false })
         .limit(20);
 
-      if (error) return console.error(error);
+      if (error) {
+        console.error("Inbox load error:", error);
+        return;
+      }
+
+      const rows = data || [];
+      const newestId = rows.length ? rows[0].id : null;
+
+      if (!isInitial && newestId && newestId !== lastKnownIncomingMessageId) {
+        let newCount = 0;
+        for (const msg of rows) {
+          if (msg.id === lastKnownIncomingMessageId) break;
+          newCount++;
+        }
+
+        if (selectedPartner) {
+          const forActiveChat = rows.filter(m => m.sender_id === selectedPartner.id);
+          forActiveChat.reverse().forEach(appendMessageToUI);
+        }
+
+        if (!document.getElementById("page-inbox").classList.contains("active") && newCount > 0) {
+          unreadInboxCount += newCount;
+          updateInboxBadge();
+        }
+      }
+
+      if (newestId) {
+        lastKnownIncomingMessageId = newestId;
+      }
 
       const inboxList = document.getElementById("inboxList");
-      if (!data || !data.length) {
+      if (!rows.length) {
         inboxList.innerHTML = `<div class="empty-state">No new notifications yet.</div>`;
         return;
       }
 
-      inboxList.innerHTML = data.map(msg => {
+      inboxList.innerHTML = rows.map(msg => {
         const sender = profileMap[msg.sender_id] || { username: "member", full_name: "Member" };
         const timeStr = new Date(msg.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
@@ -2563,6 +2646,17 @@
       }).join("");
     }
 
+    function startMessageSyncLoop() {
+      if (inboxPollTimer) clearInterval(inboxPollTimer);
+      inboxPollTimer = setInterval(async () => {
+        if (!currentUser) return;
+        await loadInbox(false);
+        if (selectedPartner) {
+          await loadConversation();
+        }
+      }, 2500);
+    }
+
     async function openChatFromInbox(senderId) {
       switchChatTab("friends");
       await openFriendChat(senderId);
@@ -2571,15 +2665,6 @@
     /* ---------------- 5. PROFILE ---------------- */
     function toggleProfileEditPanel() {
       document.getElementById("profileEditPanel").classList.toggle("open");
-    }
-
-    function switchProfileTab(tabName) {
-      activeProfileTab = tabName;
-      document.getElementById("profiletab-posts").classList.toggle("active", tabName === "posts");
-      document.getElementById("profiletab-liked").classList.toggle("active", tabName === "liked");
-
-      document.getElementById("myPostsGrid").style.display = tabName === "posts" ? "grid" : "none";
-      document.getElementById("myLikedGrid").style.display = tabName === "liked" ? "grid" : "none";
     }
 
     function triggerAvatarUpload() {
@@ -2713,7 +2798,7 @@
           const msg = payload.new;
 
           if (msg.receiver_id === currentUser.id) {
-            loadInbox();
+            loadInbox(false);
             if (!document.getElementById("page-inbox").classList.contains("active")) {
               unreadInboxCount++;
               updateInboxBadge();
@@ -2754,6 +2839,7 @@
 
     async function handleLogout() {
       stopCamera();
+      if (inboxPollTimer) clearInterval(inboxPollTimer);
       await supabaseClient.auth.signOut();
       localStorage.removeItem("texus_username");
       window.location.replace("login.html");
