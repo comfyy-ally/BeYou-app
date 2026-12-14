@@ -25,7 +25,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 18px;
+      padding: 16px 16px 96px;
       position: relative;
       overflow-x: hidden;
     }
@@ -44,18 +44,17 @@
       user-select: none;
     }
 
-    button, input { font-family: inherit; }
+    button, input, textarea, select { font-family: inherit; }
     button { cursor: pointer; }
 
     .app-shell {
       width: 100%;
-      max-width: 960px;
+      max-width: 920px;
       position: relative;
       z-index: 10;
       display: flex;
       flex-direction: column;
       gap: 16px;
-      height: calc(100vh - 36px);
     }
 
     .glass-panel {
@@ -74,13 +73,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 24px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      padding: 14px 22px;
     }
 
     .brand-logo {
@@ -94,12 +87,12 @@
     .user-controls {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .current-user-pill {
       background: rgba(255, 255, 255, 0.9);
-      padding: 8px 16px;
+      padding: 8px 14px;
       border-radius: 24px;
       font-size: 13px;
       font-weight: 800;
@@ -118,75 +111,65 @@
       box-shadow: 0 4px 12px rgba(217, 0, 126, 0.35);
     }
 
-    /* Main Grid */
-    .main-grid {
-      display: grid;
-      grid-template-columns: 310px 1fr;
-      gap: 16px;
-      flex: 1;
-      min-height: 0;
+    /* Page Switching */
+    .page-view { display: none; }
+    .page-view.active { display: block; }
+
+    .page-card {
+      padding: 24px;
     }
 
-    /* Sidebar */
-    .sidebar {
-      display: flex;
-      flex-direction: column;
-      padding: 18px;
-      overflow: hidden;
-    }
-
-    .section-heading {
-      font-size: 16px;
+    .page-title {
+      font-size: 22px;
       font-weight: 900;
       color: #1f0521;
-      margin-bottom: 12px;
+      margin-bottom: 4px;
     }
 
-    .search-input {
+    .page-subtitle {
+      font-size: 13px;
+      font-weight: 600;
+      color: #61285c;
+      margin-bottom: 18px;
+    }
+
+    /* Reusable Form & Button Styles */
+    .glass-input, .glass-textarea, .glass-select {
       width: 100%;
-      padding: 11px 16px;
+      padding: 13px 18px;
       border-radius: 24px;
       border: 1.5px solid #ffffff;
       background: rgba(255, 255, 255, 0.9);
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 600;
       color: #1f0521;
       outline: none;
       margin-bottom: 12px;
     }
 
-    .users-list {
-      flex: 1;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding-right: 4px;
+    .glass-textarea {
+      min-height: 120px;
+      resize: vertical;
+      border-radius: 24px;
     }
 
-    .user-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 14px;
-      border-radius: 22px;
-      background: rgba(255, 255, 255, 0.72);
-      border: 1.5px solid transparent;
-      transition: all 0.15s ease;
-      text-align: left;
-      width: 100%;
+    .primary-btn {
+      padding: 12px 24px;
+      border-radius: 28px;
+      border: 1.5px solid #ffffff;
+      background: linear-gradient(135deg, #ff1a9c, #d9007e);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(217, 0, 126, 0.4);
+      transition: transform 0.15s ease;
     }
 
-    .user-item:hover { background: rgba(255, 255, 255, 0.95); }
-    .user-item.active {
-      background: #ffffff;
-      border-color: #ff1a9c;
-      box-shadow: 0 4px 14px rgba(255, 26, 156, 0.25);
-    }
+    .primary-btn:active { transform: scale(0.97); }
 
     .avatar-circle {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       background: linear-gradient(135deg, #ff1a9c, #b30077);
       color: #ffffff;
@@ -198,11 +181,130 @@
       flex-shrink: 0;
     }
 
-    .user-meta { overflow: hidden; }
-    .user-name { font-size: 14px; font-weight: 800; color: #1f0521; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
-    .user-handle { font-size: 12px; font-weight: 600; color: #61285c; }
+    .empty-state {
+      text-align: center;
+      color: #61285c;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 32px 16px;
+    }
 
-    /* Chat Area */
+    /* 1. HOME FEED */
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .post-card {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1.5px solid #ffffff;
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: 0 6px 18px rgba(150, 0, 85, 0.12);
+    }
+
+    .post-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .post-author {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .post-author-name { font-size: 14px; font-weight: 800; color: #1f0521; }
+    .post-author-handle { font-size: 12px; font-weight: 600; color: #61285c; }
+
+    .mood-pill {
+      background: rgba(255, 26, 156, 0.12);
+      color: #b30077;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .post-body {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1f0521;
+      line-height: 1.5;
+      margin-bottom: 14px;
+      white-space: pre-wrap;
+    }
+
+    .post-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(255, 26, 156, 0.15);
+      padding-top: 10px;
+    }
+
+    .like-btn {
+      background: rgba(255, 26, 156, 0.12);
+      border: none;
+      color: #d9007e;
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .post-time {
+      font-size: 11px;
+      font-weight: 600;
+      color: #7a3e74;
+    }
+
+    /* 2. CHATS PAGE */
+    .chats-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+      height: 68vh;
+      min-height: 440px;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      padding: 18px;
+      overflow: hidden;
+    }
+
+    .users-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .user-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1.5px solid transparent;
+      text-align: left;
+      width: 100%;
+    }
+
+    .user-item:hover { background: rgba(255, 255, 255, 0.95); }
+    .user-item.active {
+      background: #ffffff;
+      border-color: #ff1a9c;
+      box-shadow: 0 4px 14px rgba(255, 26, 156, 0.25);
+    }
+
     .chat-panel {
       display: flex;
       flex-direction: column;
@@ -210,7 +312,7 @@
     }
 
     .chat-header {
-      padding: 16px 22px;
+      padding: 14px 20px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.7);
       display: flex;
       align-items: center;
@@ -219,25 +321,16 @@
 
     .chat-messages {
       flex: 1;
-      padding: 20px;
+      padding: 18px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    .empty-state {
-      margin: auto;
-      text-align: center;
-      color: #61285c;
-      font-weight: 700;
-      font-size: 14px;
-      padding: 20px;
-    }
-
     .msg-bubble {
-      max-width: 72%;
-      padding: 12px 16px;
+      max-width: 75%;
+      padding: 11px 16px;
       border-radius: 22px;
       font-size: 14px;
       font-weight: 600;
@@ -250,7 +343,6 @@
       background: linear-gradient(135deg, #ff1a9c, #d9007e);
       color: #ffffff;
       border-bottom-right-radius: 6px;
-      box-shadow: 0 4px 12px rgba(217, 0, 126, 0.3);
     }
 
     .msg-received {
@@ -258,7 +350,6 @@
       background: #ffffff;
       color: #1f0521;
       border-bottom-left-radius: 6px;
-      box-shadow: 0 4px 12px rgba(150, 0, 85, 0.12);
     }
 
     .msg-time {
@@ -270,38 +361,150 @@
     }
 
     .chat-input-bar {
-      padding: 14px 18px;
+      padding: 12px 16px;
       border-top: 1px solid rgba(255, 255, 255, 0.7);
       display: flex;
       gap: 10px;
     }
 
-    .chat-input {
-      flex: 1;
-      padding: 13px 18px;
-      border-radius: 28px;
-      border: 1.5px solid #ffffff;
-      background: rgba(255, 255, 255, 0.92);
-      font-size: 14px;
-      font-weight: 600;
-      color: #1f0521;
-      outline: none;
+    .chat-input-bar .glass-input { margin-bottom: 0; }
+
+    /* 4. INBOX PAGE */
+    .inbox-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .send-btn {
-      padding: 0 24px;
-      border-radius: 28px;
+    .inbox-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.85);
       border: 1.5px solid #ffffff;
+      border-radius: 22px;
+      padding: 14px 18px;
+      text-align: left;
+      width: 100%;
+    }
+
+    .inbox-item:hover { background: #ffffff; }
+
+    /* 5. PROFILE PAGE */
+    .profile-header-box {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1.5px solid #ffffff;
+      border-radius: 26px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .profile-big-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff1a9c, #b30077);
+      color: #ffffff;
+      font-size: 28px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .stat-chip {
+      background: rgba(255, 26, 156, 0.12);
+      color: #b30077;
+      padding: 5px 12px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* BOTTOM 5-PAGE NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 640px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 225, 245, 0.86) 100%);
+      border: 1.5px solid #ffffff;
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-radius: 34px;
+      padding: 8px 10px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      box-shadow: 0 10px 30px rgba(150, 0, 85, 0.35);
+      z-index: 50;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      border-radius: 26px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: #61285c;
+      font-size: 11px;
+      font-weight: 800;
+      position: relative;
+      transition: all 0.16s ease;
+    }
+
+    .nav-btn .nav-icon { font-size: 18px; line-height: 1; }
+
+    .nav-btn.active {
       background: linear-gradient(135deg, #ff1a9c, #d9007e);
       color: #ffffff;
-      font-size: 14px;
-      font-weight: 800;
-      box-shadow: 0 4px 14px rgba(217, 0, 126, 0.4);
+      box-shadow: 0 4px 12px rgba(217, 0, 126, 0.4);
+    }
+
+    .nav-create-pill .nav-icon {
+      font-size: 20px;
+    }
+
+    .inbox-badge {
+      position: absolute;
+      top: 4px;
+      right: 18%;
+      background: #ff1a9c;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 12px;
+      border: 1.5px solid #ffffff;
+      display: none;
+    }
+
+    .nav-btn.active .inbox-badge {
+      background: #ffffff;
+      color: #d9007e;
     }
 
     @media (max-width: 720px) {
-      .main-grid { grid-template-columns: 1fr; }
-      .sidebar { max-height: 220px; }
+      .chats-grid { grid-template-columns: 1fr; height: auto; }
+      .sidebar { max-height: 210px; }
+      .chat-panel { height: 420px; }
     }
   </style>
 </head>
@@ -310,52 +513,161 @@
   <div class="ambient-bg">
     <span class="ambient-heart" style="top:5%; left:8%; font-size:32px;">♡</span>
     <span class="ambient-heart" style="top:10%; right:12%; font-size:40px;">♡</span>
-    <span class="ambient-heart" style="bottom:8%; left:12%; font-size:36px;">♡</span>
-    <span class="ambient-heart" style="bottom:10%; right:8%; font-size:30px;">♡</span>
+    <span class="ambient-heart" style="bottom:14%; left:12%; font-size:36px;">♡</span>
+    <span class="ambient-heart" style="bottom:16%; right:8%; font-size:30px;">♡</span>
   </div>
 
   <div class="app-shell">
+    <!-- TOP HEADER -->
     <header class="glass-panel topbar">
-      <div class="brand">
-        <span class="brand-logo">TexUs ✦</span>
-      </div>
+      <span class="brand-logo">TexUs ✦</span>
       <div class="user-controls">
         <div class="current-user-pill" id="currentUserBadge">@loading...</div>
         <button type="button" class="logout-btn" onclick="handleLogout()">Log Out</button>
       </div>
     </header>
 
-    <main class="main-grid">
-      <!-- People Sidebar -->
-      <aside class="glass-panel sidebar">
-        <div class="section-heading">People on TexUs</div>
-        <input type="text" id="searchInput" class="search-input" placeholder="Search username..." oninput="filterUsers()">
-        <div class="users-list" id="usersList">
-          <div class="empty-state">Loading members...</div>
-        </div>
-      </aside>
-
-      <!-- Real-Time Chat Panel -->
-      <section class="glass-panel chat-panel">
-        <div class="chat-header" id="chatHeader">
-          <div class="avatar-circle">✦</div>
+    <!-- PAGE 1: HOME FEED -->
+    <section class="page-view active" id="page-home">
+      <div class="glass-panel page-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
           <div>
-            <div class="user-name" id="chatPartnerName">Select someone to chat</div>
-            <div class="user-handle" id="chatPartnerHandle">Real-time messaging</div>
+            <div class="page-title">Home Feed</div>
+            <div class="page-subtitle" style="margin-bottom: 0;">Latest vibes from TexUs members</div>
+          </div>
+          <button type="button" class="primary-btn" onclick="switchPage('create')">+ New Post</button>
+        </div>
+        <div class="feed-list" id="feedList">
+          <div class="empty-state">Loading posts...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: CHATS -->
+    <section class="page-view" id="page-chats">
+      <div class="chats-grid">
+        <aside class="glass-panel sidebar">
+          <div class="page-title" style="font-size: 17px; margin-bottom: 10px;">People</div>
+          <input type="text" id="searchInput" class="glass-input" placeholder="Search username..." oninput="filterUsers()">
+          <div class="users-list" id="usersList">
+            <div class="empty-state">Loading members...</div>
+          </div>
+        </aside>
+
+        <div class="glass-panel chat-panel">
+          <div class="chat-header">
+            <div class="avatar-circle" id="chatHeaderAvatar">✦</div>
+            <div>
+              <div class="post-author-name" id="chatPartnerName">Select someone to chat</div>
+              <div class="post-author-handle" id="chatPartnerHandle">Real-time messaging</div>
+            </div>
+          </div>
+
+          <div class="chat-messages" id="chatMessages">
+            <div class="empty-state">Pick a member on the left to start texting!</div>
+          </div>
+
+          <form class="chat-input-bar" id="messageForm" onsubmit="sendMessage(event)" style="display: none;">
+            <input type="text" id="messageInput" class="glass-input" placeholder="Write a message..." autocomplete="off" required>
+            <button type="submit" class="primary-btn">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: CREATE -->
+    <section class="page-view" id="page-create">
+      <div class="glass-panel page-card" style="max-width: 600px; margin: 0 auto;">
+        <div class="page-title">Create a Post</div>
+        <div class="page-subtitle">Share what's on your mind with the TexUs community</div>
+
+        <form onsubmit="createPost(event)">
+          <label style="display:block; font-size:13px; font-weight:800; margin-bottom:6px;">Mood / Tag</label>
+          <select id="postMoodInput" class="glass-select">
+            <option value="✨ Vibe">✨ Vibe</option>
+            <option value="💖 Love">💖 Love</option>
+            <option value="💬 Chatting">💬 Chatting</option>
+            <option value="🎵 Music">🎵 Music</option>
+            <option value="🌙 Late Night">🌙 Late Night</option>
+          </select>
+
+          <label style="display:block; font-size:13px; font-weight:800; margin-bottom:6px;">What's happening?</label>
+          <textarea id="postCaptionInput" class="glass-textarea" placeholder="Write something fun..." required></textarea>
+
+          <div style="display: flex; justify-content: flex-end; gap: 10px;">
+            <button type="button" class="like-btn" onclick="switchPage('home')">Cancel</button>
+            <button type="submit" id="publishPostBtn" class="primary-btn">Publish to Feed</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- PAGE 4: INBOX -->
+    <section class="page-view" id="page-inbox">
+      <div class="glass-panel page-card">
+        <div class="page-title">Inbox</div>
+        <div class="page-subtitle">Recent messages and activity sent to you</div>
+        <div class="inbox-list" id="inboxList">
+          <div class="empty-state">No new notifications yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 5: PROFILE -->
+    <section class="page-view" id="page-profile">
+      <div class="glass-panel page-card">
+        <div class="profile-header-box">
+          <div class="profile-big-avatar" id="profileAvatar">?</div>
+          <div>
+            <div class="page-title" id="profileFullName">Member</div>
+            <div class="post-author-handle" id="profileUsername">@username</div>
+            <p id="profileBioText" style="font-size: 13px; font-weight: 600; color: #3d123b; margin-top: 6px;">No bio yet.</p>
+            <div class="stats-row">
+              <span class="stat-chip" id="profilePostCount">0 Posts</span>
+              <span class="stat-chip" id="profileMemberCount">TexUs Member</span>
+            </div>
           </div>
         </div>
 
-        <div class="chat-messages" id="chatMessages">
-          <div class="empty-state">Pick a user from the left to start texting!</div>
-        </div>
-
-        <form class="chat-input-bar" id="messageForm" onsubmit="sendMessage(event)" style="display: none;">
-          <input type="text" id="messageInput" class="chat-input" placeholder="Write a message..." autocomplete="off" required>
-          <button type="submit" class="send-btn">Send</button>
+        <form onsubmit="saveProfile(event)" style="margin-bottom: 24px;">
+          <div class="page-title" style="font-size: 16px; margin-bottom: 10px;">Edit Profile</div>
+          <input type="text" id="editFullNameInput" class="glass-input" placeholder="Display Name" required>
+          <input type="text" id="editBioInput" class="glass-input" placeholder="Short bio (e.g. Living in neon pink ✨)">
+          <button type="submit" id="saveProfileBtn" class="primary-btn">Save Changes</button>
         </form>
-      </section>
-    </main>
+
+        <div class="page-title" style="font-size: 16px; margin-bottom: 12px;">Your Posts</div>
+        <div class="feed-list" id="myPostsList">
+          <div class="empty-state">You haven't posted anything yet.</div>
+        </div>
+      </div>
+    </section>
   </div>
+
+  <!-- BOTTOM 5-PAGE NAVIGATION -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" id="nav-home" onclick="switchPage('home')">
+      <span class="nav-icon">🏠</span>
+      <span>Home</span>
+    </button>
+    <button type="button" class="nav-btn" id="nav-chats" onclick="switchPage('chats')">
+      <span class="nav-icon">💬</span>
+      <span>Chats</span>
+    </button>
+    <button type="button" class="nav-btn nav-create-pill" id="nav-create" onclick="switchPage('create')">
+      <span class="nav-icon">➕</span>
+      <span>Create</span>
+    </button>
+    <button type="button" class="nav-btn" id="nav-inbox" onclick="switchPage('inbox')">
+      <span class="nav-icon">🔔</span>
+      <span class="inbox-badge" id="inboxBadge">0</span>
+      <span>Inbox</span>
+    </button>
+    <button type="button" class="nav-btn" id="nav-profile" onclick="switchPage('profile')">
+      <span class="nav-icon">👤</span>
+      <span>Profile</span>
+    </button>
+  </nav>
 
   <script>
     const SUPABASE_URL = "https://ptinhgtgjnnvvkiygvmm.supabase.co";
@@ -363,8 +675,34 @@
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let currentUser = null;
+    let myProfile = null;
     let allProfiles = [];
+    let profileMap = {};
     let selectedPartner = null;
+    let unreadInboxCount = 0;
+
+    function switchPage(pageName) {
+      document.querySelectorAll(".page-view").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+
+      document.getElementById("page-" + pageName).classList.add("active");
+      document.getElementById("nav-" + pageName).classList.add("active");
+
+      if (pageName === "inbox") {
+        unreadInboxCount = 0;
+        updateInboxBadge();
+      }
+    }
+
+    function updateInboxBadge() {
+      const badge = document.getElementById("inboxBadge");
+      if (unreadInboxCount > 0) {
+        badge.textContent = unreadInboxCount;
+        badge.style.display = "inline-block";
+      } else {
+        badge.style.display = "none";
+      }
+    }
 
     async function initDashboard() {
       const { data: { session } } = await supabaseClient.auth.getSession();
@@ -376,25 +714,42 @@
 
       currentUser = session.user;
 
-      // Load current user's profile
-      const { data: myProfile } = await supabaseClient
+      const { data: prof } = await supabaseClient
         .from("profiles")
         .select("*")
         .eq("id", currentUser.id)
         .maybeSingle();
 
-      const handle = myProfile?.username || localStorage.getItem("texus_username") || "member";
-      document.getElementById("currentUserBadge").textContent = "@" + handle;
+      myProfile = prof || {
+        id: currentUser.id,
+        username: localStorage.getItem("texus_username") || "member",
+        full_name: "TexUs Member",
+        bio: ""
+      };
 
-      await loadProfiles();
-      subscribeToMessages();
+      renderMyProfile();
+      await loadAllProfiles();
+      await loadFeed();
+      await loadInbox();
+      subscribeRealtime();
     }
 
-    async function loadProfiles() {
+    function renderMyProfile() {
+      const handle = myProfile.username || "member";
+      const displayName = myProfile.full_name || handle;
+      document.getElementById("currentUserBadge").textContent = "@" + handle;
+      document.getElementById("profileAvatar").textContent = displayName[0].toUpperCase();
+      document.getElementById("profileFullName").textContent = displayName;
+      document.getElementById("profileUsername").textContent = "@" + handle;
+      document.getElementById("profileBioText").textContent = myProfile.bio || "No bio yet.";
+      document.getElementById("editFullNameInput").value = myProfile.full_name || "";
+      document.getElementById("editBioInput").value = myProfile.bio || "";
+    }
+
+    async function loadAllProfiles() {
       const { data, error } = await supabaseClient
         .from("profiles")
         .select("*")
-        .neq("id", currentUser.id)
         .order("created_at", { ascending: false });
 
       if (error) {
@@ -402,14 +757,117 @@
         return;
       }
 
-      allProfiles = data || [];
+      profileMap = {};
+      (data || []).forEach(p => { profileMap[p.id] = p; });
+      allProfiles = (data || []).filter(p => p.id !== currentUser.id);
       renderUsers(allProfiles);
     }
 
+    /* ---------------- 1. HOME FEED & 3. CREATE ---------------- */
+    async function loadFeed() {
+      const { data, error } = await supabaseClient
+        .from("posts")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(50);
+
+      const feedList = document.getElementById("feedList");
+      const myPostsList = document.getElementById("myPostsList");
+
+      if (error) {
+        feedList.innerHTML = `<div class="empty-state">Run the posts SQL snippet in Supabase to enable the Home Feed!</div>`;
+        return;
+      }
+
+      const posts = data || [];
+      const myPosts = posts.filter(p => p.user_id === currentUser.id);
+      document.getElementById("profilePostCount").textContent = `${myPosts.length} Post${myPosts.length === 1 ? "" : "s"}`;
+
+      if (!posts.length) {
+        feedList.innerHTML = `<div class="empty-state">No posts yet. Tap "+ New Post" to be the first!</div>`;
+      } else {
+        feedList.innerHTML = posts.map(renderPostCard).join("");
+      }
+
+      if (!myPosts.length) {
+        myPostsList.innerHTML = `<div class="empty-state">You haven't posted anything yet.</div>`;
+      } else {
+        myPostsList.innerHTML = myPosts.map(renderPostCard).join("");
+      }
+    }
+
+    function renderPostCard(post) {
+      const author = profileMap[post.user_id] || { username: "member", full_name: "TexUs Member" };
+      const initial = (author.full_name || author.username || "?")[0].toUpperCase();
+      const timeStr = new Date(post.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+
+      return `
+        <div class="post-card">
+          <div class="post-top">
+            <div class="post-author">
+              <div class="avatar-circle">${initial}</div>
+              <div>
+                <div class="post-author-name">${escapeHtml(author.full_name || author.username)}</div>
+                <div class="post-author-handle">@${escapeHtml(author.username)}</div>
+              </div>
+            </div>
+            <span class="mood-pill">${escapeHtml(post.mood || "✨ Vibe")}</span>
+          </div>
+          <div class="post-body">${escapeHtml(post.caption)}</div>
+          <div class="post-actions">
+            <button type="button" class="like-btn" onclick="likePost('${post.id}', ${post.likes_count || 0})">
+              💖 ${post.likes_count || 0} Likes
+            </button>
+            <span class="post-time">${timeStr}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    async function createPost(event) {
+      event.preventDefault();
+      const caption = document.getElementById("postCaptionInput").value.trim();
+      const mood = document.getElementById("postMoodInput").value;
+      const btn = document.getElementById("publishPostBtn");
+
+      if (!caption) return;
+      btn.disabled = true;
+      btn.textContent = "Publishing...";
+
+      const { error } = await supabaseClient
+        .from("posts")
+        .insert({
+          user_id: currentUser.id,
+          caption,
+          mood
+        });
+
+      btn.disabled = false;
+      btn.textContent = "Publish to Feed";
+
+      if (error) {
+        alert("Could not publish post: " + error.message);
+        return;
+      }
+
+      document.getElementById("postCaptionInput").value = "";
+      await loadFeed();
+      switchPage("home");
+    }
+
+    async function likePost(postId, currentLikes) {
+      await supabaseClient
+        .from("posts")
+        .update({ likes_count: currentLikes + 1 })
+        .eq("id", postId);
+      await loadFeed();
+    }
+
+    /* ---------------- 2. CHATS ---------------- */
     function renderUsers(list) {
       const container = document.getElementById("usersList");
       if (!list.length) {
-        container.innerHTML = `<div class="empty-state">No other users registered yet. Create a second account to test chatting!</div>`;
+        container.innerHTML = `<div class="empty-state">No other members yet.</div>`;
         return;
       }
 
@@ -419,9 +877,9 @@
         return `
           <button type="button" class="user-item ${isActive}" onclick="selectPartner('${user.id}')">
             <div class="avatar-circle">${initial}</div>
-            <div class="user-meta">
-              <div class="user-name">${escapeHtml(user.full_name || user.username)}</div>
-              <div class="user-handle">@${escapeHtml(user.username)}</div>
+            <div style="overflow:hidden;">
+              <div class="post-author-name">${escapeHtml(user.full_name || user.username)}</div>
+              <div class="post-author-handle">@${escapeHtml(user.username)}</div>
             </div>
           </button>
         `;
@@ -438,10 +896,11 @@
     }
 
     async function selectPartner(partnerId) {
-      selectedPartner = allProfiles.find(u => u.id === partnerId);
+      selectedPartner = profileMap[partnerId] || allProfiles.find(u => u.id === partnerId);
       if (!selectedPartner) return;
 
       renderUsers(allProfiles);
+      document.getElementById("chatHeaderAvatar").textContent = (selectedPartner.full_name || selectedPartner.username || "✦")[0].toUpperCase();
       document.getElementById("chatPartnerName").textContent = selectedPartner.full_name || selectedPartner.username;
       document.getElementById("chatPartnerHandle").textContent = "@" + selectedPartner.username;
       document.getElementById("messageForm").style.display = "flex";
@@ -458,10 +917,7 @@
         .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${selectedPartner.id}),and(sender_id.eq.${selectedPartner.id},receiver_id.eq.${currentUser.id})`)
         .order("created_at", { ascending: true });
 
-      if (error) {
-        console.error(error);
-        return;
-      }
+      if (error) return console.error(error);
 
       const box = document.getElementById("chatMessages");
       if (!data || !data.length) {
@@ -507,25 +963,109 @@
           text
         });
 
-      if (error) {
-        console.error("Send error:", error);
-      }
+      if (error) console.error("Send error:", error);
     }
 
-    function subscribeToMessages() {
+    /* ---------------- 4. INBOX ---------------- */
+    async function loadInbox() {
+      const { data, error } = await supabaseClient
+        .from("messages")
+        .select("*")
+        .eq("receiver_id", currentUser.id)
+        .order("created_at", { ascending: false })
+        .limit(20);
+
+      if (error) return console.error(error);
+
+      const inboxList = document.getElementById("inboxList");
+      if (!data || !data.length) {
+        inboxList.innerHTML = `<div class="empty-state">No messages received yet.</div>`;
+        return;
+      }
+
+      inboxList.innerHTML = data.map(msg => {
+        const sender = profileMap[msg.sender_id] || { username: "member", full_name: "Member" };
+        const initial = (sender.full_name || sender.username || "?")[0].toUpperCase();
+        const timeStr = new Date(msg.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+        return `
+          <button type="button" class="inbox-item" onclick="openChatFromInbox('${msg.sender_id}')">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div class="avatar-circle">${initial}</div>
+              <div>
+                <div class="post-author-name">@${escapeHtml(sender.username)} sent a message</div>
+                <div class="post-author-handle">${escapeHtml(msg.text)}</div>
+              </div>
+            </div>
+            <span class="post-time">${timeStr}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    async function openChatFromInbox(senderId) {
+      switchPage("chats");
+      await selectPartner(senderId);
+    }
+
+    /* ---------------- 5. PROFILE ---------------- */
+    async function saveProfile(event) {
+      event.preventDefault();
+      const fullName = document.getElementById("editFullNameInput").value.trim();
+      const bio = document.getElementById("editBioInput").value.trim();
+      const btn = document.getElementById("saveProfileBtn");
+
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      const { error } = await supabaseClient
+        .from("profiles")
+        .update({ full_name: fullName, bio })
+        .eq("id", currentUser.id);
+
+      btn.disabled = false;
+      btn.textContent = "Save Changes";
+
+      if (error) {
+        alert("Could not save profile: " + error.message);
+        return;
+      }
+
+      myProfile.full_name = fullName;
+      myProfile.bio = bio;
+      profileMap[currentUser.id] = myProfile;
+      renderMyProfile();
+      await loadFeed();
+    }
+
+    /* ---------------- REALTIME SUBSCRIPTIONS ---------------- */
+    function subscribeRealtime() {
       supabaseClient
         .channel("public:messages")
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, payload => {
           const msg = payload.new;
-          if (!selectedPartner) return;
 
-          const isRelevant =
-            (msg.sender_id === currentUser.id && msg.receiver_id === selectedPartner.id) ||
-            (msg.sender_id === selectedPartner.id && msg.receiver_id === currentUser.id);
-
-          if (isRelevant) {
-            appendMessageToUI(msg);
+          if (msg.receiver_id === currentUser.id) {
+            loadInbox();
+            if (!document.getElementById("page-inbox").classList.contains("active")) {
+              unreadInboxCount++;
+              updateInboxBadge();
+            }
           }
+
+          if (selectedPartner) {
+            const isRelevant =
+              (msg.sender_id === currentUser.id && msg.receiver_id === selectedPartner.id) ||
+              (msg.sender_id === selectedPartner.id && msg.receiver_id === currentUser.id);
+            if (isRelevant) appendMessageToUI(msg);
+          }
+        })
+        .subscribe();
+
+      supabaseClient
+        .channel("public:posts")
+        .on("postgres_changes", { event: "*", schema: "public", table: "posts" }, () => {
+          loadFeed();
         })
         .subscribe();
     }
