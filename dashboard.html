@@ -728,6 +728,16 @@
       border-radius: 16px;
     }
 
+    .msg-count-pill {
+      font-size: 12px;
+      font-weight: 900;
+      color: #d9007e;
+      background: rgba(255, 26, 156, 0.14);
+      border: 1px solid rgba(255, 26, 156, 0.25);
+      padding: 5px 12px;
+      border-radius: 16px;
+    }
+
     .private-chat-tab-bar {
       display: flex;
       align-items: center;
@@ -1326,13 +1336,13 @@
       </div>
     </section>
 
-    <!-- PAGE 4: NOTIFICATIONS -->
+    <!-- PAGE 4: NOTIFICATIONS (FOLLOWERS ONLY) -->
     <section class="page-view" id="page-inbox">
       <div class="glass-panel page-card">
         <div class="page-title">Notifications</div>
-        <div class="page-subtitle">Recent messages sent to you</div>
+        <div class="page-subtitle">People who followed you</div>
         <div class="inbox-list" id="inboxList">
-          <div class="empty-state">No new notifications yet.</div>
+          <div class="empty-state">No new follower notifications yet.</div>
         </div>
       </div>
     </section>
@@ -1519,6 +1529,9 @@
     let commentCountsMap = {};
     let followingIds = new Set();
     let followerIds = new Set();
+    let followerEvents = [];
+    let seenFollowerIds = new Set();
+    let chatMessageCounts = {};
     let activeFeedTab = "home";
     let highlightedReelId = null;
     let activeChatTab = "suggested";
@@ -1526,8 +1539,7 @@
     let activeSharePost = null;
     let activeCommentPostId = null;
     let unreadInboxCount = 0;
-    let lastKnownIncomingMessageId = null;
-    let inboxPollTimer = null;
+    let syncPollTimer = null;
 
     // Camera & Recording state
     let cameraStream = null;
@@ -1557,9 +1569,10 @@
       }
 
       if (pageName === "inbox") {
+        followerEvents.forEach(ev => seenFollowerIds.add(ev.follower_id));
         unreadInboxCount = 0;
         updateInboxBadge();
-        loadInbox();
+        renderFollowNotifications();
       }
     }
 
@@ -1622,11 +1635,11 @@
 
       renderMyProfile();
       await loadAllProfiles();
-      await loadFollows();
+      await loadFollows(true);
+      await loadChatMessageCounts();
       await loadFeed();
-      await loadInbox(true);
       subscribeRealtime();
-      startMessageSyncLoop();
+      startSyncLoop();
     }
 
     function renderMyProfile() {
@@ -1662,14 +1675,16 @@
       }
       otherProfiles = (data || []).filter(p => p.id !== currentUser.id);
       renderChatTabList();
+      renderFollowNotifications();
     }
 
-    /* ---------------- FOLLOWS & MUTUAL FRIENDS ---------------- */
-    async function loadFollows() {
+    /* ---------------- FOLLOWS, NOTIFICATIONS & MUTUAL FRIENDS ---------------- */
+    async function loadFollows(isInitial = false) {
       const { data, error } = await supabaseClient
         .from("follows")
-        .select("follower_id, following_id")
-        .or(`follower_id.eq.${currentUser.id},following_id.eq.${currentUser.id}`);
+        .select("follower_id, following_id, created_at")
+        .or(`follower_id.eq.${currentUser.id},following_id.eq.${currentUser.id}`)
+        .order("created_at", { ascending: false });
 
       if (error) {
         console.error("Follows load error:", error);
@@ -1677,13 +1692,39 @@
         return;
       }
 
+      const prevFollowers = new Set(followerIds);
       followingIds = new Set();
       followerIds = new Set();
+      const incoming = [];
 
       (data || []).forEach(row => {
         if (row.follower_id === currentUser.id) followingIds.add(row.following_id);
-        if (row.following_id === currentUser.id) followerIds.add(row.follower_id);
+        if (row.following_id === currentUser.id) {
+          followerIds.add(row.follower_id);
+          incoming.push(row);
+        }
       });
+
+      followerEvents = incoming;
+
+      if (isInitial) {
+        followerEvents.forEach(ev => seenFollowerIds.add(ev.follower_id));
+        unreadInboxCount = 0;
+      } else {
+        const isInboxActive = document.getElementById("page-inbox").classList.contains("active");
+        followerEvents.forEach(ev => {
+          if (!prevFollowers.has(ev.follower_id) && !seenFollowerIds.has(ev.follower_id)) {
+            if (isInboxActive) {
+              seenFollowerIds.add(ev.follower_id);
+            } else {
+              unreadInboxCount++;
+            }
+          }
+        });
+      }
+
+      updateInboxBadge();
+      renderFollowNotifications();
 
       document.getElementById("profileFollowingCount").textContent = formatStatCount(followingIds.size);
       document.getElementById("profileFollowersCount").textContent = formatStatCount(followerIds.size);
@@ -1694,6 +1735,42 @@
 
       renderChatTabList();
       await loadFeed();
+    }
+
+    function renderFollowNotifications() {
+      const inboxList = document.getElementById("inboxList");
+      if (!inboxList) return;
+
+      if (!followerEvents.length) {
+        inboxList.innerHTML = `<div class="empty-state">No new follower notifications yet.</div>`;
+        return;
+      }
+
+      inboxList.innerHTML = followerEvents.map(ev => {
+        const follower = profileMap[ev.follower_id] || { username: "member", full_name: "Member" };
+        const timeStr = ev.created_at
+          ? new Date(ev.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+          : "";
+        const iFollowBack = followingIds.has(ev.follower_id);
+
+        return `
+          <div class="inbox-item">
+            <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+              <div class="avatar-circle">${renderAvatarContent(follower)}</div>
+              <div style="min-width:0;">
+                <div class="post-author-name">@${escapeHtml(follower.username)} followed you</div>
+                <div class="post-author-handle">${escapeHtml(follower.full_name || follower.username)}</div>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+              <span class="post-time">${timeStr}</span>
+              <button type="button" class="${iFollowBack ? "secondary-btn" : "primary-btn"}" style="padding:7px 14px; font-size:12px;" onclick="toggleFollow('${ev.follower_id}')">
+                ${iFollowBack ? "Following" : "Follow Back"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     function isMutualFriend(userId) {
@@ -1728,7 +1805,7 @@
         }
       }
 
-      await loadFollows();
+      await loadFollows(false);
     }
 
     /* ---------------- 1. HOME FEED, REELS, LIKES, COMMENTS & SHARE ---------------- */
@@ -2231,8 +2308,11 @@
         return;
       }
 
-      if (data && selectedPartner && selectedPartner.id === friendId) {
-        appendMessageToUI(data);
+      if (data) {
+        if (selectedPartner && selectedPartner.id === friendId) {
+          appendMessageToUI(data);
+        }
+        await loadChatMessageCounts();
       }
 
       await incrementShareCount(post);
@@ -2260,13 +2340,41 @@
       await loadFeed();
     }
 
-    /* ---------------- 2. CHATS & DEDICATED PRIVATE CHAT TAB ---------------- */
+    /* ---------------- 2. CHATS, MESSAGE COUNTS & DEDICATED PRIVATE CHAT TAB ---------------- */
+    async function loadChatMessageCounts() {
+      const { data, error } = await supabaseClient
+        .from("messages")
+        .select("sender_id, receiver_id")
+        .or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`);
+
+      if (error) {
+        console.error("Message count load error:", error);
+        return;
+      }
+
+      const counts = {};
+      (data || []).forEach(row => {
+        const partnerId = row.sender_id === currentUser.id ? row.receiver_id : row.sender_id;
+        if (partnerId) {
+          counts[partnerId] = (counts[partnerId] || 0) + 1;
+        }
+      });
+
+      chatMessageCounts = counts;
+      if (activeChatTab === "friends") {
+        renderChatTabList();
+      }
+    }
+
     function switchChatTab(tabName) {
       activeChatTab = tabName;
       document.getElementById("subtab-suggested").classList.toggle("active", tabName === "suggested");
       document.getElementById("subtab-friends").classList.toggle("active", tabName === "friends");
 
       renderChatTabList();
+      if (tabName === "friends") {
+        loadChatMessageCounts();
+      }
     }
 
     function renderChatTabList() {
@@ -2318,6 +2426,9 @@
         }
 
         container.innerHTML = friendsList.map(user => {
+          const msgCount = chatMessageCounts[user.id] || 0;
+          const msgLabel = `${formatStatCount(msgCount)} ${msgCount === 1 ? "message" : "messages"}`;
+
           return `
             <div class="member-row-card friend-account-card" onclick="openFriendChat('${user.id}')" title="Open private chat with @${escapeHtml(user.username)}">
               <div class="member-row-left">
@@ -2328,6 +2439,7 @@
                 </div>
               </div>
               <div class="member-row-actions">
+                <span class="msg-count-pill">💬 ${msgLabel}</span>
                 <span class="status-tag">Mutual Friend</span>
               </div>
             </div>
@@ -2378,14 +2490,20 @@
         return;
       }
 
+      const rows = data || [];
+      chatMessageCounts[selectedPartner.id] = rows.length;
+      if (activeChatTab === "friends") {
+        renderChatTabList();
+      }
+
       const box = document.getElementById("chatMessages");
-      if (!data || !data.length) {
+      if (!rows.length) {
         box.innerHTML = `<div class="empty-state">Start a private conversation!</div>`;
         return;
       }
 
       box.innerHTML = "";
-      data.forEach(appendMessageToUI);
+      rows.forEach(appendMessageToUI);
       box.scrollTop = box.scrollHeight;
     }
 
@@ -2441,6 +2559,7 @@
 
       if (data) {
         appendMessageToUI(data);
+        await loadChatMessageCounts();
       } else {
         await loadConversation();
       }
@@ -2582,84 +2701,16 @@
       switchPage("home");
     }
 
-    /* ---------------- 4. NOTIFICATIONS ---------------- */
-    async function loadInbox(isInitial = false) {
-      const { data, error } = await supabaseClient
-        .from("messages")
-        .select("*")
-        .eq("receiver_id", currentUser.id)
-        .order("created_at", { ascending: false })
-        .limit(20);
-
-      if (error) {
-        console.error("Inbox load error:", error);
-        return;
-      }
-
-      const rows = data || [];
-      const newestId = rows.length ? rows[0].id : null;
-
-      if (!isInitial && newestId && newestId !== lastKnownIncomingMessageId) {
-        let newCount = 0;
-        for (const msg of rows) {
-          if (msg.id === lastKnownIncomingMessageId) break;
-          newCount++;
-        }
-
-        if (selectedPartner) {
-          const forActiveChat = rows.filter(m => m.sender_id === selectedPartner.id);
-          forActiveChat.reverse().forEach(appendMessageToUI);
-        }
-
-        if (!document.getElementById("page-inbox").classList.contains("active") && newCount > 0) {
-          unreadInboxCount += newCount;
-          updateInboxBadge();
-        }
-      }
-
-      if (newestId) {
-        lastKnownIncomingMessageId = newestId;
-      }
-
-      const inboxList = document.getElementById("inboxList");
-      if (!rows.length) {
-        inboxList.innerHTML = `<div class="empty-state">No new notifications yet.</div>`;
-        return;
-      }
-
-      inboxList.innerHTML = rows.map(msg => {
-        const sender = profileMap[msg.sender_id] || { username: "member", full_name: "Member" };
-        const timeStr = new Date(msg.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
-        return `
-          <button type="button" class="inbox-item" onclick="openChatFromInbox('${msg.sender_id}')">
-            <div style="display:flex; align-items:center; gap:12px;">
-              <div class="avatar-circle">${renderAvatarContent(sender)}</div>
-              <div>
-                <div class="post-author-name">@${escapeHtml(sender.username)} sent a message</div>
-                <div class="post-author-handle">${escapeHtml(msg.text)}</div>
-              </div>
-            </div>
-            <span class="post-time">${timeStr}</span>
-          </button>
-        `;
-      }).join("");
-    }
-
-    function startMessageSyncLoop() {
-      if (inboxPollTimer) clearInterval(inboxPollTimer);
-      inboxPollTimer = setInterval(async () => {
+    function startSyncLoop() {
+      if (syncPollTimer) clearInterval(syncPollTimer);
+      syncPollTimer = setInterval(async () => {
         if (!currentUser) return;
-        await loadInbox(false);
+        await loadFollows(false);
+        await loadChatMessageCounts();
         if (selectedPartner) {
           await loadConversation();
         }
       }, 2500);
-    }
-
-    async function openChatFromInbox(senderId) {
-      switchChatTab("friends");
-      await openFriendChat(senderId);
     }
 
     /* ---------------- 5. PROFILE ---------------- */
@@ -2788,7 +2839,7 @@
       supabaseClient
         .channel("public:follows")
         .on("postgres_changes", { event: "*", schema: "public", table: "follows" }, () => {
-          loadFollows();
+          loadFollows(false);
         })
         .subscribe();
 
@@ -2796,14 +2847,10 @@
         .channel("public:messages")
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, payload => {
           const msg = payload.new;
+          const involvesMe = msg.sender_id === currentUser.id || msg.receiver_id === currentUser.id;
+          if (!involvesMe) return;
 
-          if (msg.receiver_id === currentUser.id) {
-            loadInbox(false);
-            if (!document.getElementById("page-inbox").classList.contains("active")) {
-              unreadInboxCount++;
-              updateInboxBadge();
-            }
-          }
+          loadChatMessageCounts();
 
           if (selectedPartner) {
             const isRelevant =
@@ -2839,7 +2886,7 @@
 
     async function handleLogout() {
       stopCamera();
-      if (inboxPollTimer) clearInterval(inboxPollTimer);
+      if (syncPollTimer) clearInterval(syncPollTimer);
       await supabaseClient.auth.signOut();
       localStorage.removeItem("texus_username");
       window.location.replace("login.html");
