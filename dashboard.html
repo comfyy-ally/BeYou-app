@@ -766,37 +766,105 @@
       gap: 10px;
     }
 
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: 78%;
+    }
+
+    .msg-row.mine {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .msg-row.theirs {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
     .msg-bubble {
-      max-width: 75%;
+      width: 100%;
       padding: 11px 16px;
       border-radius: 22px;
       font-size: 14px;
       font-weight: 600;
       line-height: 1.4;
       word-wrap: break-word;
+      white-space: pre-wrap;
     }
 
     .msg-sent {
-      align-self: flex-end;
       background: linear-gradient(135deg, #ff1a9c, #d9007e);
       color: #ffffff;
       border-bottom-right-radius: 6px;
     }
 
     .msg-received {
-      align-self: flex-start;
       background: #ffffff;
       color: #1f0521;
       border-bottom-left-radius: 6px;
       box-shadow: 0 2px 8px rgba(150, 0, 85, 0.08);
     }
 
+    .msg-quote-box {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 12px;
+      margin-bottom: 6px;
+      background: rgba(255, 255, 255, 0.22);
+      border-left: 3px solid currentColor;
+    }
+
+    .msg-received .msg-quote-box {
+      background: rgba(255, 26, 156, 0.09);
+      color: #61285c;
+    }
+
+    .msg-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 4px;
+    }
+
+    .msg-action-link {
+      background: transparent;
+      border: none;
+      color: #61285c;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 10px;
+    }
+
+    .msg-action-link:hover {
+      background: rgba(255, 26, 156, 0.12);
+      color: #d9007e;
+    }
+
     .msg-time {
-      display: block;
       font-size: 10px;
-      opacity: 0.75;
-      margin-top: 4px;
-      text-align: right;
+      font-weight: 700;
+      color: #7a3e74;
+    }
+
+    .reply-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: rgba(255, 26, 156, 0.12);
+      border-top: 1px solid rgba(255, 26, 156, 0.2);
+      font-size: 12px;
+      font-weight: 700;
+      color: #3d123b;
+    }
+
+    .reply-banner.open {
+      display: flex;
     }
 
     .chat-input-bar {
@@ -1304,6 +1372,14 @@
             <div class="empty-state">Start a private conversation!</div>
           </div>
 
+          <div class="reply-banner" id="replyBanner">
+            <div style="min-width:0;">
+              <div style="font-size:11px; color:#d9007e; font-weight:900;">Replying to <span id="replyTargetHandle">@user</span></div>
+              <div id="replyTargetPreview" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+            </div>
+            <button type="button" class="secondary-btn" style="padding:5px 12px; font-size:11px;" onclick="clearReplyTarget()">✕</button>
+          </div>
+
           <form class="chat-input-bar" id="messageForm" onsubmit="sendMessage(event)">
             <input type="text" id="messageInput" class="glass-input" placeholder="Write a private message..." autocomplete="off" required>
             <button type="submit" class="primary-btn">Send</button>
@@ -1380,7 +1456,7 @@
 
           <div class="profile-avatar-wrapper">
             <div class="profile-big-avatar" id="profileAvatar">?</div>
-            <button type="button" class="profile-avatar-plus" onclick="triggerAvatarUpload()" title="Change profile picture">+</button>
+            <button type="button" class="profile-avatar-plus" onclick="triggerAvatarUpload()" title="Update profile picture">+</button>
             <input type="file" id="quickAvatarInput" accept="image/*" style="display:none;" onchange="handleQuickAvatarSelected(event)">
           </div>
         </div>
@@ -1411,6 +1487,18 @@
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- FORWARD MESSAGE MODAL -->
+  <div class="share-modal-backdrop" id="forwardMessageModal" onclick="if (event.target === this) closeForwardMessageModal();">
+    <div class="share-sheet">
+      <div class="share-sheet-header">
+        <span class="share-sheet-title">Forward Message</span>
+        <button type="button" class="secondary-btn" onclick="closeForwardMessageModal()">✕</button>
+      </div>
+      <div id="forwardPreviewText" style="font-size:13px; font-weight:700; color:#61285c; background:rgba(255,255,255,0.85); padding:10px 14px; border-radius:16px; border:1px solid #ffffff;"></div>
+      <div class="share-friends-picker open" id="forwardFriendsList"></div>
+    </div>
   </div>
 
   <!-- SETTINGS MODAL (THREE STRIPES MENU) -->
@@ -1532,6 +1620,9 @@
     let followerEvents = [];
     let seenFollowerIds = new Set();
     let chatMessageCounts = {};
+    let conversationMessagesById = {};
+    let activeReplyMessage = null;
+    let messageToForward = null;
     let activeFeedTab = "home";
     let highlightedReelId = null;
     let activeChatTab = "suggested";
@@ -1551,6 +1642,7 @@
     function switchPage(pageName) {
       if (pageName !== "private-chat") {
         selectedPartner = null;
+        clearReplyTarget();
       }
 
       document.querySelectorAll(".page-view").forEach(p => p.classList.remove("active"));
@@ -2340,7 +2432,114 @@
       await loadFeed();
     }
 
-    /* ---------------- 2. CHATS, MESSAGE COUNTS & DEDICATED PRIVATE CHAT TAB ---------------- */
+    /* ---------------- 2. CHATS, REPLY, FORWARD & MESSAGE COUNTS ---------------- */
+    function parseMessageText(rawText) {
+      const text = String(rawText || "");
+      const match = text.match(/^\[Reply to (@[^:\]]+):\s*"([\s\S]*?)"\]\n([\s\S]*)$/);
+      if (match) {
+        return {
+          replyHandle: match[1],
+          replySnippet: match[2],
+          body: match[3]
+        };
+      }
+      return {
+        replyHandle: null,
+        replySnippet: null,
+        body: text
+      };
+    }
+
+    function setReplyToMessage(msgId) {
+      const msg = conversationMessagesById[String(msgId)];
+      if (!msg) return;
+
+      const sender = profileMap[msg.sender_id] || { username: "member" };
+      const parsed = parseMessageText(msg.text);
+
+      activeReplyMessage = {
+        handle: "@" + (sender.username || "member"),
+        snippet: parsed.body.slice(0, 90)
+      };
+
+      document.getElementById("replyTargetHandle").textContent = activeReplyMessage.handle;
+      document.getElementById("replyTargetPreview").textContent = activeReplyMessage.snippet;
+      document.getElementById("replyBanner").classList.add("open");
+      document.getElementById("messageInput").focus();
+    }
+
+    function clearReplyTarget() {
+      activeReplyMessage = null;
+      const banner = document.getElementById("replyBanner");
+      if (banner) banner.classList.remove("open");
+    }
+
+    function openForwardMessageModal(msgId) {
+      const msg = conversationMessagesById[String(msgId)];
+      if (!msg) return;
+
+      const parsed = parseMessageText(msg.text);
+      messageToForward = parsed.body;
+
+      document.getElementById("forwardPreviewText").textContent = `"${messageToForward}"`;
+
+      const friends = otherProfiles.filter(u => isMutualFriend(u.id));
+      const listEl = document.getElementById("forwardFriendsList");
+
+      if (!friends.length) {
+        listEl.innerHTML = `<div class="empty-state" style="padding:14px;">No mutual friends available to forward to.</div>`;
+      } else {
+        listEl.innerHTML = friends.map(friend => `
+          <div class="share-friend-row">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              <div class="avatar-circle" style="width:34px; height:34px; font-size:13px;">${renderAvatarContent(friend)}</div>
+              <div style="min-width:0;">
+                <div class="post-author-name" style="font-size:13px;">${escapeHtml(friend.full_name || friend.username)}</div>
+                <div class="post-author-handle" style="font-size:11px;">@${escapeHtml(friend.username)}</div>
+              </div>
+            </div>
+            <button type="button" class="primary-btn" style="padding:7px 14px; font-size:12px;" onclick="forwardMessageToFriend('${friend.id}')">Forward</button>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("forwardMessageModal").classList.add("open");
+    }
+
+    function closeForwardMessageModal() {
+      messageToForward = null;
+      document.getElementById("forwardMessageModal").classList.remove("open");
+    }
+
+    async function forwardMessageToFriend(friendId) {
+      if (!messageToForward) return;
+      const forwardedText = `Forwarded: ${messageToForward}`;
+
+      const { data, error } = await supabaseClient
+        .from("messages")
+        .insert({
+          sender_id: currentUser.id,
+          receiver_id: friendId,
+          text: forwardedText
+        })
+        .select()
+        .single();
+
+      closeForwardMessageModal();
+
+      if (error) {
+        alert("Could not forward message: " + error.message);
+        return;
+      }
+
+      if (data) {
+        if (selectedPartner && selectedPartner.id === friendId) {
+          appendMessageToUI(data);
+        }
+        await loadChatMessageCounts();
+      }
+    }
+
     async function loadChatMessageCounts() {
       const { data, error } = await supabaseClient
         .from("messages")
@@ -2457,6 +2656,7 @@
       selectedPartner = profileMap[friendId] || otherProfiles.find(u => u.id === friendId);
       if (!selectedPartner) return;
 
+      clearReplyTarget();
       document.getElementById("chatHeaderAvatar").innerHTML = renderAvatarContent(selectedPartner, "✦");
       document.getElementById("chatPartnerName").textContent = selectedPartner.full_name || selectedPartner.username;
       document.getElementById("chatPartnerHandle").textContent = "@" + selectedPartner.username;
@@ -2468,6 +2668,7 @@
 
     function closePrivateChatTab() {
       selectedPartner = null;
+      clearReplyTarget();
       activeChatTab = "friends";
       document.getElementById("subtab-suggested").classList.remove("active");
       document.getElementById("subtab-friends").classList.add("active");
@@ -2511,8 +2712,11 @@
       const box = document.getElementById("chatMessages");
       if (!box) return;
 
-      if (msg.id && box.querySelector(`[data-msg-id="${CSS.escape(String(msg.id))}"]`)) {
-        return;
+      if (msg.id) {
+        conversationMessagesById[String(msg.id)] = msg;
+        if (box.querySelector(`[data-msg-id="${CSS.escape(String(msg.id))}"]`)) {
+          return;
+        }
       }
 
       const empty = box.querySelector(".empty-state");
@@ -2520,14 +2724,33 @@
 
       const isMine = msg.sender_id === currentUser.id;
       const time = new Date(msg.created_at || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const parsed = parseMessageText(msg.text);
 
-      const div = document.createElement("div");
-      div.className = `msg-bubble ${isMine ? "msg-sent" : "msg-received"}`;
+      const quoteHtml = parsed.replyHandle
+        ? `<div class="msg-quote-box">${escapeHtml(parsed.replyHandle)}: ${escapeHtml(parsed.replySnippet)}</div>`
+        : "";
+
+      const msgIdAttr = msg.id ? String(msg.id) : "";
+      const actionButtonsHtml = msg.id
+        ? `
+          <button type="button" class="msg-action-link" onclick="setReplyToMessage('${escapeHtml(msgIdAttr)}')">↩ Reply</button>
+          <button type="button" class="msg-action-link" onclick="openForwardMessageModal('${escapeHtml(msgIdAttr)}')">↪ Forward</button>
+        `
+        : "";
+
+      const row = document.createElement("div");
+      row.className = `msg-row ${isMine ? "mine" : "theirs"}`;
       if (msg.id) {
-        div.setAttribute("data-msg-id", String(msg.id));
+        row.setAttribute("data-msg-id", String(msg.id));
       }
-      div.innerHTML = `${escapeHtml(msg.text)}<span class="msg-time">${time}</span>`;
-      box.appendChild(div);
+      row.innerHTML = `
+        <div class="msg-bubble ${isMine ? "msg-sent" : "msg-received"}">${quoteHtml}${escapeHtml(parsed.body)}</div>
+        <div class="msg-meta-row">
+          ${actionButtonsHtml}
+          <span class="msg-time">${time}</span>
+        </div>
+      `;
+      box.appendChild(row);
       box.scrollTop = box.scrollHeight;
     }
 
@@ -2536,17 +2759,22 @@
       if (!selectedPartner || !isMutualFriend(selectedPartner.id)) return;
 
       const input = document.getElementById("messageInput");
-      const text = input.value.trim();
-      if (!text) return;
+      const rawText = input.value.trim();
+      if (!rawText) return;
+
+      const finalText = activeReplyMessage
+        ? `[Reply to ${activeReplyMessage.handle}: "${activeReplyMessage.snippet}"]\n${rawText}`
+        : rawText;
 
       input.value = "";
+      clearReplyTarget();
 
       const { data, error } = await supabaseClient
         .from("messages")
         .insert({
           sender_id: currentUser.id,
           receiver_id: selectedPartner.id,
-          text
+          text: finalText
         })
         .select()
         .single();
