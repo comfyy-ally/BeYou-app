@@ -678,6 +678,38 @@
       box-shadow: 0 4px 14px rgba(217, 0, 126, 0.35);
     }
 
+    .friends-top-summary {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1.5px solid #ffffff;
+      border-radius: 22px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+    }
+
+    .friends-top-summary.visible {
+      display: flex;
+    }
+
+    .friends-received-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #3d123b;
+    }
+
+    .friends-received-badge {
+      background: linear-gradient(135deg, #ff1a9c, #d9007e);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 5px 14px;
+      border-radius: 16px;
+      border: 1.5px solid #ffffff;
+    }
+
     .member-cards-list {
       display: flex;
       flex-direction: column;
@@ -728,14 +760,29 @@
       border-radius: 16px;
     }
 
-    .msg-count-pill {
+    .new-msg-alert {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       font-size: 12px;
       font-weight: 900;
       color: #d9007e;
-      background: rgba(255, 26, 156, 0.14);
-      border: 1px solid rgba(255, 26, 156, 0.25);
-      padding: 5px 12px;
-      border-radius: 16px;
+    }
+
+    .pink-count-circle {
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff1a9c, #d9007e);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(217, 0, 126, 0.35);
     }
 
     .private-chat-tab-bar {
@@ -763,7 +810,7 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
 
     .msg-row {
@@ -781,6 +828,13 @@
     .msg-row.theirs {
       align-self: flex-start;
       align-items: flex-start;
+    }
+
+    .msg-bubble-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
     }
 
     .msg-bubble {
@@ -807,6 +861,29 @@
       box-shadow: 0 2px 8px rgba(150, 0, 85, 0.08);
     }
 
+    .msg-reaction-badge {
+      align-self: flex-start;
+      margin-top: -6px;
+      margin-left: 10px;
+      background: #ffffff;
+      border: 1.5px solid rgba(255, 26, 156, 0.25);
+      border-radius: 16px;
+      padding: 2px 8px;
+      font-size: 14px;
+      line-height: 1.25;
+      box-shadow: 0 3px 10px rgba(150, 0, 85, 0.14);
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .msg-row.mine .msg-reaction-badge {
+      align-self: flex-end;
+      margin-left: 0;
+      margin-right: 10px;
+    }
+
     .msg-quote-box {
       font-size: 12px;
       font-weight: 700;
@@ -825,7 +902,8 @@
     .msg-meta-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
       padding: 0 4px;
     }
 
@@ -842,6 +920,20 @@
     .msg-action-link:hover {
       background: rgba(255, 26, 156, 0.12);
       color: #d9007e;
+    }
+
+    .msg-emoji-picker-btn {
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(255, 26, 156, 0.2);
+      border-radius: 10px;
+      font-size: 12px;
+      padding: 1px 6px;
+      line-height: 1.3;
+    }
+
+    .msg-emoji-picker-btn.active {
+      background: rgba(255, 26, 156, 0.2);
+      border-color: #ff1a9c;
     }
 
     .msg-time {
@@ -1345,6 +1437,11 @@
           </button>
         </div>
 
+        <div class="friends-top-summary" id="friendsTopSummary">
+          <span class="friends-received-label">📥 Total Messages Received</span>
+          <span class="friends-received-badge" id="totalReceivedCountBadge">0</span>
+        </div>
+
         <input type="text" id="searchInput" class="glass-input" placeholder="Search username..." oninput="renderChatTabList()">
 
         <div class="member-cards-list" id="chatTabList">
@@ -1607,6 +1704,8 @@
     const SUPABASE_KEY = "sb_publishable_UljINJnFX0qvPmTT2RwL3w_0VbCprP9";
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    const QUICK_EMOJIS = ["😂", "❤️", "😭", "🔥", "👍", "😮"];
+
     let currentUser = null;
     let myProfile = null;
     let otherProfiles = [];
@@ -1619,8 +1718,11 @@
     let followerIds = new Set();
     let followerEvents = [];
     let seenFollowerIds = new Set();
-    let chatMessageCounts = {};
+    let totalReceivedMessagesCount = 0;
+    let unreadFromSenderCounts = {};
+    let lastSeenSenderMsgIds = {};
     let conversationMessagesById = {};
+    let messageReactionsMap = {};
     let activeReplyMessage = null;
     let messageToForward = null;
     let activeFeedTab = "home";
@@ -1701,6 +1803,22 @@
       return String(n);
     }
 
+    function loadSavedReactionState() {
+      try {
+        const raw = localStorage.getItem("texus_msg_reactions_" + (currentUser ? currentUser.id : ""));
+        messageReactionsMap = raw ? JSON.parse(raw) : {};
+      } catch (_) {
+        messageReactionsMap = {};
+      }
+    }
+
+    function saveReactionState() {
+      if (!currentUser) return;
+      try {
+        localStorage.setItem("texus_msg_reactions_" + currentUser.id, JSON.stringify(messageReactionsMap));
+      } catch (_) {}
+    }
+
     async function initDashboard() {
       const { data: { session } } = await supabaseClient.auth.getSession();
 
@@ -1710,6 +1828,7 @@
       }
 
       currentUser = session.user;
+      loadSavedReactionState();
 
       const { data: prof } = await supabaseClient
         .from("profiles")
@@ -1728,7 +1847,7 @@
       renderMyProfile();
       await loadAllProfiles();
       await loadFollows(true);
-      await loadChatMessageCounts();
+      await loadChatStats(true);
       await loadFeed();
       subscribeRealtime();
       startSyncLoop();
@@ -2404,7 +2523,7 @@
         if (selectedPartner && selectedPartner.id === friendId) {
           appendMessageToUI(data);
         }
-        await loadChatMessageCounts();
+        await loadChatStats(false);
       }
 
       await incrementShareCount(post);
@@ -2432,7 +2551,7 @@
       await loadFeed();
     }
 
-    /* ---------------- 2. CHATS, REPLY, FORWARD & MESSAGE COUNTS ---------------- */
+    /* ---------------- 2. CHATS, NEW MESSAGE CIRCLE, RECEIVED TOTAL, REPLY, FORWARD & EMOJI REACTIONS ---------------- */
     function parseMessageText(rawText) {
       const text = String(rawText || "");
       const match = text.match(/^\[Reply to (@[^:\]]+):\s*"([\s\S]*?)"\]\n([\s\S]*)$/);
@@ -2472,6 +2591,29 @@
       activeReplyMessage = null;
       const banner = document.getElementById("replyBanner");
       if (banner) banner.classList.remove("open");
+    }
+
+    function toggleMessageReaction(msgId, emoji) {
+      const key = String(msgId);
+      const currentList = Array.isArray(messageReactionsMap[key]) ? [...messageReactionsMap[key]] : [];
+      const idx = currentList.indexOf(emoji);
+
+      if (idx >= 0) {
+        currentList.splice(idx, 1);
+      } else {
+        currentList.push(emoji);
+      }
+
+      if (currentList.length) {
+        messageReactionsMap[key] = currentList;
+      } else {
+        delete messageReactionsMap[key];
+      }
+
+      saveReactionState();
+      if (selectedPartner) {
+        loadConversation();
+      }
     }
 
     function openForwardMessageModal(msgId) {
@@ -2536,30 +2678,67 @@
         if (selectedPartner && selectedPartner.id === friendId) {
           appendMessageToUI(data);
         }
-        await loadChatMessageCounts();
+        await loadChatStats(false);
       }
     }
 
-    async function loadChatMessageCounts() {
+    async function loadChatStats(isInitial = false) {
       const { data, error } = await supabaseClient
         .from("messages")
-        .select("sender_id, receiver_id")
-        .or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`);
+        .select("id, sender_id, receiver_id, created_at")
+        .or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`)
+        .order("created_at", { ascending: true });
 
       if (error) {
-        console.error("Message count load error:", error);
+        console.error("Message stats load error:", error);
         return;
       }
 
-      const counts = {};
-      (data || []).forEach(row => {
-        const partnerId = row.sender_id === currentUser.id ? row.receiver_id : row.sender_id;
-        if (partnerId) {
-          counts[partnerId] = (counts[partnerId] || 0) + 1;
+      const rows = data || [];
+      let receivedTotal = 0;
+      const incomingBySender = {};
+
+      rows.forEach(row => {
+        if (row.receiver_id === currentUser.id) {
+          receivedTotal++;
+          if (!incomingBySender[row.sender_id]) incomingBySender[row.sender_id] = [];
+          incomingBySender[row.sender_id].push(row);
         }
       });
 
-      chatMessageCounts = counts;
+      totalReceivedMessagesCount = receivedTotal;
+      const badgeEl = document.getElementById("totalReceivedCountBadge");
+      if (badgeEl) {
+        badgeEl.textContent = formatStatCount(totalReceivedMessagesCount);
+      }
+
+      Object.keys(incomingBySender).forEach(senderId => {
+        const senderMsgs = incomingBySender[senderId];
+        const latestMsg = senderMsgs[senderMsgs.length - 1];
+        const latestKey = String(latestMsg.id || latestMsg.created_at || senderMsgs.length);
+
+        if (selectedPartner && selectedPartner.id === senderId && document.getElementById("page-private-chat").classList.contains("active")) {
+          lastSeenSenderMsgIds[senderId] = latestKey;
+          unreadFromSenderCounts[senderId] = 0;
+          return;
+        }
+
+        if (isInitial) {
+          lastSeenSenderMsgIds[senderId] = latestKey;
+          unreadFromSenderCounts[senderId] = 0;
+        } else {
+          const prevSeen = lastSeenSenderMsgIds[senderId];
+          if (!prevSeen) {
+            unreadFromSenderCounts[senderId] = senderMsgs.length;
+          } else if (prevSeen !== latestKey) {
+            const seenIdx = senderMsgs.findIndex(m => String(m.id || m.created_at) === prevSeen);
+            unreadFromSenderCounts[senderId] = seenIdx >= 0
+              ? senderMsgs.length - 1 - seenIdx
+              : (unreadFromSenderCounts[senderId] || 0) + 1;
+          }
+        }
+      });
+
       if (activeChatTab === "friends") {
         renderChatTabList();
       }
@@ -2569,10 +2748,11 @@
       activeChatTab = tabName;
       document.getElementById("subtab-suggested").classList.toggle("active", tabName === "suggested");
       document.getElementById("subtab-friends").classList.toggle("active", tabName === "friends");
+      document.getElementById("friendsTopSummary").classList.toggle("visible", tabName === "friends");
 
       renderChatTabList();
       if (tabName === "friends") {
-        loadChatMessageCounts();
+        loadChatStats(false);
       }
     }
 
@@ -2625,8 +2805,15 @@
         }
 
         container.innerHTML = friendsList.map(user => {
-          const msgCount = chatMessageCounts[user.id] || 0;
-          const msgLabel = `${formatStatCount(msgCount)} ${msgCount === 1 ? "message" : "messages"}`;
+          const unreadCount = unreadFromSenderCounts[user.id] || 0;
+          const newMsgHtml = unreadCount > 0
+            ? `
+              <span class="new-msg-alert">
+                <span>New Message</span>
+                <span class="pink-count-circle">${formatStatCount(unreadCount)}</span>
+              </span>
+            `
+            : "";
 
           return `
             <div class="member-row-card friend-account-card" onclick="openFriendChat('${user.id}')" title="Open private chat with @${escapeHtml(user.username)}">
@@ -2638,8 +2825,7 @@
                 </div>
               </div>
               <div class="member-row-actions">
-                <span class="msg-count-pill">💬 ${msgLabel}</span>
-                <span class="status-tag">Mutual Friend</span>
+                ${newMsgHtml}
               </div>
             </div>
           `;
@@ -2656,6 +2842,7 @@
       selectedPartner = profileMap[friendId] || otherProfiles.find(u => u.id === friendId);
       if (!selectedPartner) return;
 
+      unreadFromSenderCounts[friendId] = 0;
       clearReplyTarget();
       document.getElementById("chatHeaderAvatar").innerHTML = renderAvatarContent(selectedPartner, "✦");
       document.getElementById("chatPartnerName").textContent = selectedPartner.full_name || selectedPartner.username;
@@ -2672,6 +2859,7 @@
       activeChatTab = "friends";
       document.getElementById("subtab-suggested").classList.remove("active");
       document.getElementById("subtab-friends").classList.add("active");
+      document.getElementById("friendsTopSummary").classList.add("visible");
       renderChatTabList();
       switchPage("chats");
     }
@@ -2692,10 +2880,12 @@
       }
 
       const rows = data || [];
-      chatMessageCounts[selectedPartner.id] = rows.length;
-      if (activeChatTab === "friends") {
-        renderChatTabList();
+      const incomingFromPartner = rows.filter(r => r.sender_id === selectedPartner.id);
+      if (incomingFromPartner.length) {
+        const latest = incomingFromPartner[incomingFromPartner.length - 1];
+        lastSeenSenderMsgIds[selectedPartner.id] = String(latest.id || latest.created_at || incomingFromPartner.length);
       }
+      unreadFromSenderCounts[selectedPartner.id] = 0;
 
       const box = document.getElementById("chatMessages");
       if (!rows.length) {
@@ -2712,11 +2902,11 @@
       const box = document.getElementById("chatMessages");
       if (!box) return;
 
-      if (msg.id) {
-        conversationMessagesById[String(msg.id)] = msg;
-        if (box.querySelector(`[data-msg-id="${CSS.escape(String(msg.id))}"]`)) {
-          return;
-        }
+      const msgIdStr = msg.id ? String(msg.id) : "";
+      if (msgIdStr) {
+        conversationMessagesById[msgIdStr] = msg;
+        const existing = box.querySelector(`[data-msg-id="${CSS.escape(msgIdStr)}"]`);
+        if (existing) existing.remove();
       }
 
       const empty = box.querySelector(".empty-state");
@@ -2730,21 +2920,35 @@
         ? `<div class="msg-quote-box">${escapeHtml(parsed.replyHandle)}: ${escapeHtml(parsed.replySnippet)}</div>`
         : "";
 
-      const msgIdAttr = msg.id ? String(msg.id) : "";
-      const actionButtonsHtml = msg.id
+      const reactions = msgIdStr && Array.isArray(messageReactionsMap[msgIdStr])
+        ? messageReactionsMap[msgIdStr]
+        : [];
+
+      const reactionBadgeHtml = reactions.length
+        ? `<div class="msg-reaction-badge">${reactions.map(e => `<span>${e}</span>`).join("")}</div>`
+        : "";
+
+      const actionButtonsHtml = msgIdStr
         ? `
-          <button type="button" class="msg-action-link" onclick="setReplyToMessage('${escapeHtml(msgIdAttr)}')">↩ Reply</button>
-          <button type="button" class="msg-action-link" onclick="openForwardMessageModal('${escapeHtml(msgIdAttr)}')">↪ Forward</button>
+          <button type="button" class="msg-action-link" onclick="setReplyToMessage('${escapeHtml(msgIdStr)}')">↩ Reply</button>
+          <button type="button" class="msg-action-link" onclick="openForwardMessageModal('${escapeHtml(msgIdStr)}')">↪ Forward</button>
+          ${QUICK_EMOJIS.map(em => {
+            const active = reactions.includes(em) ? "active" : "";
+            return `<button type="button" class="msg-emoji-picker-btn ${active}" onclick="toggleMessageReaction('${escapeHtml(msgIdStr)}', '${em}')" title="React with ${em}">${em}</button>`;
+          }).join("")}
         `
         : "";
 
       const row = document.createElement("div");
       row.className = `msg-row ${isMine ? "mine" : "theirs"}`;
-      if (msg.id) {
-        row.setAttribute("data-msg-id", String(msg.id));
+      if (msgIdStr) {
+        row.setAttribute("data-msg-id", msgIdStr);
       }
       row.innerHTML = `
-        <div class="msg-bubble ${isMine ? "msg-sent" : "msg-received"}">${quoteHtml}${escapeHtml(parsed.body)}</div>
+        <div class="msg-bubble-wrap">
+          <div class="msg-bubble ${isMine ? "msg-sent" : "msg-received"}">${quoteHtml}${escapeHtml(parsed.body)}</div>
+          ${reactionBadgeHtml}
+        </div>
         <div class="msg-meta-row">
           ${actionButtonsHtml}
           <span class="msg-time">${time}</span>
@@ -2787,7 +2991,7 @@
 
       if (data) {
         appendMessageToUI(data);
-        await loadChatMessageCounts();
+        await loadChatStats(false);
       } else {
         await loadConversation();
       }
@@ -2934,7 +3138,7 @@
       syncPollTimer = setInterval(async () => {
         if (!currentUser) return;
         await loadFollows(false);
-        await loadChatMessageCounts();
+        await loadChatStats(false);
         if (selectedPartner) {
           await loadConversation();
         }
@@ -3078,7 +3282,7 @@
           const involvesMe = msg.sender_id === currentUser.id || msg.receiver_id === currentUser.id;
           if (!involvesMe) return;
 
-          loadChatMessageCounts();
+          loadChatStats(false);
 
           if (selectedPartner) {
             const isRelevant =
