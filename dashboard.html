@@ -639,7 +639,7 @@
       border: 1px solid #ffffff;
     }
 
-    /* 2. CHATS PAGE */
+    /* 2. CHATS PAGE & DEDICATED PRIVATE CHAT TAB */
     .chat-subtabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -681,6 +681,16 @@
       border: 1.5px solid #ffffff;
     }
 
+    .member-row-card.friend-account-card {
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .member-row-card.friend-account-card:hover {
+      background: rgba(255, 255, 255, 0.96);
+      transform: translateY(-1px);
+    }
+
     .member-row-left {
       display: flex;
       align-items: center;
@@ -700,35 +710,31 @@
       font-weight: 800;
       color: #7a3e74;
       background: rgba(255, 26, 156, 0.1);
-      padding: 5px 10px;
+      padding: 5px 12px;
       border-radius: 16px;
     }
 
-    .active-chat-box {
-      margin-top: 18px;
-      border-radius: 26px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1.5px solid #ffffff;
-      overflow: hidden;
-      display: none;
-      flex-direction: column;
-    }
-
-    .active-chat-box.open {
-      display: flex;
-    }
-
-    .chat-header {
-      padding: 14px 18px;
-      border-bottom: 1px solid rgba(255, 26, 156, 0.15);
+    .private-chat-tab-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 26, 156, 0.18);
+    }
+
+    .private-chat-box {
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid #ffffff;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
     }
 
     .chat-messages {
-      height: 300px;
+      height: 360px;
       padding: 16px;
       overflow-y: auto;
       display: flex;
@@ -1256,25 +1262,30 @@
         <div class="member-cards-list" id="chatTabList">
           <div class="empty-state">Loading members...</div>
         </div>
+      </div>
+    </section>
 
-        <div class="active-chat-box" id="activeChatBox">
-          <div class="chat-header">
-            <div style="display:flex; align-items:center; gap:12px;">
-              <div class="avatar-circle" id="chatHeaderAvatar">✦</div>
-              <div>
-                <div class="post-author-name" id="chatPartnerName">Friend</div>
-                <div class="post-author-handle" id="chatPartnerHandle">@username</div>
-              </div>
+    <!-- DEDICATED PRIVATE CONVERSATION TAB -->
+    <section class="page-view" id="page-private-chat">
+      <div class="glass-panel page-card">
+        <div class="private-chat-tab-bar">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="avatar-circle" id="chatHeaderAvatar">✦</div>
+            <div>
+              <div class="post-author-name" id="chatPartnerName">Friend</div>
+              <div class="post-author-handle" id="chatPartnerHandle">@username</div>
             </div>
-            <button type="button" class="secondary-btn" onclick="closeActiveChat()">Close</button>
           </div>
+          <button type="button" class="secondary-btn" onclick="closePrivateChatTab()">← Friends</button>
+        </div>
 
+        <div class="private-chat-box">
           <div class="chat-messages" id="chatMessages">
-            <div class="empty-state">Start texting your friend!</div>
+            <div class="empty-state">Start a private conversation!</div>
           </div>
 
           <form class="chat-input-bar" id="messageForm" onsubmit="sendMessage(event)">
-            <input type="text" id="messageInput" class="glass-input" placeholder="Write a message..." autocomplete="off" required>
+            <input type="text" id="messageInput" class="glass-input" placeholder="Write a private message..." autocomplete="off" required>
             <button type="submit" class="primary-btn">Send</button>
           </form>
         </div>
@@ -1503,11 +1514,16 @@
     let isRecording = false;
 
     function switchPage(pageName) {
+      if (pageName !== "private-chat") {
+        selectedPartner = null;
+      }
+
       document.querySelectorAll(".page-view").forEach(p => p.classList.remove("active"));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
 
       document.getElementById("page-" + pageName).classList.add("active");
-      document.getElementById("nav-" + pageName).classList.add("active");
+      const navTarget = pageName === "private-chat" ? "chats" : pageName;
+      document.getElementById("nav-" + navTarget).classList.add("active");
 
       if (pageName === "create") {
         document.body.classList.add("camera-fullscreen");
@@ -1640,7 +1656,7 @@
       document.getElementById("profileFollowersCount").textContent = formatStatCount(followerIds.size);
 
       if (selectedPartner && !isMutualFriend(selectedPartner.id)) {
-        closeActiveChat();
+        closePrivateChatTab();
       }
 
       renderChatTabList();
@@ -2215,15 +2231,12 @@
       await loadFeed();
     }
 
-    /* ---------------- 2. CHATS (SUGGESTED & FRIENDS TABS) ---------------- */
+    /* ---------------- 2. CHATS & DEDICATED PRIVATE CHAT TAB ---------------- */
     function switchChatTab(tabName) {
       activeChatTab = tabName;
       document.getElementById("subtab-suggested").classList.toggle("active", tabName === "suggested");
       document.getElementById("subtab-friends").classList.toggle("active", tabName === "friends");
 
-      if (tabName === "suggested") {
-        closeActiveChat();
-      }
       renderChatTabList();
     }
 
@@ -2276,9 +2289,8 @@
         }
 
         container.innerHTML = friendsList.map(user => {
-          const isSelected = selectedPartner && selectedPartner.id === user.id;
           return `
-            <div class="member-row-card">
+            <div class="member-row-card friend-account-card" onclick="openFriendChat('${user.id}')" title="Open private chat with @${escapeHtml(user.username)}">
               <div class="member-row-left">
                 <div class="avatar-circle">${renderAvatarContent(user)}</div>
                 <div style="min-width:0;">
@@ -2288,9 +2300,6 @@
               </div>
               <div class="member-row-actions">
                 <span class="status-tag">Mutual Friend</span>
-                <button type="button" class="primary-btn" onclick="openFriendChat('${user.id}')">
-                  ${isSelected ? "Chatting" : "Chat"}
-                </button>
               </div>
             </div>
           `;
@@ -2307,19 +2316,21 @@
       selectedPartner = profileMap[friendId] || otherProfiles.find(u => u.id === friendId);
       if (!selectedPartner) return;
 
-      renderChatTabList();
       document.getElementById("chatHeaderAvatar").innerHTML = renderAvatarContent(selectedPartner, "✦");
       document.getElementById("chatPartnerName").textContent = selectedPartner.full_name || selectedPartner.username;
       document.getElementById("chatPartnerHandle").textContent = "@" + selectedPartner.username;
-      document.getElementById("activeChatBox").classList.add("open");
 
+      switchPage("private-chat");
       await loadConversation();
     }
 
-    function closeActiveChat() {
+    function closePrivateChatTab() {
       selectedPartner = null;
-      document.getElementById("activeChatBox").classList.remove("open");
+      activeChatTab = "friends";
+      document.getElementById("subtab-suggested").classList.remove("active");
+      document.getElementById("subtab-friends").classList.add("active");
       renderChatTabList();
+      switchPage("chats");
     }
 
     async function loadConversation() {
@@ -2553,7 +2564,6 @@
     }
 
     async function openChatFromInbox(senderId) {
-      switchPage("chats");
       switchChatTab("friends");
       await openFriendChat(senderId);
     }
