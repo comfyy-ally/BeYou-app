@@ -334,7 +334,6 @@
       object-fit: contain;
     }
 
-    /* Right-side vertical Reels action rail */
     .reel-right-rail {
       position: absolute;
       right: 14px;
@@ -920,39 +919,100 @@
 
     .inbox-item:hover { background: #ffffff; }
 
-    /* 5. PROFILE PAGE */
-    .profile-header-box {
+    /* 5. PROFILE PAGE (LIQUID GLASS CREATOR PROFILE) */
+    .profile-top-actions {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-      background: rgba(255, 255, 255, 0.82);
-      border: 1.5px solid #ffffff;
-      border-radius: 26px;
-      padding: 20px;
-      margin-bottom: 18px;
+      gap: 10px;
+      margin-bottom: 16px;
     }
 
-    .profile-identity {
+    .profile-hero-card {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      background: rgba(255, 255, 255, 0.84);
+      border: 1.5px solid #ffffff;
+      border-radius: 28px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .profile-hero-left {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .profile-display-name {
+      font-size: 24px;
+      font-weight: 900;
+      color: #1f0521;
+      line-height: 1.15;
+    }
+
+    .profile-handle-line {
+      font-size: 13px;
+      font-weight: 700;
+      color: #61285c;
+      margin-top: 3px;
+    }
+
+    .profile-metrics-row {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 20px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .profile-metric-box {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .profile-metric-num {
+      font-size: 18px;
+      font-weight: 900;
+      color: #1f0521;
+    }
+
+    .profile-metric-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #61285c;
+    }
+
+    .profile-bio-box {
+      font-size: 13px;
+      font-weight: 600;
+      color: #2d092b;
+      margin-top: 12px;
+      line-height: 1.45;
+    }
+
+    .profile-avatar-wrapper {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      flex-shrink: 0;
     }
 
     .profile-big-avatar {
-      width: 68px;
-      height: 68px;
+      width: 82px;
+      height: 82px;
       border-radius: 50%;
       background: linear-gradient(135deg, #ff1a9c, #b30077);
+      border: 2px solid #ffffff;
       color: #ffffff;
-      font-size: 28px;
+      font-size: 30px;
       font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(179, 0, 119, 0.25);
     }
 
     .profile-big-avatar img {
@@ -962,18 +1022,92 @@
       display: block;
     }
 
-    .stats-row {
-      display: flex;
-      gap: 12px;
-      margin-top: 8px;
+    .profile-avatar-plus {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      background: linear-gradient(135deg, #ff1a9c, #d9007e);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(217, 0, 126, 0.35);
     }
 
-    .stat-chip {
-      background: rgba(255, 26, 156, 0.12);
-      color: #b30077;
-      padding: 5px 12px;
-      border-radius: 16px;
-      font-size: 12px;
+    .profile-action-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .profile-action-row .primary-btn,
+    .profile-action-row .secondary-btn {
+      flex: 1;
+      text-align: center;
+    }
+
+    .profile-edit-panel {
+      display: none;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid #ffffff;
+      border-radius: 26px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .profile-edit-panel.open {
+      display: block;
+    }
+
+    .profile-tabs-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .profile-media-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .profile-grid-tile {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      border-radius: 18px;
+      overflow: hidden;
+      background: rgba(31, 5, 33, 0.12);
+      border: 1.5px solid #ffffff;
+      cursor: pointer;
+    }
+
+    .profile-grid-tile img,
+    .profile-grid-tile video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-tile-badge {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      padding: 3px 8px;
+      border-radius: 12px;
+      background: rgba(20, 2, 19, 0.65);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      font-size: 11px;
       font-weight: 800;
     }
 
@@ -1185,34 +1319,72 @@
     <!-- PAGE 5: PROFILE -->
     <section class="page-view" id="page-profile">
       <div class="glass-panel page-card">
-        <div class="profile-header-box">
-          <div class="profile-identity">
-            <div class="profile-big-avatar" id="profileAvatar">?</div>
-            <div>
-              <div class="page-title" id="profileFullName">Member</div>
-              <div class="post-author-handle" id="profileUsername">@username</div>
-              <p id="profileBioText" style="font-size: 13px; font-weight: 600; color: #3d123b; margin-top: 6px;">No bio yet.</p>
-              <div class="stats-row">
-                <span class="stat-chip" id="profilePostCount">0 Posts</span>
-                <span class="stat-chip" id="profileFriendsCount">0 Friends</span>
-              </div>
-            </div>
-          </div>
+        <div class="profile-top-actions">
+          <span class="page-title" style="font-size:18px; margin:0;">Profile</span>
           <button type="button" class="secondary-btn" onclick="handleLogout()">Log Out</button>
         </div>
 
-        <form onsubmit="saveProfile(event)" style="margin-bottom: 24px;">
-          <div class="page-title" style="font-size: 16px; margin-bottom: 10px;">Edit Profile</div>
-          <label style="display:block; font-size:12px; font-weight:800; margin-bottom:6px; color:#61285c;">Profile Picture</label>
-          <input type="file" id="editAvatarInput" class="glass-input" accept="image/*">
-          <input type="text" id="editFullNameInput" class="glass-input" placeholder="Display Name" required>
-          <input type="text" id="editBioInput" class="glass-input" placeholder="Short bio (e.g. Living in neon pink ✨)">
-          <button type="submit" id="saveProfileBtn" class="primary-btn">Save Changes</button>
-        </form>
+        <div class="profile-hero-card">
+          <div class="profile-hero-left">
+            <div class="profile-display-name" id="profileFullName">Member</div>
+            <div class="profile-handle-line" id="profileUsername">@username</div>
 
-        <div class="page-title" style="font-size: 16px; margin-bottom: 12px;">Your Media Posts</div>
-        <div class="feed-list" id="myPostsList">
-          <div class="empty-state">You haven't posted any photos or videos yet.</div>
+            <div class="profile-metrics-row">
+              <div class="profile-metric-box">
+                <span class="profile-metric-num" id="profileFollowingCount">0</span>
+                <span class="profile-metric-label">Following</span>
+              </div>
+              <div class="profile-metric-box">
+                <span class="profile-metric-num" id="profileFollowersCount">0</span>
+                <span class="profile-metric-label">Followers</span>
+              </div>
+              <div class="profile-metric-box">
+                <span class="profile-metric-num" id="profileLikesReceivedCount">0</span>
+                <span class="profile-metric-label">Likes</span>
+              </div>
+            </div>
+
+            <p class="profile-bio-box" id="profileBioText">No bio yet.</p>
+          </div>
+
+          <div class="profile-avatar-wrapper">
+            <div class="profile-big-avatar" id="profileAvatar">?</div>
+            <button type="button" class="profile-avatar-plus" onclick="triggerAvatarUpload()" title="Change profile picture">+</button>
+            <input type="file" id="quickAvatarInput" accept="image/*" style="display:none;" onchange="handleQuickAvatarSelected(event)">
+          </div>
+        </div>
+
+        <div class="profile-action-row">
+          <button type="button" class="primary-btn" onclick="toggleProfileEditPanel()">Edit Profile</button>
+          <button type="button" class="secondary-btn" onclick="switchPage('create')">+ Create</button>
+        </div>
+
+        <div class="profile-edit-panel" id="profileEditPanel">
+          <form onsubmit="saveProfile(event)">
+            <div class="page-title" style="font-size: 16px; margin-bottom: 10px;">Edit Profile</div>
+            <label style="display:block; font-size:12px; font-weight:800; margin-bottom:6px; color:#61285c;">Profile Picture</label>
+            <input type="file" id="editAvatarInput" class="glass-input" accept="image/*">
+            <input type="text" id="editFullNameInput" class="glass-input" placeholder="Display Name" required>
+            <input type="text" id="editBioInput" class="glass-input" placeholder="Short bio (e.g. Living in neon pink ✨)">
+            <button type="submit" id="saveProfileBtn" class="primary-btn">Save Changes</button>
+          </form>
+        </div>
+
+        <div class="profile-tabs-bar">
+          <button type="button" class="subtab-btn active" id="profiletab-posts" onclick="switchProfileTab('posts')">
+            🎬 Posts (<span id="profilePostCount">0</span>)
+          </button>
+          <button type="button" class="subtab-btn" id="profiletab-liked" onclick="switchProfileTab('liked')">
+            ♥ Liked (<span id="profileLikedCount">0</span>)
+          </button>
+        </div>
+
+        <div class="profile-media-grid" id="myPostsGrid">
+          <div class="empty-state" style="grid-column: 1 / -1;">No posts yet.</div>
+        </div>
+
+        <div class="profile-media-grid" id="myLikedGrid" style="display:none;">
+          <div class="empty-state" style="grid-column: 1 / -1;">No liked posts yet.</div>
         </div>
       </div>
     </section>
@@ -1315,6 +1487,7 @@
     let followingIds = new Set();
     let followerIds = new Set();
     let activeFeedTab = "home";
+    let activeProfileTab = "posts";
     let highlightedReelId = null;
     let activeChatTab = "suggested";
     let selectedPartner = null;
@@ -1463,8 +1636,8 @@
         if (row.following_id === currentUser.id) followerIds.add(row.follower_id);
       });
 
-      const mutualFriends = otherProfiles.filter(u => isMutualFriend(u.id));
-      document.getElementById("profileFriendsCount").textContent = `${mutualFriends.length} Friend${mutualFriends.length === 1 ? "" : "s"}`;
+      document.getElementById("profileFollowingCount").textContent = formatStatCount(followingIds.size);
+      document.getElementById("profileFollowersCount").textContent = formatStatCount(followerIds.size);
 
       if (selectedPartner && !isMutualFriend(selectedPartner.id)) {
         closeActiveChat();
@@ -1479,7 +1652,7 @@
     }
 
     async function toggleFollow(targetUserId) {
-      if (targetUserId === currentUser.id) return;
+      if (!targetUserId || targetUserId === currentUser.id) return;
 
       if (followingIds.has(targetUserId)) {
         const { error } = await supabaseClient
@@ -1488,7 +1661,10 @@
           .eq("follower_id", currentUser.id)
           .eq("following_id", targetUserId);
 
-        if (error) return alert("Could not unfollow: " + error.message);
+        if (error) {
+          alert("Could not unfollow: " + error.message);
+          return;
+        }
       } else {
         const { error } = await supabaseClient
           .from("follows")
@@ -1497,7 +1673,10 @@
             following_id: targetUserId
           });
 
-        if (error) return alert("Could not follow: " + error.message);
+        if (error) {
+          alert("Could not follow user: " + error.message);
+          return;
+        }
       }
 
       await loadFollows();
@@ -1563,6 +1742,24 @@
       });
     }
 
+    function renderProfileTile(post) {
+      const safeUrl = escapeHtml(post.media_url);
+      const isVideo = post.media_type === "video";
+      const clickHandler = isVideo
+        ? `openVideoInReels('${post.id}')`
+        : `switchPage('home'); switchFeedTab('home');`;
+
+      const mediaTag = isVideo
+        ? `<video src="${safeUrl}" playsinline preload="metadata" muted></video><span class="profile-tile-badge">🎬 Reel</span>`
+        : `<img src="${safeUrl}" alt="TexUs post" loading="lazy"><span class="profile-tile-badge">📷 Photo</span>`;
+
+      return `
+        <div class="profile-grid-tile" onclick="${clickHandler}">
+          ${mediaTag}
+        </div>
+      `;
+    }
+
     async function loadFeed() {
       const { data, error } = await supabaseClient
         .from("posts")
@@ -1572,13 +1769,15 @@
 
       const feedList = document.getElementById("feedList");
       const reelsList = document.getElementById("reelsList");
-      const myPostsList = document.getElementById("myPostsList");
+      const myPostsGrid = document.getElementById("myPostsGrid");
+      const myLikedGrid = document.getElementById("myLikedGrid");
 
       if (error) {
         console.error("Feed load error:", error);
         feedList.innerHTML = `<div class="empty-state">No photos or videos in the Home Feed yet.</div>`;
         reelsList.innerHTML = `<div class="empty-state">No reels available yet.</div>`;
-        myPostsList.innerHTML = `<div class="empty-state">You haven't posted any photos or videos yet.</div>`;
+        myPostsGrid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No posts yet.</div>`;
+        myLikedGrid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No liked posts yet.</div>`;
         return;
       }
 
@@ -1591,7 +1790,12 @@
       await loadEngagementStats(mediaPosts.map(p => p.id));
 
       const myPosts = mediaPosts.filter(p => p.user_id === currentUser.id);
-      document.getElementById("profilePostCount").textContent = `${myPosts.length} Post${myPosts.length === 1 ? "" : "s"}`;
+      const myLikedPosts = mediaPosts.filter(p => likedPostIds.has(p.id));
+      const totalLikesReceived = myPosts.reduce((sum, p) => sum + (likeCountsMap[p.id] || 0), 0);
+
+      document.getElementById("profilePostCount").textContent = String(myPosts.length);
+      document.getElementById("profileLikedCount").textContent = String(myLikedPosts.length);
+      document.getElementById("profileLikesReceivedCount").textContent = formatStatCount(totalLikesReceived);
 
       if (!mediaPosts.length) {
         feedList.innerHTML = `<div class="empty-state">No photos or videos in the Home Feed yet.</div>`;
@@ -1606,9 +1810,15 @@
       }
 
       if (!myPosts.length) {
-        myPostsList.innerHTML = `<div class="empty-state">You haven't posted any photos or videos yet.</div>`;
+        myPostsGrid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No posts yet.</div>`;
       } else {
-        myPostsList.innerHTML = myPosts.map(p => renderHomePostCard(p)).join("");
+        myPostsGrid.innerHTML = myPosts.map(renderProfileTile).join("");
+      }
+
+      if (!myLikedPosts.length) {
+        myLikedGrid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No liked posts yet.</div>`;
+      } else {
+        myLikedGrid.innerHTML = myLikedPosts.map(renderProfileTile).join("");
       }
     }
 
@@ -2349,6 +2559,70 @@
     }
 
     /* ---------------- 5. PROFILE ---------------- */
+    function toggleProfileEditPanel() {
+      document.getElementById("profileEditPanel").classList.toggle("open");
+    }
+
+    function switchProfileTab(tabName) {
+      activeProfileTab = tabName;
+      document.getElementById("profiletab-posts").classList.toggle("active", tabName === "posts");
+      document.getElementById("profiletab-liked").classList.toggle("active", tabName === "liked");
+
+      document.getElementById("myPostsGrid").style.display = tabName === "posts" ? "grid" : "none";
+      document.getElementById("myLikedGrid").style.display = tabName === "liked" ? "grid" : "none";
+    }
+
+    function triggerAvatarUpload() {
+      document.getElementById("quickAvatarInput").click();
+    }
+
+    async function handleQuickAvatarSelected(event) {
+      const input = event.target;
+      const file = input.files && input.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith("image/")) {
+        alert("Please choose an image file for your profile picture.");
+        input.value = "";
+        return;
+      }
+
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const avatarPath = `${currentUser.id}/avatar_${Date.now()}.${ext}`;
+
+      const { error: uploadError } = await supabaseClient.storage
+        .from("media")
+        .upload(avatarPath, file, { contentType: file.type, upsert: true });
+
+      input.value = "";
+
+      if (uploadError) {
+        alert("Could not upload profile picture: " + uploadError.message);
+        return;
+      }
+
+      const { data: publicUrlData } = supabaseClient.storage
+        .from("media")
+        .getPublicUrl(avatarPath);
+
+      const nextAvatarUrl = publicUrlData.publicUrl;
+
+      const { error: updateError } = await supabaseClient
+        .from("profiles")
+        .update({ avatar_url: nextAvatarUrl })
+        .eq("id", currentUser.id);
+
+      if (updateError) {
+        alert("Could not update profile picture: " + updateError.message);
+        return;
+      }
+
+      myProfile.avatar_url = nextAvatarUrl;
+      profileMap[currentUser.id] = { ...profileMap[currentUser.id], ...myProfile };
+      renderMyProfile();
+      await loadFeed();
+    }
+
     async function saveProfile(event) {
       event.preventDefault();
       const avatarInput = document.getElementById("editAvatarInput");
@@ -2410,6 +2684,7 @@
       myProfile.avatar_url = nextAvatarUrl;
       profileMap[currentUser.id] = { ...profileMap[currentUser.id], ...myProfile };
       renderMyProfile();
+      document.getElementById("profileEditPanel").classList.remove("open");
       await loadFeed();
     }
 
