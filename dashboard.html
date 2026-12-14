@@ -163,14 +163,14 @@
     }
 
     .primary-btn {
-      padding: 12px 24px;
-      border-radius: 28px;
+      padding: 10px 20px;
+      border-radius: 24px;
       border: 1.5px solid #ffffff;
       background: linear-gradient(135deg, #ff1a9c, #d9007e);
       color: #ffffff;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
-      box-shadow: 0 4px 14px rgba(217, 0, 126, 0.4);
+      box-shadow: 0 4px 14px rgba(217, 0, 126, 0.35);
       transition: transform 0.15s ease;
     }
 
@@ -188,8 +188,8 @@
     }
 
     .avatar-circle {
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       background: linear-gradient(135deg, #ff1a9c, #b30077);
       color: #ffffff;
@@ -311,66 +311,97 @@
       color: #7a3e74;
     }
 
-    /* 2. CHATS PAGE */
-    .chats-grid {
+    /* 2. CHATS PAGE (SUGGESTED & FRIENDS TABS) */
+    .chat-subtabs {
       display: grid;
-      grid-template-columns: 280px 1fr;
-      gap: 16px;
-      height: 68vh;
-      min-height: 440px;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
-    .sidebar {
+    .subtab-btn {
+      padding: 11px 16px;
+      border-radius: 24px;
+      border: 1.5px solid #ffffff;
+      background: rgba(255, 255, 255, 0.72);
+      color: #3d123b;
+      font-size: 14px;
+      font-weight: 800;
+      transition: all 0.16s ease;
+    }
+
+    .subtab-btn.active {
+      background: linear-gradient(135deg, #ff1a9c, #d9007e);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(217, 0, 126, 0.35);
+    }
+
+    .member-cards-list {
       display: flex;
       flex-direction: column;
-      padding: 18px;
-      overflow: hidden;
+      gap: 10px;
     }
 
-    .users-list {
-      flex: 1;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .user-item {
+    .member-row-card {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 20px;
-      background: rgba(255, 255, 255, 0.72);
-      border: 1.5px solid transparent;
-      text-align: left;
-      width: 100%;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.84);
+      border: 1.5px solid #ffffff;
     }
 
-    .user-item:hover { background: rgba(255, 255, 255, 0.95); }
-    .user-item.active {
-      background: #ffffff;
-      border-color: #ff1a9c;
-      box-shadow: 0 4px 14px rgba(255, 26, 156, 0.25);
-    }
-
-    .chat-panel {
+    .member-row-left {
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .member-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: #7a3e74;
+      background: rgba(255, 26, 156, 0.1);
+      padding: 5px 10px;
+      border-radius: 16px;
+    }
+
+    .active-chat-box {
+      margin-top: 18px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid #ffffff;
       overflow: hidden;
+      display: none;
+      flex-direction: column;
+    }
+
+    .active-chat-box.open {
+      display: flex;
     }
 
     .chat-header {
-      padding: 14px 20px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255, 26, 156, 0.15);
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 12px;
     }
 
     .chat-messages {
-      flex: 1;
-      padding: 18px;
+      height: 300px;
+      padding: 16px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -399,6 +430,7 @@
       background: #ffffff;
       color: #1f0521;
       border-bottom-left-radius: 6px;
+      box-shadow: 0 2px 8px rgba(150, 0, 85, 0.08);
     }
 
     .msg-time {
@@ -411,7 +443,7 @@
 
     .chat-input-bar {
       padding: 12px 16px;
-      border-top: 1px solid rgba(255, 255, 255, 0.7);
+      border-top: 1px solid rgba(255, 26, 156, 0.15);
       display: flex;
       gap: 10px;
     }
@@ -566,10 +598,9 @@
       color: #d9007e;
     }
 
-    @media (max-width: 720px) {
-      .chats-grid { grid-template-columns: 1fr; height: auto; }
-      .sidebar { max-height: 210px; }
-      .chat-panel { height: 420px; }
+    @media (max-width: 600px) {
+      .member-row-card { flex-direction: column; align-items: flex-start; }
+      .member-row-actions { width: 100%; justify-content: flex-end; }
     }
   </style>
 </head>
@@ -605,31 +636,42 @@
       </div>
     </section>
 
-    <!-- PAGE 2: CHATS -->
+    <!-- PAGE 2: CHATS (SUGGESTED & FRIENDS TABS) -->
     <section class="page-view" id="page-chats">
-      <div class="chats-grid">
-        <aside class="glass-panel sidebar">
-          <div class="page-title" style="font-size: 17px; margin-bottom: 10px;">People</div>
-          <input type="text" id="searchInput" class="glass-input" placeholder="Search username..." oninput="filterUsers()">
-          <div class="users-list" id="usersList">
-            <div class="empty-state">Loading members...</div>
-          </div>
-        </aside>
+      <div class="glass-panel page-card">
+        <div class="chat-subtabs">
+          <button type="button" class="subtab-btn active" id="subtab-suggested" onclick="switchChatTab('suggested')">
+            ✨ Suggested
+          </button>
+          <button type="button" class="subtab-btn" id="subtab-friends" onclick="switchChatTab('friends')">
+            💖 Friends
+          </button>
+        </div>
 
-        <div class="glass-panel chat-panel">
+        <input type="text" id="searchInput" class="glass-input" placeholder="Search username..." oninput="renderChatTabList()">
+
+        <div class="member-cards-list" id="chatTabList">
+          <div class="empty-state">Loading members...</div>
+        </div>
+
+        <!-- Active Conversation Box (shown when chatting with a friend) -->
+        <div class="active-chat-box" id="activeChatBox">
           <div class="chat-header">
-            <div class="avatar-circle" id="chatHeaderAvatar">✦</div>
-            <div>
-              <div class="post-author-name" id="chatPartnerName">Select someone to chat</div>
-              <div class="post-author-handle" id="chatPartnerHandle">Real-time messaging</div>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div class="avatar-circle" id="chatHeaderAvatar">✦</div>
+              <div>
+                <div class="post-author-name" id="chatPartnerName">Friend</div>
+                <div class="post-author-handle" id="chatPartnerHandle">@username</div>
+              </div>
             </div>
+            <button type="button" class="secondary-btn" onclick="closeActiveChat()">Close</button>
           </div>
 
           <div class="chat-messages" id="chatMessages">
-            <div class="empty-state">Pick a member on the left to start texting!</div>
+            <div class="empty-state">Start texting your friend!</div>
           </div>
 
-          <form class="chat-input-bar" id="messageForm" onsubmit="sendMessage(event)" style="display: none;">
+          <form class="chat-input-bar" id="messageForm" onsubmit="sendMessage(event)">
             <input type="text" id="messageInput" class="glass-input" placeholder="Write a message..." autocomplete="off" required>
             <button type="submit" class="primary-btn">Send</button>
           </form>
@@ -690,7 +732,7 @@
               <p id="profileBioText" style="font-size: 13px; font-weight: 600; color: #3d123b; margin-top: 6px;">No bio yet.</p>
               <div class="stats-row">
                 <span class="stat-chip" id="profilePostCount">0 Posts</span>
-                <span class="stat-chip" id="profileMemberCount">TexUs Member</span>
+                <span class="stat-chip" id="profileFriendsCount">0 Friends</span>
               </div>
             </div>
           </div>
@@ -746,8 +788,11 @@
 
     let currentUser = null;
     let myProfile = null;
-    let allProfiles = [];
+    let otherProfiles = [];
     let profileMap = {};
+    let followingIds = new Set();     // Users I follow
+    let followerIds = new Set();      // Users who follow me
+    let activeChatTab = "suggested";  // "suggested" | "friends"
     let selectedPartner = null;
     let unreadInboxCount = 0;
 
@@ -808,6 +853,7 @@
 
       renderMyProfile();
       await loadAllProfiles();
+      await loadFollows();
       await loadFeed();
       await loadInbox();
       subscribeRealtime();
@@ -844,8 +890,70 @@
       if (myProfile && myProfile.id) {
         profileMap[myProfile.id] = { ...profileMap[myProfile.id], ...myProfile };
       }
-      allProfiles = (data || []).filter(p => p.id !== currentUser.id);
-      renderUsers(allProfiles);
+      otherProfiles = (data || []).filter(p => p.id !== currentUser.id);
+      renderChatTabList();
+    }
+
+    /* ---------------- FOLLOWS & MUTUAL FRIENDS ---------------- */
+    async function loadFollows() {
+      const { data, error } = await supabaseClient
+        .from("follows")
+        .select("follower_id, following_id")
+        .or(`follower_id.eq.${currentUser.id},following_id.eq.${currentUser.id}`);
+
+      if (error) {
+        console.error("Follows load error:", error);
+        renderChatTabList();
+        return;
+      }
+
+      followingIds = new Set();
+      followerIds = new Set();
+
+      (data || []).forEach(row => {
+        if (row.follower_id === currentUser.id) {
+          followingIds.add(row.following_id);
+        }
+        if (row.following_id === currentUser.id) {
+          followerIds.add(row.follower_id);
+        }
+      });
+
+      const mutualFriends = otherProfiles.filter(u => isMutualFriend(u.id));
+      document.getElementById("profileFriendsCount").textContent = `${mutualFriends.length} Friend${mutualFriends.length === 1 ? "" : "s"}`;
+
+      if (selectedPartner && !isMutualFriend(selectedPartner.id)) {
+        closeActiveChat();
+      }
+
+      renderChatTabList();
+    }
+
+    function isMutualFriend(userId) {
+      return followingIds.has(userId) && followerIds.has(userId);
+    }
+
+    async function toggleFollow(targetUserId) {
+      if (followingIds.has(targetUserId)) {
+        const { error } = await supabaseClient
+          .from("follows")
+          .delete()
+          .eq("follower_id", currentUser.id)
+          .eq("following_id", targetUserId);
+
+        if (error) return alert("Could not unfollow: " + error.message);
+      } else {
+        const { error } = await supabaseClient
+          .from("follows")
+          .insert({
+            follower_id: currentUser.id,
+            following_id: targetUserId
+          });
+
+        if (error) return alert("Could not follow: " + error.message);
+      }
+
+      await loadFollows();
     }
 
     /* ---------------- 1. HOME FEED & 3. CREATE (MEDIA ONLY) ---------------- */
@@ -993,48 +1101,113 @@
       await loadFeed();
     }
 
-    /* ---------------- 2. CHATS ---------------- */
-    function renderUsers(list) {
-      const container = document.getElementById("usersList");
-      if (!list.length) {
-        container.innerHTML = `<div class="empty-state">No other members yet.</div>`;
+    /* ---------------- 2. CHATS (SUGGESTED & FRIENDS TABS) ---------------- */
+    function switchChatTab(tabName) {
+      activeChatTab = tabName;
+      document.getElementById("subtab-suggested").classList.toggle("active", tabName === "suggested");
+      document.getElementById("subtab-friends").classList.toggle("active", tabName === "friends");
+
+      if (tabName === "suggested") {
+        closeActiveChat();
+      }
+      renderChatTabList();
+    }
+
+    function renderChatTabList() {
+      const container = document.getElementById("chatTabList");
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      const matchesSearch = u =>
+        !query ||
+        (u.username && u.username.toLowerCase().includes(query)) ||
+        (u.full_name && u.full_name.toLowerCase().includes(query));
+
+      if (activeChatTab === "suggested") {
+        // Suggested users: other members who are not already mutual friends
+        const suggestedUsers = otherProfiles.filter(u => !isMutualFriend(u.id) && matchesSearch(u));
+
+        if (!suggestedUsers.length) {
+          container.innerHTML = `<div class="empty-state">No suggested users right now.</div>`;
+          return;
+        }
+
+        container.innerHTML = suggestedUsers.map(user => {
+          const iFollow = followingIds.has(user.id);
+          const theyFollowMe = followerIds.has(user.id);
+          const statusText = theyFollowMe ? "Follows you" : (iFollow ? "Requested / Following" : "Suggested");
+
+          return `
+            <div class="member-row-card">
+              <div class="member-row-left">
+                <div class="avatar-circle">${renderAvatarContent(user)}</div>
+                <div style="min-width:0;">
+                  <div class="post-author-name">${escapeHtml(user.full_name || user.username)}</div>
+                  <div class="post-author-handle">@${escapeHtml(user.username)}</div>
+                </div>
+              </div>
+              <div class="member-row-actions">
+                <span class="status-tag">${statusText}</span>
+                <button type="button" class="${iFollow ? "secondary-btn" : "primary-btn"}" onclick="toggleFollow('${user.id}')">
+                  ${iFollow ? "Following" : "Follow"}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      } else {
+        // Friends tab: only users who follow you back (mutual follow)
+        const friendsList = otherProfiles.filter(u => isMutualFriend(u.id) && matchesSearch(u));
+
+        if (!friendsList.length) {
+          container.innerHTML = `<div class="empty-state">No friends yet. Follow users in Suggested and chat once they follow you back!</div>`;
+          return;
+        }
+
+        container.innerHTML = friendsList.map(user => {
+          const isSelected = selectedPartner && selectedPartner.id === user.id;
+          return `
+            <div class="member-row-card">
+              <div class="member-row-left">
+                <div class="avatar-circle">${renderAvatarContent(user)}</div>
+                <div style="min-width:0;">
+                  <div class="post-author-name">${escapeHtml(user.full_name || user.username)}</div>
+                  <div class="post-author-handle">@${escapeHtml(user.username)}</div>
+                </div>
+              </div>
+              <div class="member-row-actions">
+                <span class="status-tag">Mutual Friend</span>
+                <button type="button" class="primary-btn" onclick="openFriendChat('${user.id}')">
+                  ${isSelected ? "Chatting" : "Chat"}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    async function openFriendChat(friendId) {
+      if (!isMutualFriend(friendId)) {
+        alert("You can chat once you both follow each other.");
         return;
       }
 
-      container.innerHTML = list.map(user => {
-        const isActive = selectedPartner && selectedPartner.id === user.id ? "active" : "";
-        return `
-          <button type="button" class="user-item ${isActive}" onclick="selectPartner('${user.id}')">
-            <div class="avatar-circle">${renderAvatarContent(user)}</div>
-            <div style="overflow:hidden;">
-              <div class="post-author-name">${escapeHtml(user.full_name || user.username)}</div>
-              <div class="post-author-handle">@${escapeHtml(user.username)}</div>
-            </div>
-          </button>
-        `;
-      }).join("");
-    }
-
-    function filterUsers() {
-      const query = document.getElementById("searchInput").value.trim().toLowerCase();
-      const filtered = allProfiles.filter(u =>
-        (u.username && u.username.toLowerCase().includes(query)) ||
-        (u.full_name && u.full_name.toLowerCase().includes(query))
-      );
-      renderUsers(filtered);
-    }
-
-    async function selectPartner(partnerId) {
-      selectedPartner = profileMap[partnerId] || allProfiles.find(u => u.id === partnerId);
+      selectedPartner = profileMap[friendId] || otherProfiles.find(u => u.id === friendId);
       if (!selectedPartner) return;
 
-      renderUsers(allProfiles);
+      renderChatTabList();
       document.getElementById("chatHeaderAvatar").innerHTML = renderAvatarContent(selectedPartner, "✦");
       document.getElementById("chatPartnerName").textContent = selectedPartner.full_name || selectedPartner.username;
       document.getElementById("chatPartnerHandle").textContent = "@" + selectedPartner.username;
-      document.getElementById("messageForm").style.display = "flex";
+      document.getElementById("activeChatBox").classList.add("open");
 
       await loadConversation();
+    }
+
+    function closeActiveChat() {
+      selectedPartner = null;
+      document.getElementById("activeChatBox").classList.remove("open");
+      renderChatTabList();
     }
 
     async function loadConversation() {
@@ -1076,7 +1249,7 @@
 
     async function sendMessage(event) {
       event.preventDefault();
-      if (!selectedPartner) return;
+      if (!selectedPartner || !isMutualFriend(selectedPartner.id)) return;
 
       const input = document.getElementById("messageInput");
       const text = input.value.trim();
@@ -1133,7 +1306,8 @@
 
     async function openChatFromInbox(senderId) {
       switchPage("chats");
-      await selectPartner(senderId);
+      switchChatTab("friends");
+      await openFriendChat(senderId);
     }
 
     /* ---------------- 5. PROFILE ---------------- */
@@ -1203,6 +1377,13 @@
 
     /* ---------------- REALTIME SUBSCRIPTIONS ---------------- */
     function subscribeRealtime() {
+      supabaseClient
+        .channel("public:follows")
+        .on("postgres_changes", { event: "*", schema: "public", table: "follows" }, () => {
+          loadFollows();
+        })
+        .subscribe();
+
       supabaseClient
         .channel("public:messages")
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, payload => {
