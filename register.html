@@ -198,7 +198,7 @@
       <div class="form-group">
         <input type="text" id="usernameInput" class="form-input" placeholder="Unique Username (e.g. alex_tex)" required>
       </div>
-      <button type="button" class="action-btn" onclick="validateUsernameAndNext()">Next</button>
+      <button type="button" id="usernameBtn" class="action-btn" onclick="validateUsernameAndNext()">Next</button>
     </div>
 
     <!-- STEP 4: Account Credentials -->
@@ -265,10 +265,14 @@
       hideError();
       const rawUsername = document.getElementById("usernameInput").value.trim().toLowerCase();
       const cleanUsername = rawUsername.replace(/[^a-z0-9_]/g, "");
+      const btn = document.getElementById("usernameBtn");
 
       if (!cleanUsername || cleanUsername.length < 3) {
         return showError("Username must be at least 3 letters, numbers, or underscores.");
       }
+
+      btn.disabled = true;
+      btn.textContent = "Checking...";
 
       try {
         const { data, error } = await supabaseClient
@@ -278,14 +282,20 @@
           .maybeSingle();
 
         if (error) throw error;
-        if (data) return showError("This username is already taken. Try another.");
+        if (data) {
+          btn.disabled = false;
+          btn.textContent = "Next";
+          return showError("This username is already taken. Try another.");
+        }
 
         regData.username = cleanUsername;
         document.querySelectorAll(".reg-step").forEach(s => s.classList.remove("active"));
         document.getElementById("step4").classList.add("active");
       } catch (err) {
-        console.error(err);
-        showError("Could not check username availability.");
+        console.error("Username check error:", err);
+        showError("Error: " + (err.message || JSON.stringify(err)));
+        btn.disabled = false;
+        btn.textContent = "Next";
       }
     }
 
@@ -317,14 +327,12 @@
 
         if (error) throw error;
 
-        // If email confirmation is OFF and a session was returned immediately:
         if (data.session) {
           localStorage.setItem("texus_username", regData.username);
           window.location.replace("dashboard.html");
           return;
         }
 
-        // If email confirmation is ON, display the inbox verification screen:
         document.getElementById("confirmEmailDisplay").textContent = email;
         document.querySelectorAll(".reg-step").forEach(s => s.classList.remove("active"));
         document.getElementById("step5").classList.add("active");
