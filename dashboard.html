@@ -30,7 +30,8 @@
       overflow-x: hidden;
     }
 
-    body.camera-fullscreen {
+    body.camera-fullscreen,
+    body.reels-fullscreen {
       padding: 0;
       overflow: hidden;
       background: #140213;
@@ -63,7 +64,8 @@
       gap: 16px;
     }
 
-    body.camera-fullscreen .app-shell {
+    body.camera-fullscreen .app-shell,
+    body.reels-fullscreen .app-shell {
       max-width: none;
       gap: 0;
       height: 100vh;
@@ -71,7 +73,10 @@
 
     body.camera-fullscreen .topbar,
     body.camera-fullscreen .ambient-bg,
-    body.camera-fullscreen .bottom-nav {
+    body.camera-fullscreen .bottom-nav,
+    body.reels-fullscreen .topbar,
+    body.reels-fullscreen .ambient-bg,
+    body.reels-fullscreen .bottom-nav {
       display: none;
     }
 
@@ -143,6 +148,12 @@
     .page-view.active { display: block; }
 
     body.camera-fullscreen #page-create.active {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    body.reels-fullscreen #page-reels.active {
       display: flex;
       width: 100vw;
       height: 100vh;
@@ -270,44 +281,40 @@
       box-shadow: 0 6px 18px rgba(150, 0, 85, 0.12);
     }
 
-    /* VERTICAL REEL PAGE WITH APP THEME */
+    /* FULL-SCREEN VERTICAL REEL PAGE WITH APP THEME */
     .reels-list {
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 24px;
+      gap: 0;
+      background: #140213;
     }
 
     .reel-card {
       position: relative;
       width: 100%;
-      max-width: 460px;
-      min-height: 540px;
-      max-height: 78vh;
+      max-width: 540px;
+      height: 100vh;
+      min-height: 100vh;
+      max-height: 100vh;
+      scroll-snap-align: start;
+      flex-shrink: 0;
       background:
-        radial-gradient(circle at 20% 15%, rgba(255, 120, 205, 0.25), transparent 45%),
+        radial-gradient(circle at 20% 15%, rgba(255, 120, 205, 0.22), transparent 45%),
         linear-gradient(180deg, #2a0424 0%, #160213 65%, #3d0632 100%);
-      border: 2px solid rgba(255, 255, 255, 0.92);
-      border-radius: 30px;
       overflow: hidden;
-      box-shadow:
-        0 14px 36px rgba(120, 0, 70, 0.42),
-        inset 0 0 0 1px rgba(255, 180, 235, 0.25);
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .reel-card.highlighted-reel {
-      border-color: #ff1a9c;
-      box-shadow: 0 16px 40px rgba(255, 26, 156, 0.55);
-    }
-
     .reel-video-player {
       width: 100%;
       height: 100%;
-      min-height: 540px;
-      max-height: 78vh;
       display: block;
       background: #140213;
       object-fit: cover;
@@ -315,22 +322,29 @@
 
     .reel-top-bar {
       position: absolute;
-      top: 14px;
-      left: 14px;
-      right: 14px;
+      top: 16px;
+      left: 16px;
+      right: 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       z-index: 6;
       pointer-events: none;
     }
 
-    .reel-top-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .reel-top-username-pill {
       pointer-events: auto;
+      padding: 7px 15px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
     }
 
     .reel-glass-pill {
@@ -347,27 +361,11 @@
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
     }
 
-    .reel-stream-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 7px 13px;
-      border-radius: 22px;
-      background: rgba(255, 26, 156, 0.36);
-      border: 1.5px solid rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 900;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
-    }
-
     /* Right-edge vertical action stack */
     .reel-right-stack {
       position: absolute;
       right: 12px;
-      bottom: 84px;
+      bottom: 88px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -459,12 +457,12 @@
       color: #ff4dc4;
     }
 
-    /* Bottom-left creator handle & caption overlay */
+    /* Bottom-left creator handle, viewers & caption overlay */
     .reel-bottom-meta {
       position: absolute;
-      left: 14px;
-      right: 74px;
-      bottom: 18px;
+      left: 16px;
+      right: 76px;
+      bottom: 22px;
       z-index: 6;
       color: #ffffff;
       pointer-events: none;
@@ -475,10 +473,17 @@
       font-size: 15px;
       font-weight: 800;
       color: #ffffff;
-      margin-bottom: 5px;
+      margin-bottom: 3px;
       display: flex;
       align-items: center;
       gap: 6px;
+    }
+
+    .reel-viewers-line {
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffd6f0;
+      margin-bottom: 6px;
     }
 
     .reel-bottom-caption {
@@ -1645,19 +1650,10 @@
       </div>
     </section>
 
-    <!-- DEDICATED REELS TAB (OPENS AUTOMATICALLY WHEN CLICKING A VIDEO) -->
+    <!-- DEDICATED FULL-SCREEN REELS VIEW (OPENS AUTOMATICALLY WHEN CLICKING A VIDEO) -->
     <section class="page-view" id="page-reels">
-      <div class="glass-panel page-card">
-        <div class="composer-topbar">
-          <div>
-            <div class="page-title">Reels</div>
-            <div class="page-subtitle" style="margin-bottom: 0;">Live streams, likes, comments &amp; shares while playing</div>
-          </div>
-          <button type="button" class="secondary-btn" onclick="switchPage('home')">← Home Feed</button>
-        </div>
-        <div class="reels-list" id="reelsList">
-          <div class="empty-state">No reels available yet.</div>
-        </div>
+      <div class="reels-list" id="reelsList">
+        <div class="empty-state" style="color:#ffffff;">No reels available yet.</div>
       </div>
     </section>
 
@@ -2016,7 +2012,9 @@
     let profileMap = {};
     let postsMap = {};
     let streamCountsMap = {};
+    let viewerCountsMap = {};
     let countedStreamPostIds = new Set();
+    let countedViewerPostIds = new Set();
     let likeCountsMap = {};
     let postLikersMap = {};
     let likedPostIds = new Set();
@@ -2096,6 +2094,8 @@
         pageName;
       document.getElementById("nav-" + navTarget).classList.add("active");
 
+      document.body.classList.toggle("reels-fullscreen", pageName === "reels");
+
       if (pageName === "create") {
         document.body.classList.add("camera-fullscreen");
         startCamera();
@@ -2170,6 +2170,12 @@
       } catch (_) {
         streamCountsMap = {};
       }
+      try {
+        const rawViewers = localStorage.getItem("texus_video_viewers_" + currentUser.id);
+        viewerCountsMap = rawViewers ? JSON.parse(rawViewers) : {};
+      } catch (_) {
+        viewerCountsMap = {};
+      }
     }
 
     function saveReactionState() {
@@ -2186,10 +2192,17 @@
       } catch (_) {}
     }
 
-    function refreshStreamCountLabels(postId) {
+    function saveViewersState() {
+      if (!currentUser) return;
+      try {
+        localStorage.setItem("texus_video_viewers_" + currentUser.id, JSON.stringify(viewerCountsMap));
+      } catch (_) {}
+    }
+
+    function refreshViewerCountLabels(postId) {
       const key = String(postId);
-      const count = streamCountsMap[key] || 0;
-      document.querySelectorAll(`[data-stream-count-for="${CSS.escape(key)}"]`).forEach(el => {
+      const count = viewerCountsMap[key] || 0;
+      document.querySelectorAll(`[data-viewer-count-for="${CSS.escape(key)}"]`).forEach(el => {
         el.textContent = formatCompactCount(count);
       });
     }
@@ -2197,14 +2210,21 @@
     function recordActiveStream(postId) {
       if (!postId) return;
       const key = String(postId);
-      if (countedStreamPostIds.has(key)) return;
-      countedStreamPostIds.add(key);
+      if (!countedStreamPostIds.has(key)) {
+        countedStreamPostIds.add(key);
+        const baseFromPost = (postsMap[postId] && Number(postsMap[postId].streams_count || postsMap[postId].views_count || 0)) || 0;
+        const currentStored = Math.max(baseFromPost, Number(streamCountsMap[key] || 0));
+        streamCountsMap[key] = currentStored + 1;
+        saveStreamsState();
+      }
 
-      const baseFromPost = (postsMap[postId] && Number(postsMap[postId].streams_count || postsMap[postId].views_count || 0)) || 0;
-      const currentStored = Math.max(baseFromPost, Number(streamCountsMap[key] || 0));
-      streamCountsMap[key] = currentStored + 1;
-      saveStreamsState();
-      refreshStreamCountLabels(key);
+      if (!countedViewerPostIds.has(key)) {
+        countedViewerPostIds.add(key);
+        const currentViewers = Number(viewerCountsMap[key] || 0);
+        viewerCountsMap[key] = currentViewers + 1;
+        saveViewersState();
+        refreshViewerCountLabels(key);
+      }
     }
 
     function toggleSavePost(postId) {
@@ -2447,13 +2467,9 @@
       };
     }
 
-    function getPostStreamsCount(post) {
+    function getPostViewersCount(post) {
       const key = String(post.id);
-      const dbStreams = Number(post.streams_count || post.views_count || 0);
-      const localStreams = Number(streamCountsMap[key] || 0);
-      const total = Math.max(dbStreams, localStreams);
-      streamCountsMap[key] = total;
-      return total;
+      return Number(viewerCountsMap[key] || 0);
     }
 
     function handleReelVideoPlay(videoEl, postId) {
@@ -2491,7 +2507,7 @@
       requestAnimationFrame(() => {
         const targetCard = document.getElementById("reel-card-" + postId);
         if (targetCard) {
-          targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+          targetCard.scrollIntoView({ behavior: "smooth", block: "start" });
           const vid = targetCard.querySelector("video");
           handleReelVideoPlay(vid, postId);
         }
@@ -2536,18 +2552,8 @@
       const isSaved = savedPostIds.has(String(post.id));
       const commentsCount = commentCountsMap[post.id] || 0;
       const sharesCount = post.shares_count || 0;
-      const streamsCount = getPostStreamsCount(post);
       const likerIds = postLikersMap[post.id] || [];
       const firstLiker = likerIds.length ? (profileMap[likerIds[0]] || { username: "member", full_name: "Member" }) : null;
-
-      const streamsHtml = post.media_type === "video"
-        ? `
-          <span class="social-icon-btn" title="Total Streams">
-            <span class="glyph">▶</span>
-            <span data-stream-count-for="${escapeHtml(String(post.id))}">${formatCompactCount(streamsCount)}</span>
-          </span>
-        `
-        : "";
 
       const likedByHtml = firstLiker
         ? `
@@ -2575,8 +2581,6 @@
               <span class="glyph">↻</span>
               <span>${formatSpaceCount(sharesCount)}</span>
             </button>
-
-            ${streamsHtml}
 
             <button type="button" class="social-icon-btn" onclick="openShareModal('${post.id}')" aria-label="Send">
               <span class="glyph">➢</span>
@@ -2623,7 +2627,7 @@
       if (error) {
         console.error("Feed load error:", error);
         feedList.innerHTML = `<div class="empty-state">No photos or videos in the Home Feed yet.</div>`;
-        reelsList.innerHTML = `<div class="empty-state">No reels available yet.</div>`;
+        reelsList.innerHTML = `<div class="empty-state" style="color:#ffffff;">No reels available yet.</div>`;
         myPostsGrid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No posts yet.</div>`;
         return;
       }
@@ -2649,7 +2653,7 @@
       }
 
       if (!videoPosts.length) {
-        reelsList.innerHTML = `<div class="empty-state">No reels available yet.</div>`;
+        reelsList.innerHTML = `<div class="empty-state" style="color:#ffffff;">No reels available yet.</div>`;
       } else {
         reelsList.innerHTML = videoPosts.map(p => renderReelCard(p)).join("");
       }
@@ -2719,8 +2723,7 @@
       const likesCount = likeCountsMap[post.id] || 0;
       const commentsCount = commentCountsMap[post.id] || 0;
       const sharesCount = post.shares_count || 0;
-      const streamsCount = getPostStreamsCount(post);
-      const highlightClass = highlightedReelId === post.id ? "highlighted-reel" : "";
+      const viewersCount = getPostViewersCount(post);
       const isSelected = highlightedReelId === post.id;
       const parsedCap = parseCaptionAndTags(post.caption);
 
@@ -2734,12 +2737,9 @@
       ].filter(Boolean).join("\n");
 
       return `
-        <div class="reel-card ${highlightClass}" id="reel-card-${post.id}">
+        <div class="reel-card" id="reel-card-${post.id}">
           <div class="reel-top-bar">
-            <div class="reel-top-left">
-              <span class="reel-glass-pill">✦ TexUs Reel</span>
-              <span class="reel-stream-pill">▶ <span data-stream-count-for="${escapeHtml(String(post.id))}">${formatCompactCount(streamsCount)}</span> streams</span>
-            </div>
+            <span class="reel-top-username-pill">@${escapeHtml(author.username)}</span>
             <button type="button" class="reel-glass-pill" onclick="switchPage('home')">✕</button>
           </div>
 
@@ -2778,7 +2778,9 @@
           <div class="reel-bottom-meta">
             <div class="reel-bottom-handle">
               <span>@${escapeHtml(author.username)}</span>
-              <span>♡</span>
+            </div>
+            <div class="reel-viewers-line">
+              <span data-viewer-count-for="${escapeHtml(String(post.id))}">${formatCompactCount(viewersCount)}</span> viewers
             </div>
             ${captionText ? `<div class="reel-bottom-caption">${escapeHtml(captionText)}</div>` : ""}
           </div>
