@@ -1530,17 +1530,20 @@
       display: block;
     }
 
-    .profile-tile-badge {
+    .profile-tile-viewers {
       position: absolute;
       left: 8px;
       bottom: 8px;
       padding: 3px 8px;
       border-radius: 12px;
-      background: rgba(20, 2, 19, 0.65);
+      background: rgba(20, 2, 19, 0.68);
       backdrop-filter: blur(8px);
       color: #ffffff;
       font-size: 11px;
       font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     /* BOTTOM 5-PAGE NAVIGATION BAR */
@@ -2012,9 +2015,8 @@
     let profileMap = {};
     let postsMap = {};
     let streamCountsMap = {};
-    let viewerCountsMap = {};
-    let countedStreamPostIds = new Set();
-    let countedViewerPostIds = new Set();
+    let postViewersMap = {};
+    let activePlaySessionPostIds = new Set();
     let likeCountsMap = {};
     let postLikersMap = {};
     let likedPostIds = new Set();
@@ -2081,6 +2083,7 @@
 
       if (pageName !== "reels") {
         pauseAllVideosExcept(null);
+        activePlaySessionPostIds.clear();
       }
 
       document.querySelectorAll(".page-view").forEach(p => p.classList.remove("active"));
@@ -2165,16 +2168,16 @@
         savedPostIds = new Set();
       }
       try {
-        const rawStreams = localStorage.getItem("texus_video_streams_" + currentUser.id);
+        const rawStreams = localStorage.getItem("texus_video_streams_global");
         streamCountsMap = rawStreams ? JSON.parse(rawStreams) : {};
       } catch (_) {
         streamCountsMap = {};
       }
       try {
-        const rawViewers = localStorage.getItem("texus_video_viewers_" + currentUser.id);
-        viewerCountsMap = rawViewers ? JSON.parse(rawViewers) : {};
+        const rawViewers = localStorage.getItem("texus_post_unique_viewers_global");
+        postViewersMap = rawViewers ? JSON.parse(rawViewers) : {};
       } catch (_) {
-        viewerCountsMap = {};
+        postViewersMap = {};
       }
     }
 
@@ -2186,22 +2189,43 @@
     }
 
     function saveStreamsState() {
-      if (!currentUser) return;
       try {
-        localStorage.setItem("texus_video_streams_" + currentUser.id, JSON.stringify(streamCountsMap));
+        localStorage.setItem("texus_video_streams_global", JSON.stringify(streamCountsMap));
       } catch (_) {}
     }
 
     function saveViewersState() {
-      if (!currentUser) return;
       try {
-        localStorage.setItem("texus_video_viewers_" + currentUser.id, JSON.stringify(viewerCountsMap));
+        localStorage.setItem("texus_post_unique_viewers_global", JSON.stringify(postViewersMap));
       } catch (_) {}
     }
 
-    function refreshViewerCountLabels(postId) {
+    function getUniqueViewersCount(post) {
+      if (!post || !post.id) return 0;
+      const key = String(post.id);
+      const list = Array.isArray(postViewersMap[key]) ? postViewersMap[key] : [];
+      return list.length;
+    }
+
+    function recordPostView(postId, viewerUserId = null) {
+      if (!postId) return;
       const key = String(postId);
-      const count = viewerCountsMap[key] || 0;
+      const watcherId = String(viewerUserId || (currentUser && currentUser.id) || "anonymous");
+      const currentList = Array.isArray(postViewersMap[key]) ? [...postViewersMap[key]] : [];
+      if (!currentList.includes(watcherId)) {
+        currentList.push(watcherId);
+        postViewersMap[key] = currentList;
+        saveViewersState();
+        refreshViewerCountLabels(key, currentList.length);
+      }
+    }
+
+    function refreshViewerCountLabels(postId, countOverride = null) {
+      const key = String(postId);
+      const count = countOverride !== null
+        ? Number(countOverride)
+        : (Array.isArray(postViewersMap[key]) ? postViewersMap[key].length : 0);
+
       document.querySelectorAll(`[data-viewer-count-for="${CSS.escape(key)}"]`).forEach(el => {
         el.textContent = formatCompactCount(count);
       });
@@ -2210,21 +2234,20 @@
     function recordActiveStream(postId) {
       if (!postId) return;
       const key = String(postId);
-      if (!countedStreamPostIds.has(key)) {
-        countedStreamPostIds.add(key);
+      recordPostView(key, currentUser && currentUser.id);
+      if (!activePlaySessionPostIds.has(key)) {
+        activePlaySessionPostIds.add(key);
         const baseFromPost = (postsMap[postId] && Number(postsMap[postId].streams_count || postsMap[postId].views_count || 0)) || 0;
         const currentStored = Math.max(baseFromPost, Number(streamCountsMap[key] || 0));
         streamCountsMap[key] = currentStored + 1;
         saveStreamsState();
       }
+    }
 
-      if (!countedViewerPostIds.has(key)) {
-        countedViewerPostIds.add(key);
-        const currentViewers = Number(viewerCountsMap[key] || 0);
-        viewerCountsMap[key] = currentViewers + 1;
-        saveViewersState();
-        refreshViewerCountLabels(key);
-      }
+    function handleReelVideoEnded(postId) {
+      if (!postId) return;
+      const key = String(postId);
+      activePlaySessionPostIds.delete(key);
     }
 
     function toggleSavePost(postId) {
@@ -2467,11 +2490,6 @@
       };
     }
 
-    function getPostViewersCount(post) {
-      const key = String(post.id);
-      return Number(viewerCountsMap[key] || 0);
-    }
-
     function handleReelVideoPlay(videoEl, postId) {
       if (!videoEl) return;
       pauseAllVideosExcept(videoEl);
@@ -2494,6 +2512,7 @@
     }
 
     function openVideoInReels(postId) {
+      recordPostView(postId, currentUser && currentUser.id);
       highlightedReelId = postId;
       const existingCard = document.getElementById("reel-card-" + postId);
       const existingVid = existingCard ? existingCard.querySelector("video") : null;
@@ -2598,13 +2617,14 @@
     function renderProfileTile(post) {
       const safeUrl = escapeHtml(post.media_url);
       const isVideo = post.media_type === "video";
+      const viewersCount = getUniqueViewersCount(post);
       const clickHandler = isVideo
         ? `openVideoInReels('${post.id}')`
-        : `switchPage('home');`;
+        : `recordPostView('${post.id}', currentUser && currentUser.id); switchPage('home');`;
 
       const mediaTag = isVideo
-        ? `<video src="${safeUrl}" playsinline preload="none" muted></video><span class="profile-tile-badge">🎬 Reel</span>`
-        : `<img src="${safeUrl}" alt="TexUs post" loading="lazy"><span class="profile-tile-badge">📷 Photo</span>`;
+        ? `<video src="${safeUrl}" playsinline preload="none" muted></video><span class="profile-tile-viewers">▶ <span data-viewer-count-for="${escapeHtml(String(post.id))}">${formatCompactCount(viewersCount)}</span></span>`
+        : `<img src="${safeUrl}" alt="TexUs post" loading="lazy">`;
 
       return `
         <div class="profile-grid-tile" onclick="${clickHandler}">
@@ -2683,7 +2703,7 @@
             <video class="post-media-video" src="${safeUrl}" playsinline preload="none" muted></video>
           </div>
         `
-        : `<div class="post-media-wrap"><img class="post-media-img" src="${safeUrl}" alt="TexUs media post" loading="lazy"></div>`;
+        : `<div class="post-media-wrap" onpointerenter="recordPostView('${post.id}', currentUser && currentUser.id)" onclick="recordPostView('${post.id}', currentUser && currentUser.id)"><img class="post-media-img" src="${safeUrl}" alt="TexUs media post" loading="lazy"></div>`;
 
       const captionHtml = parsedCap.cleanCaption
         ? `<div class="post-body">${escapeHtml(parsedCap.cleanCaption)}</div>`
@@ -2723,7 +2743,7 @@
       const likesCount = likeCountsMap[post.id] || 0;
       const commentsCount = commentCountsMap[post.id] || 0;
       const sharesCount = post.shares_count || 0;
-      const viewersCount = getPostViewersCount(post);
+      const viewersCount = getUniqueViewersCount(post);
       const isSelected = highlightedReelId === post.id;
       const parsedCap = parseCaptionAndTags(post.caption);
 
@@ -2751,6 +2771,7 @@
             preload="${isSelected ? "auto" : "none"}"
             onplay="handleReelVideoPlay(this, '${post.id}')"
             ontimeupdate="handleReelVideoTimeUpdate(this, '${post.id}')"
+            onended="handleReelVideoEnded('${post.id}')"
           ></video>
 
           <div class="reel-right-stack">
