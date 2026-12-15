@@ -255,17 +255,11 @@
       padding: 32px 16px;
     }
 
-    /* 1. HOME FEED & REELS */
+    /* 1. HOME FEED */
     .feed-list {
       display: flex;
       flex-direction: column;
       gap: 14px;
-    }
-
-    .reels-list {
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
     }
 
     .post-card {
@@ -276,21 +270,50 @@
       box-shadow: 0 6px 18px rgba(150, 0, 85, 0.12);
     }
 
+    /* VERTICAL REEL PAGE WITH APP THEME */
+    .reels-list {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
     .reel-card {
       position: relative;
-      background: #140213;
-      border: 2px solid rgba(255, 255, 255, 0.9);
-      border-radius: 28px;
+      width: 100%;
+      max-width: 460px;
+      min-height: 540px;
+      max-height: 78vh;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 120, 205, 0.25), transparent 45%),
+        linear-gradient(180deg, #2a0424 0%, #160213 65%, #3d0632 100%);
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      border-radius: 30px;
       overflow: hidden;
-      box-shadow: 0 12px 30px rgba(120, 0, 70, 0.35);
+      box-shadow:
+        0 14px 36px rgba(120, 0, 70, 0.42),
+        inset 0 0 0 1px rgba(255, 180, 235, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .reel-card.highlighted-reel {
       border-color: #ff1a9c;
-      box-shadow: 0 12px 34px rgba(255, 26, 156, 0.45);
+      box-shadow: 0 16px 40px rgba(255, 26, 156, 0.55);
     }
 
-    .reel-top-overlay {
+    .reel-video-player {
+      width: 100%;
+      height: 100%;
+      min-height: 540px;
+      max-height: 78vh;
+      display: block;
+      background: #140213;
+      object-fit: cover;
+    }
+
+    .reel-top-bar {
       position: absolute;
       top: 14px;
       left: 14px;
@@ -298,60 +321,172 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      z-index: 5;
+      gap: 8px;
+      z-index: 6;
       pointer-events: none;
     }
 
-    .reel-author-pill {
-      pointer-events: auto;
-      display: inline-flex;
+    .reel-top-left {
+      display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 6px 14px 6px 6px;
-      border-radius: 26px;
-      background: rgba(255, 255, 255, 0.24);
-      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .reel-glass-pill {
+      pointer-events: auto;
+      padding: 7px 14px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       color: #ffffff;
-    }
-
-    .reel-author-name {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
-      color: #ffffff;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
     }
 
-    .reel-author-handle {
-      font-size: 11px;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.88);
+    .reel-stream-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 13px;
+      border-radius: 22px;
+      background: rgba(255, 26, 156, 0.36);
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
     }
 
-    .reel-video-box {
-      width: 100%;
-      background: #0d010c;
+    /* Right-edge vertical action stack */
+    .reel-right-stack {
+      position: absolute;
+      right: 12px;
+      bottom: 84px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      z-index: 6;
+    }
+
+    .reel-avatar-follow-wrap {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      margin-bottom: 4px;
+    }
+
+    .reel-stack-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      background: linear-gradient(135deg, #ff1a9c, #b30077);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
     }
 
-    .reel-video-player {
+    .reel-stack-avatar img {
       width: 100%;
-      height: auto;
-      max-height: 75vh;
+      height: 100%;
+      object-fit: cover;
       display: block;
-      background: #0d010c;
-      object-fit: contain;
     }
 
-    .reel-footer-bar {
-      background: rgba(255, 255, 255, 0.94);
-      padding: 12px 16px;
+    .reel-stack-plus-btn {
+      position: absolute;
+      left: 50%;
+      bottom: -8px;
+      transform: translateX(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid #ffffff;
+      background: linear-gradient(135deg, #ff1a9c, #d9007e);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .reel-stack-plus-btn.following {
+      background: rgba(255, 255, 255, 0.92);
+      color: #d9007e;
+      font-size: 12px;
+    }
+
+    .reel-rail-btn {
+      background: transparent;
+      border: none;
       display: flex;
       flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+      transition: transform 0.12s ease;
+    }
+
+    .reel-rail-btn:active {
+      transform: scale(0.92);
+    }
+
+    .reel-rail-btn .rail-icon {
+      font-size: 27px;
+      line-height: 1;
+    }
+
+    .reel-rail-btn.liked .rail-icon,
+    .reel-rail-btn.liked {
+      color: #ff4dc4;
+    }
+
+    /* Bottom-left creator handle & caption overlay */
+    .reel-bottom-meta {
+      position: absolute;
+      left: 14px;
+      right: 74px;
+      bottom: 18px;
+      z-index: 6;
+      color: #ffffff;
+      pointer-events: none;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.72);
+    }
+
+    .reel-bottom-handle {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
       gap: 6px;
+    }
+
+    .reel-bottom-caption {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: rgba(255, 255, 255, 0.96);
+      white-space: pre-wrap;
     }
 
     .post-top {
@@ -424,19 +559,6 @@
       cursor: pointer;
     }
 
-    .home-video-badge {
-      position: absolute;
-      bottom: 12px;
-      right: 12px;
-      padding: 7px 14px;
-      border-radius: 20px;
-      background: rgba(20, 2, 19, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.75);
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 800;
-    }
-
     .post-body {
       font-size: 15px;
       font-weight: 600;
@@ -462,7 +584,7 @@
       border-radius: 14px;
     }
 
-    /* Reference-style clean action strip */
+    /* Clean social action strip */
     .social-action-strip {
       display: flex;
       align-items: center;
@@ -1529,7 +1651,7 @@
         <div class="composer-topbar">
           <div>
             <div class="page-title">Reels</div>
-            <div class="page-subtitle" style="margin-bottom: 0;">Full video playback (data-friendly on-demand loading)</div>
+            <div class="page-subtitle" style="margin-bottom: 0;">Live streams, likes, comments &amp; shares while playing</div>
           </div>
           <button type="button" class="secondary-btn" onclick="switchPage('home')">← Home Feed</button>
         </div>
@@ -1893,6 +2015,8 @@
     let otherProfiles = [];
     let profileMap = {};
     let postsMap = {};
+    let streamCountsMap = {};
+    let countedStreamPostIds = new Set();
     let likeCountsMap = {};
     let postLikersMap = {};
     let likedPostIds = new Set();
@@ -1917,6 +2041,7 @@
     let activeCommentPostId = null;
     let unreadInboxCount = 0;
     let syncPollTimer = null;
+    let feedReloadTimer = null;
 
     // Composer state
     let draftMediaFile = null;
@@ -1940,6 +2065,13 @@
           v.pause();
         }
       });
+    }
+
+    function scheduleFeedReload(delayMs = 250) {
+      if (feedReloadTimer) clearTimeout(feedReloadTimer);
+      feedReloadTimer = setTimeout(() => {
+        loadFeed();
+      }, delayMs);
     }
 
     function switchPage(pageName) {
@@ -2011,6 +2143,13 @@
       return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
     }
 
+    function formatCompactCount(num) {
+      const n = Number(num || 0);
+      if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+      if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "K";
+      return String(n);
+    }
+
     function loadSavedLocalPrefs() {
       if (!currentUser) return;
       try {
@@ -2025,6 +2164,12 @@
       } catch (_) {
         savedPostIds = new Set();
       }
+      try {
+        const rawStreams = localStorage.getItem("texus_video_streams_" + currentUser.id);
+        streamCountsMap = rawStreams ? JSON.parse(rawStreams) : {};
+      } catch (_) {
+        streamCountsMap = {};
+      }
     }
 
     function saveReactionState() {
@@ -2032,6 +2177,34 @@
       try {
         localStorage.setItem("texus_msg_reactions_" + currentUser.id, JSON.stringify(messageReactionsMap));
       } catch (_) {}
+    }
+
+    function saveStreamsState() {
+      if (!currentUser) return;
+      try {
+        localStorage.setItem("texus_video_streams_" + currentUser.id, JSON.stringify(streamCountsMap));
+      } catch (_) {}
+    }
+
+    function refreshStreamCountLabels(postId) {
+      const key = String(postId);
+      const count = streamCountsMap[key] || 0;
+      document.querySelectorAll(`[data-stream-count-for="${CSS.escape(key)}"]`).forEach(el => {
+        el.textContent = formatCompactCount(count);
+      });
+    }
+
+    function recordActiveStream(postId) {
+      if (!postId) return;
+      const key = String(postId);
+      if (countedStreamPostIds.has(key)) return;
+      countedStreamPostIds.add(key);
+
+      const baseFromPost = (postsMap[postId] && Number(postsMap[postId].streams_count || postsMap[postId].views_count || 0)) || 0;
+      const currentStored = Math.max(baseFromPost, Number(streamCountsMap[key] || 0));
+      streamCountsMap[key] = currentStored + 1;
+      saveStreamsState();
+      refreshStreamCountLabels(key);
     }
 
     function toggleSavePost(postId) {
@@ -2176,7 +2349,6 @@
       }
 
       renderChatTabList();
-      await loadFeed();
     }
 
     function renderFollowNotifications() {
@@ -2248,9 +2420,10 @@
       }
 
       await loadFollows(false);
+      await loadFeed();
     }
 
-    /* ---------------- 1. HOME FEED & DATA-CONSCIOUS REELS ---------------- */
+    /* ---------------- 1. HOME FEED & VERTICAL REEL VIEWER ---------------- */
     function isMediaPost(post) {
       return Boolean(post.media_url) && (post.media_type === "image" || post.media_type === "video");
     }
@@ -2274,25 +2447,55 @@
       };
     }
 
-    function playReelVideo(videoEl) {
+    function getPostStreamsCount(post) {
+      const key = String(post.id);
+      const dbStreams = Number(post.streams_count || post.views_count || 0);
+      const localStreams = Number(streamCountsMap[key] || 0);
+      const total = Math.max(dbStreams, localStreams);
+      streamCountsMap[key] = total;
+      return total;
+    }
+
+    function handleReelVideoPlay(videoEl, postId) {
       if (!videoEl) return;
       pauseAllVideosExcept(videoEl);
       if (videoEl.preload !== "auto") {
         videoEl.preload = "auto";
         videoEl.load();
       }
-      videoEl.play().catch(() => {});
+      recordActiveStream(postId);
+      const playPromise = videoEl.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {});
+      }
+    }
+
+    function handleReelVideoTimeUpdate(videoEl, postId) {
+      if (!videoEl || videoEl.paused) return;
+      if (videoEl.currentTime >= 0.5) {
+        recordActiveStream(postId);
+      }
     }
 
     function openVideoInReels(postId) {
       highlightedReelId = postId;
-      switchPage("reels");
-      const targetCard = document.getElementById("reel-card-" + postId);
-      if (targetCard) {
-        targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
-        const vid = targetCard.querySelector("video");
-        playReelVideo(vid);
+      const existingCard = document.getElementById("reel-card-" + postId);
+      const existingVid = existingCard ? existingCard.querySelector("video") : null;
+      if (existingVid && existingVid.preload !== "auto") {
+        existingVid.preload = "auto";
+        existingVid.load();
       }
+
+      switchPage("reels");
+
+      requestAnimationFrame(() => {
+        const targetCard = document.getElementById("reel-card-" + postId);
+        if (targetCard) {
+          targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+          const vid = targetCard.querySelector("video");
+          handleReelVideoPlay(vid, postId);
+        }
+      });
     }
 
     async function loadEngagementStats(postIds) {
@@ -2333,8 +2536,18 @@
       const isSaved = savedPostIds.has(String(post.id));
       const commentsCount = commentCountsMap[post.id] || 0;
       const sharesCount = post.shares_count || 0;
+      const streamsCount = getPostStreamsCount(post);
       const likerIds = postLikersMap[post.id] || [];
       const firstLiker = likerIds.length ? (profileMap[likerIds[0]] || { username: "member", full_name: "Member" }) : null;
+
+      const streamsHtml = post.media_type === "video"
+        ? `
+          <span class="social-icon-btn" title="Total Streams">
+            <span class="glyph">▶</span>
+            <span data-stream-count-for="${escapeHtml(String(post.id))}">${formatCompactCount(streamsCount)}</span>
+          </span>
+        `
+        : "";
 
       const likedByHtml = firstLiker
         ? `
@@ -2362,6 +2575,8 @@
               <span class="glyph">↻</span>
               <span>${formatSpaceCount(sharesCount)}</span>
             </button>
+
+            ${streamsHtml}
 
             <button type="button" class="social-icon-btn" onclick="openShareModal('${post.id}')" aria-label="Send">
               <span class="glyph">➢</span>
@@ -2460,9 +2675,8 @@
 
       const mediaHtml = post.media_type === "video"
         ? `
-          <div class="post-media-wrap home-video-trigger" onclick="openVideoInReels('${post.id}')" title="Open in Reels">
+          <div class="post-media-wrap home-video-trigger" onclick="openVideoInReels('${post.id}')" title="Open Reel">
             <video class="post-media-video" src="${safeUrl}" playsinline preload="none" muted></video>
-            <span class="home-video-badge">▶ Watch Reel</span>
           </div>
         `
         : `<div class="post-media-wrap"><img class="post-media-img" src="${safeUrl}" alt="TexUs media post" loading="lazy"></div>`;
@@ -2501,45 +2715,72 @@
       const safeUrl = escapeHtml(post.media_url);
       const isOwnPost = post.user_id === currentUser.id;
       const isFollowingAuthor = followingIds.has(post.user_id);
+      const isLiked = likedPostIds.has(post.id);
+      const likesCount = likeCountsMap[post.id] || 0;
+      const commentsCount = commentCountsMap[post.id] || 0;
+      const sharesCount = post.shares_count || 0;
+      const streamsCount = getPostStreamsCount(post);
       const highlightClass = highlightedReelId === post.id ? "highlighted-reel" : "";
       const isSelected = highlightedReelId === post.id;
       const parsedCap = parseCaptionAndTags(post.caption);
 
-      const followPlusHtml = isOwnPost
+      const followBadgeHtml = isOwnPost
         ? ""
-        : `<button type="button" class="follow-plus-btn ${isFollowingAuthor ? "following" : ""}" onclick="toggleFollow('${post.user_id}')" title="${isFollowingAuthor ? "Following" : "Follow"}">${isFollowingAuthor ? "✓" : "+"}</button>`;
+        : `<button type="button" class="reel-stack-plus-btn ${isFollowingAuthor ? "following" : ""}" onclick="event.stopPropagation(); toggleFollow('${post.user_id}')" title="${isFollowingAuthor ? "Following" : "Follow"}">${isFollowingAuthor ? "✓" : "+"}</button>`;
 
-      const captionHtml = parsedCap.cleanCaption
-        ? `<div class="post-body" style="margin-bottom:4px;">${escapeHtml(parsedCap.cleanCaption)}</div>`
-        : "";
+      const captionText = [
+        parsedCap.cleanCaption,
+        parsedCap.tags.join(" ")
+      ].filter(Boolean).join("\n");
 
       return `
         <div class="reel-card ${highlightClass}" id="reel-card-${post.id}">
-          <div class="reel-top-overlay">
-            <div class="reel-author-pill">
-              <div class="avatar-circle" style="width:34px; height:34px; font-size:13px;">${renderAvatarContent(author)}</div>
-              <div>
-                <div class="reel-author-name">${escapeHtml(author.full_name || author.username)}</div>
-                <div class="reel-author-handle">@${escapeHtml(author.username)}</div>
-              </div>
+          <div class="reel-top-bar">
+            <div class="reel-top-left">
+              <span class="reel-glass-pill">✦ TexUs Reel</span>
+              <span class="reel-stream-pill">▶ <span data-stream-count-for="${escapeHtml(String(post.id))}">${formatCompactCount(streamsCount)}</span> streams</span>
             </div>
-            ${followPlusHtml}
+            <button type="button" class="reel-glass-pill" onclick="switchPage('home')">✕</button>
           </div>
 
-          <div class="reel-video-box">
-            <video
-              class="reel-video-player"
-              src="${safeUrl}"
-              controls
-              playsinline
-              preload="${isSelected ? "auto" : "none"}"
-              onplay="playReelVideo(this)"
-            ></video>
+          <video
+            class="reel-video-player"
+            src="${safeUrl}"
+            controls
+            playsinline
+            preload="${isSelected ? "auto" : "none"}"
+            onplay="handleReelVideoPlay(this, '${post.id}')"
+            ontimeupdate="handleReelVideoTimeUpdate(this, '${post.id}')"
+          ></video>
+
+          <div class="reel-right-stack">
+            <div class="reel-avatar-follow-wrap">
+              <div class="reel-stack-avatar">${renderAvatarContent(author)}</div>
+              ${followBadgeHtml}
+            </div>
+
+            <button type="button" class="reel-rail-btn ${isLiked ? "liked" : ""}" onclick="togglePostLike('${post.id}')" aria-label="Like">
+              <span class="rail-icon">${isLiked ? "♥" : "♡"}</span>
+              <span>${formatCompactCount(likesCount)}</span>
+            </button>
+
+            <button type="button" class="reel-rail-btn" onclick="openCommentsModal('${post.id}')" aria-label="Comments">
+              <span class="rail-icon">💬</span>
+              <span>${formatCompactCount(commentsCount)}</span>
+            </button>
+
+            <button type="button" class="reel-rail-btn" onclick="openShareModal('${post.id}')" aria-label="Shares">
+              <span class="rail-icon">➤</span>
+              <span>${formatCompactCount(sharesCount)}</span>
+            </button>
           </div>
 
-          <div class="reel-footer-bar">
-            ${captionHtml}
-            ${renderSocialActionBar(post)}
+          <div class="reel-bottom-meta">
+            <div class="reel-bottom-handle">
+              <span>@${escapeHtml(author.username)}</span>
+              <span>♡</span>
+            </div>
+            ${captionText ? `<div class="reel-bottom-caption">${escapeHtml(captionText)}</div>` : ""}
           </div>
         </div>
       `;
@@ -2671,9 +2912,11 @@
 
     async function incrementShareCount(post) {
       if (!post) return;
+      const nextCount = (post.shares_count || 0) + 1;
+      post.shares_count = nextCount;
       await supabaseClient
         .from("posts")
-        .update({ shares_count: (post.shares_count || 0) + 1 })
+        .update({ shares_count: nextCount })
         .eq("id", post.id);
     }
 
@@ -3941,21 +4184,21 @@
       supabaseClient
         .channel("public:posts")
         .on("postgres_changes", { event: "*", schema: "public", table: "posts" }, () => {
-          loadFeed();
+          scheduleFeedReload(250);
         })
         .subscribe();
 
       supabaseClient
         .channel("public:post_likes")
         .on("postgres_changes", { event: "*", schema: "public", table: "post_likes" }, () => {
-          loadFeed();
+          scheduleFeedReload(250);
         })
         .subscribe();
 
       supabaseClient
         .channel("public:post_comments")
         .on("postgres_changes", { event: "*", schema: "public", table: "post_comments" }, () => {
-          loadFeed();
+          scheduleFeedReload(250);
           if (activeCommentPostId) loadCommentsForPost(activeCommentPostId);
         })
         .subscribe();
