@@ -31,10 +31,18 @@
     }
 
     body.camera-fullscreen,
-    body.reels-fullscreen {
+    body.reels-fullscreen,
+    body.chat-fullscreen {
       padding: 0;
       overflow: hidden;
       background: #140213;
+    }
+
+    body.chat-fullscreen {
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.55) 0%, transparent 35%),
+        radial-gradient(circle at 80% 25%, rgba(255, 180, 240, 0.65) 0%, transparent 45%),
+        radial-gradient(circle at 50% 60%, #ff33b8 0%, #e60099 55%, #b30077 100%);
     }
 
     .ambient-bg {
@@ -65,7 +73,8 @@
     }
 
     body.camera-fullscreen .app-shell,
-    body.reels-fullscreen .app-shell {
+    body.reels-fullscreen .app-shell,
+    body.chat-fullscreen .app-shell {
       max-width: none;
       gap: 0;
       height: 100vh;
@@ -76,7 +85,10 @@
     body.camera-fullscreen .bottom-nav,
     body.reels-fullscreen .topbar,
     body.reels-fullscreen .ambient-bg,
-    body.reels-fullscreen .bottom-nav {
+    body.reels-fullscreen .bottom-nav,
+    body.chat-fullscreen .topbar,
+    body.chat-fullscreen .ambient-bg,
+    body.chat-fullscreen .bottom-nav {
       display: none;
     }
 
@@ -159,6 +171,12 @@
       height: 100vh;
     }
 
+    body.chat-fullscreen #page-private-chat.active {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+    }
+
     .page-card {
       padding: 24px;
     }
@@ -234,6 +252,48 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 4px 12px rgba(150, 0, 85, 0.14);
+    }
+
+    /* Home Feed Pink Neon Search Circle */
+    .home-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .neon-search-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      background: radial-gradient(circle at 30% 30%, #ff7ad1, #ff1a9c 65%, #d9007e 100%);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 0 12px rgba(255, 26, 156, 0.85),
+        0 0 24px rgba(255, 77, 196, 0.6),
+        inset 0 1px 4px rgba(255, 255, 255, 0.85);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .neon-search-btn:active {
+      transform: scale(0.94);
+    }
+
+    .home-search-drawer {
+      display: none;
+      margin-bottom: 14px;
+    }
+
+    .home-search-drawer.open {
+      display: block;
     }
 
     .avatar-circle {
@@ -345,6 +405,7 @@
       font-size: 14px;
       font-weight: 800;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
     }
 
     .reel-glass-pill {
@@ -365,11 +426,11 @@
     .reel-right-stack {
       position: absolute;
       right: 12px;
-      bottom: 88px;
+      bottom: 92px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
+      gap: 13px;
       z-index: 6;
     }
 
@@ -394,6 +455,7 @@
       justify-content: center;
       overflow: hidden;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
     }
 
     .reel-stack-avatar img {
@@ -457,7 +519,39 @@
       color: #ff4dc4;
     }
 
-    /* Bottom-left creator handle, viewers & caption overlay */
+    /* Small Sound Circle under Share icon */
+    .reel-sound-circle-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      background: linear-gradient(135deg, #ff1a9c, #5c064a);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow:
+        0 0 12px rgba(255, 26, 156, 0.75),
+        0 4px 12px rgba(0, 0, 0, 0.45);
+      animation: spinDisc 7s linear infinite;
+    }
+
+    .reel-sound-circle-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    @keyframes spinDisc {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Bottom-left creator handle, viewers, caption & sound by row */
     .reel-bottom-meta {
       position: absolute;
       left: 16px;
@@ -477,13 +571,15 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      pointer-events: auto;
+      cursor: pointer;
     }
 
     .reel-viewers-line {
       font-size: 12px;
       font-weight: 800;
       color: #ffd6f0;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     .reel-bottom-caption {
@@ -492,6 +588,103 @@
       line-height: 1.35;
       color: rgba(255, 255, 255, 0.96);
       white-space: pre-wrap;
+      margin-bottom: 6px;
+    }
+
+    .reel-sound-by-btn {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* SOUND PAGE (LIKE SECOND REFERENCE IMAGE IN APP THEME) */
+    .sound-page-hero {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1.5px solid #ffffff;
+      border-radius: 28px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .sound-cover-circle {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      background: linear-gradient(135deg, #ff1a9c, #b30077);
+      color: #ffffff;
+      font-size: 28px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(179, 0, 119, 0.25);
+    }
+
+    .sound-cover-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .sound-title-heading {
+      font-size: 19px;
+      font-weight: 900;
+      color: #1f0521;
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .sound-artist-sub {
+      font-size: 13px;
+      font-weight: 800;
+      color: #b30077;
+      margin-bottom: 6px;
+      cursor: pointer;
+      display: inline-block;
+    }
+
+    .sound-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #61285c;
+      flex-wrap: wrap;
+    }
+
+    .sound-action-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .sound-action-bar .secondary-btn,
+    .sound-action-bar .primary-btn {
+      flex: 1;
+      text-align: center;
     }
 
     .post-top {
@@ -505,6 +698,10 @@
       display: flex;
       align-items: center;
       gap: 10px;
+    }
+
+    .clickable-user {
+      cursor: pointer;
     }
 
     .post-author-name { font-size: 14px; font-weight: 800; color: #1f0521; }
@@ -683,6 +880,25 @@
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 16px;
+    }
+
+    .selected-sound-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid #ffffff;
+      border-radius: 20px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #3d123b;
+    }
+
+    .selected-sound-banner.visible {
+      display: flex;
     }
 
     .composer-preview-box {
@@ -898,7 +1114,7 @@
       border: 1px solid #ffffff;
     }
 
-    /* 2. CHATS PAGE & DEDICATED PRIVATE CHAT TAB */
+    /* 2. CHATS PAGE & FULL-SCREEN PRIVATE CHAT INBOX */
     .chat-subtabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -921,38 +1137,6 @@
       background: linear-gradient(135deg, #ff1a9c, #d9007e);
       color: #ffffff;
       box-shadow: 0 4px 14px rgba(217, 0, 126, 0.35);
-    }
-
-    .friends-top-summary {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: rgba(255, 255, 255, 0.86);
-      border: 1.5px solid #ffffff;
-      border-radius: 22px;
-      padding: 12px 16px;
-      margin-bottom: 12px;
-    }
-
-    .friends-top-summary.visible {
-      display: flex;
-    }
-
-    .friends-received-label {
-      font-size: 13px;
-      font-weight: 800;
-      color: #3d123b;
-    }
-
-    .friends-received-badge {
-      background: linear-gradient(135deg, #ff1a9c, #d9007e);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 900;
-      padding: 5px 14px;
-      border-radius: 16px;
-      border: 1.5px solid #ffffff;
     }
 
     .member-cards-list {
@@ -1005,52 +1189,101 @@
       border-radius: 16px;
     }
 
-    .new-msg-alert {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 12px;
-      font-weight: 900;
-      color: #d9007e;
-    }
-
-    .pink-count-circle {
-      min-width: 22px;
-      height: 22px;
-      padding: 0 6px;
+    /* Small Pink Neon Circle Indicator for New Messages */
+    .pink-neon-dot {
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #ff1a9c, #d9007e);
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 900;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      background: radial-gradient(circle at 30% 30%, #ff85d7, #ff1a9c 65%, #e6007e 100%);
       border: 1.5px solid #ffffff;
-      box-shadow: 0 2px 8px rgba(217, 0, 126, 0.35);
+      box-shadow:
+        0 0 8px rgba(255, 26, 156, 0.95),
+        0 0 16px rgba(255, 77, 196, 0.8);
+      display: inline-block;
+      flex-shrink: 0;
     }
 
-    .private-chat-tab-bar {
+    .full-inbox-shell {
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 214, 240, 0.78) 55%, rgba(255, 242, 250, 0.92) 100%);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+
+    .inbox-header-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding-bottom: 14px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid rgba(255, 26, 156, 0.18);
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.72);
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.95);
+      flex-shrink: 0;
     }
 
-    .private-chat-box {
-      border-radius: 26px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1.5px solid #ffffff;
-      overflow: hidden;
+    .inbox-header-left {
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .inbox-back-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid #ffffff;
+      background: rgba(255, 255, 255, 0.85);
+      color: #1f0521;
+      font-size: 20px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .inbox-partner-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: #1f0521;
+      line-height: 1.15;
+    }
+
+    .inbox-partner-status {
+      font-size: 11px;
+      font-weight: 700;
+      color: #7a3e74;
+      margin-top: 1px;
+    }
+
+    .inbox-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .inbox-action-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.72);
+      color: #1f0521;
+      font-size: 15px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .chat-messages {
-      height: 360px;
+      flex: 1;
+      min-height: 0;
       padding: 16px;
       overflow-y: auto;
       display: flex;
@@ -1107,8 +1340,9 @@
     }
 
     .msg-received {
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.94);
       color: #1f0521;
+      border: 1px solid #ffffff;
       border-bottom-left-radius: 6px;
       box-shadow: 0 2px 8px rgba(150, 0, 85, 0.08);
     }
@@ -1177,42 +1411,87 @@
       justify-content: space-between;
       gap: 10px;
       padding: 10px 16px;
-      background: rgba(255, 26, 156, 0.12);
+      background: rgba(255, 255, 255, 0.85);
       border-top: 1px solid rgba(255, 26, 156, 0.2);
       font-size: 12px;
       font-weight: 700;
       color: #3d123b;
+      flex-shrink: 0;
     }
 
     .reply-banner.open {
       display: flex;
     }
 
-    .chat-input-bar {
-      padding: 12px 16px;
-      border-top: 1px solid rgba(255, 26, 156, 0.15);
+    .inbox-bottom-composer-wrap {
+      padding: 10px 14px 16px;
+      background: transparent;
+      flex-shrink: 0;
+    }
+
+    .inbox-pill-bar {
       display: flex;
       align-items: center;
       gap: 8px;
+      padding: 6px 8px 6px 6px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 6px 20px rgba(150, 0, 85, 0.16);
     }
 
-    .chat-attach-btn {
-      width: 42px;
-      height: 42px;
+    .inbox-cam-btn {
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       border: 1.5px solid #ffffff;
       background: linear-gradient(135deg, #ff1a9c, #d9007e);
       color: #ffffff;
-      font-size: 20px;
+      font-size: 16px;
       font-weight: 900;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(217, 0, 126, 0.3);
     }
 
-    .chat-input-bar .glass-input { margin-bottom: 0; }
+    .inbox-msg-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1f0521;
+      outline: none;
+      padding: 6px 4px;
+    }
+
+    .inbox-mini-icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 26, 156, 0.1);
+      color: #3d123b;
+      font-size: 15px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .inbox-send-btn {
+      padding: 8px 14px;
+      border-radius: 20px;
+      border: 1.5px solid #ffffff;
+      background: linear-gradient(135deg, #ff1a9c, #d9007e);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
 
     /* 3. CREATE CAMERA PAGE (LIQUID GLASS CAMERA) */
     .camera-stage {
@@ -1355,7 +1634,7 @@
 
     .inbox-item:hover { background: #ffffff; }
 
-    /* 5. PROFILE PAGE (LIQUID GLASS CREATOR PROFILE) */
+    /* 5. PROFILE PAGE & DEDICATED EDIT PROFILE PAGE */
     .profile-top-actions {
       display: flex;
       align-items: center;
@@ -1395,6 +1674,17 @@
       margin-top: 3px;
     }
 
+    .profile-pronouns-tag {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 10px;
+      border-radius: 14px;
+      background: rgba(255, 26, 156, 0.14);
+      color: #b30077;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
     .profile-metrics-row {
       display: flex;
       align-items: center;
@@ -1406,6 +1696,10 @@
     .profile-metric-box {
       display: flex;
       flex-direction: column;
+    }
+
+    .profile-metric-box.clickable-metric {
+      cursor: pointer;
     }
 
     .profile-metric-num {
@@ -1426,6 +1720,7 @@
       color: #2d092b;
       margin-top: 12px;
       line-height: 1.45;
+      white-space: pre-wrap;
     }
 
     .profile-avatar-wrapper {
@@ -1489,17 +1784,88 @@
       text-align: center;
     }
 
-    .profile-edit-panel {
-      display: none;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1.5px solid #ffffff;
-      border-radius: 26px;
-      padding: 18px;
-      margin-bottom: 18px;
+    /* Dedicated Edit Profile Page */
+    .edit-avatar-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
     }
 
-    .profile-edit-panel.open {
+    .edit-large-avatar-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+    }
+
+    .edit-large-avatar-circle {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff1a9c, #b30077);
+      border: 2.5px solid #ffffff;
+      color: #ffffff;
+      font-size: 40px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(179, 0, 119, 0.28);
+    }
+
+    .edit-large-avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       display: block;
+    }
+
+    .edit-camera-badge-btn {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      background: linear-gradient(135deg, #ff1a9c, #d9007e);
+      color: #ffffff;
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(217, 0, 126, 0.4);
+    }
+
+    .edit-question-card {
+      background: rgba(255, 255, 255, 0.84);
+      border: 1.5px solid #ffffff;
+      border-radius: 24px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .edit-question-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 900;
+      color: #1f0521;
+      margin-bottom: 4px;
+    }
+
+    .edit-question-hint {
+      font-size: 12px;
+      font-weight: 700;
+      color: #61285c;
+      margin-bottom: 10px;
+    }
+
+    .edit-question-card .glass-input,
+    .edit-question-card .glass-textarea,
+    .edit-question-card .glass-select {
+      margin-bottom: 0;
     }
 
     .profile-posts-header {
@@ -1643,20 +2009,61 @@
     <!-- PAGE 1: HOME FEED -->
     <section class="page-view active" id="page-home">
       <div class="glass-panel page-card">
-        <div style="margin-bottom: 14px;">
-          <div class="page-title">Home Feed</div>
-          <div class="page-subtitle" style="margin-bottom: 0;">Photos &amp; videos shared by TexUs members</div>
+        <div class="home-header-row">
+          <div>
+            <div class="page-title">Home Feed</div>
+            <div class="page-subtitle" style="margin-bottom: 0;">Photos &amp; videos shared by TexUs members</div>
+          </div>
+          <button type="button" class="neon-search-btn" id="homeSearchBtn" onclick="toggleHomeSearch()" aria-label="Search feed" title="Search">🔍</button>
         </div>
+
+        <div class="home-search-drawer" id="homeSearchDrawer">
+          <input type="text" id="homeFeedSearchInput" class="glass-input" placeholder="Search posts, captions, tags, or @username..." oninput="renderFilteredFeed()" style="margin-bottom:0;">
+        </div>
+
         <div class="feed-list" id="feedList">
           <div class="empty-state">Loading media posts...</div>
         </div>
       </div>
     </section>
 
-    <!-- DEDICATED FULL-SCREEN REELS VIEW (OPENS AUTOMATICALLY WHEN CLICKING A VIDEO) -->
+    <!-- DEDICATED FULL-SCREEN REELS VIEW -->
     <section class="page-view" id="page-reels">
       <div class="reels-list" id="reelsList">
         <div class="empty-state" style="color:#ffffff;">No reels available yet.</div>
+      </div>
+    </section>
+
+    <!-- SOUND DETAIL PAGE (OPENS WHEN CLICKING THE SMALL SOUND CIRCLE ON REELS) -->
+    <section class="page-view" id="page-sound">
+      <div class="glass-panel page-card">
+        <div class="profile-top-actions">
+          <button type="button" class="secondary-btn" onclick="openVideoInReels(activeSoundContext ? activeSoundContext.sourcePostId : null)">← Reel</button>
+          <span class="page-title" style="font-size:18px; margin:0;">Sound</span>
+          <span class="status-tag" id="soundPostsCountBadge">0 posts</span>
+        </div>
+
+        <div class="sound-page-hero">
+          <div class="sound-cover-circle" id="soundPageAvatar">♪</div>
+          <div style="min-width:0; flex:1;">
+            <div class="sound-title-heading" id="soundPageTitle">sound by @producer</div>
+            <div class="sound-artist-sub" id="soundPageProducerLink" onclick="openSoundProducerProfile()">@producer</div>
+            <div class="sound-meta-row">
+              <span id="soundPageTypeLabel">Original sound</span>
+              <span>•</span>
+              <span id="soundPagePostsStat">0 videos</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sound-action-bar">
+          <button type="button" class="secondary-btn" id="saveSoundBtn" onclick="toggleSaveActiveSound()">🔖 Save</button>
+          <button type="button" class="primary-btn" onclick="useActiveSoundInCreate()">🎬 Use sound</button>
+        </div>
+
+        <div class="profile-media-grid" id="soundVideosGrid">
+          <div class="empty-state" style="grid-column: 1 / -1;">No videos using this sound yet.</div>
+        </div>
       </div>
     </section>
 
@@ -1672,11 +2079,6 @@
           </button>
         </div>
 
-        <div class="friends-top-summary" id="friendsTopSummary">
-          <span class="friends-received-label">📥 Total Messages Received</span>
-          <span class="friends-received-badge" id="totalReceivedCountBadge">0</span>
-        </div>
-
         <input type="text" id="searchInput" class="glass-input" placeholder="Search username..." oninput="renderChatTabList()">
 
         <div class="member-cards-list" id="chatTabList">
@@ -1685,38 +2087,44 @@
       </div>
     </section>
 
-    <!-- DEDICATED PRIVATE CONVERSATION TAB -->
+    <!-- FULL-SCREEN PRIVATE CONVERSATION INBOX -->
     <section class="page-view" id="page-private-chat">
-      <div class="glass-panel page-card">
-        <div class="private-chat-tab-bar">
-          <div style="display:flex; align-items:center; gap:12px;">
-            <div class="avatar-circle" id="chatHeaderAvatar">✦</div>
-            <div>
-              <div class="post-author-name" id="chatPartnerName">Friend</div>
-              <div class="post-author-handle" id="chatPartnerHandle">@username</div>
+      <div class="full-inbox-shell">
+        <div class="inbox-header-bar">
+          <div class="inbox-header-left">
+            <button type="button" class="inbox-back-btn" onclick="closePrivateChatTab()" aria-label="Back to Friends">‹</button>
+            <div class="avatar-circle" id="chatHeaderAvatar" style="width:38px; height:38px; font-size:14px;">✦</div>
+            <div style="min-width:0;">
+              <div class="inbox-partner-title" id="chatPartnerName">Friend</div>
+              <div class="inbox-partner-status" id="chatPartnerHandle">@username</div>
             </div>
           </div>
-          <button type="button" class="secondary-btn" onclick="closePrivateChatTab()">← Friends</button>
+          <div class="inbox-header-actions">
+            <button type="button" class="inbox-action-icon-btn" onclick="switchPage('create')" title="Open Camera">📹</button>
+            <button type="button" class="inbox-action-icon-btn" onclick="closePrivateChatTab()" title="Close Inbox">•••</button>
+          </div>
         </div>
 
-        <div class="private-chat-box">
-          <div class="chat-messages" id="chatMessages">
-            <div class="empty-state">Start a private conversation!</div>
-          </div>
+        <div class="chat-messages" id="chatMessages">
+          <div class="empty-state">Start a private conversation!</div>
+        </div>
 
-          <div class="reply-banner" id="replyBanner">
-            <div style="min-width:0;">
-              <div style="font-size:11px; color:#d9007e; font-weight:900;">Replying to <span id="replyTargetHandle">@user</span></div>
-              <div id="replyTargetPreview" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
-            </div>
-            <button type="button" class="secondary-btn" style="padding:5px 12px; font-size:11px;" onclick="clearReplyTarget()">✕</button>
+        <div class="reply-banner" id="replyBanner">
+          <div style="min-width:0;">
+            <div style="font-size:11px; color:#d9007e; font-weight:900;">Replying to <span id="replyTargetHandle">@user</span></div>
+            <div id="replyTargetPreview" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
           </div>
+          <button type="button" class="secondary-btn" style="padding:5px 12px; font-size:11px;" onclick="clearReplyTarget()">✕</button>
+        </div>
 
-          <form class="chat-input-bar" id="messageForm" onsubmit="sendMessage(event)">
-            <button type="button" class="chat-attach-btn" onclick="triggerChatMediaUpload()" title="Send photo or video">+</button>
+        <div class="inbox-bottom-composer-wrap">
+          <form class="inbox-pill-bar" id="messageForm" onsubmit="sendMessage(event)">
+            <button type="button" class="inbox-cam-btn" onclick="triggerChatMediaUpload()" title="Send photo or video">📷</button>
             <input type="file" id="chatMediaInput" accept="image/*,video/*" style="display:none;" onchange="handleChatMediaSelected(event)">
-            <input type="text" id="messageInput" class="glass-input" placeholder="Write a private message..." autocomplete="off">
-            <button type="submit" id="sendChatBtn" class="primary-btn">Send</button>
+            <input type="text" id="messageInput" class="inbox-msg-input" placeholder="Message..." autocomplete="off">
+            <button type="button" class="inbox-mini-icon-btn" onclick="insertQuickChatSmile()" title="Emoji">☺</button>
+            <button type="button" class="inbox-mini-icon-btn" onclick="triggerChatMediaUpload()" title="Attach Media">🖼</button>
+            <button type="submit" id="sendChatBtn" class="inbox-send-btn">Send</button>
           </form>
         </div>
       </div>
@@ -1746,13 +2154,18 @@
       </div>
     </section>
 
-    <!-- EDIT, CAPTION & TAG TAB (OPENS AFTER SELECTING/RECORDING MEDIA) -->
+    <!-- EDIT, CAPTION & TAG TAB -->
     <section class="page-view" id="page-composer">
       <div class="glass-panel page-card">
         <div class="composer-topbar">
           <button type="button" class="secondary-btn" onclick="switchPage('create')">← Back</button>
           <span class="page-title" style="font-size:18px; margin:0;">Edit &amp; Post</span>
           <button type="button" class="primary-btn" id="publishComposerBtn" onclick="publishComposerPost()">Post</button>
+        </div>
+
+        <div class="selected-sound-banner" id="selectedSoundBanner">
+          <span id="selectedSoundBannerText">♫ sound by @producer</span>
+          <button type="button" class="secondary-btn" style="padding:4px 10px; font-size:11px;" onclick="clearSelectedSound()">✕</button>
         </div>
 
         <div class="composer-preview-box" id="composerPreviewBox"></div>
@@ -1802,6 +2215,7 @@
           <div class="profile-hero-left">
             <div class="profile-display-name" id="profileFullName">Member</div>
             <div class="profile-handle-line" id="profileUsername">@username</div>
+            <div class="profile-pronouns-tag" id="profilePronounsTag" style="display:none;"></div>
 
             <div class="profile-metrics-row">
               <div class="profile-metric-box">
@@ -1829,18 +2243,7 @@
         </div>
 
         <div class="profile-action-row">
-          <button type="button" class="primary-btn" onclick="toggleProfileEditPanel()">Edit Profile</button>
-        </div>
-
-        <div class="profile-edit-panel" id="profileEditPanel">
-          <form onsubmit="saveProfile(event)">
-            <div class="page-title" style="font-size: 16px; margin-bottom: 10px;">Edit Profile</div>
-            <label style="display:block; font-size:12px; font-weight:800; margin-bottom:6px; color:#61285c;">Profile Picture</label>
-            <input type="file" id="editAvatarInput" class="glass-input" accept="image/*">
-            <input type="text" id="editFullNameInput" class="glass-input" placeholder="Display Name" required>
-            <input type="text" id="editBioInput" class="glass-input" placeholder="Short bio (e.g. Living in neon pink ✨)">
-            <button type="submit" id="saveProfileBtn" class="primary-btn">Save Changes</button>
-          </form>
+          <button type="button" class="primary-btn" onclick="openEditProfilePage()">Edit Profile</button>
         </div>
 
         <div class="profile-posts-header">
@@ -1851,6 +2254,118 @@
 
         <div class="profile-media-grid" id="myPostsGrid">
           <div class="empty-state" style="grid-column: 1 / -1;">No posts yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEDICATED EDIT PROFILE PAGE -->
+    <section class="page-view" id="page-edit-profile">
+      <div class="glass-panel page-card">
+        <div class="profile-top-actions">
+          <button type="button" class="secondary-btn" onclick="switchPage('profile')">← Back</button>
+          <span class="page-title" style="font-size:18px; margin:0;">Edit Profile</span>
+          <button type="submit" form="editProfilePageForm" id="saveProfileBtn" class="primary-btn">Save</button>
+        </div>
+
+        <form id="editProfilePageForm" onsubmit="saveProfile(event)">
+          <div class="edit-avatar-hero">
+            <div class="edit-large-avatar-wrap">
+              <div class="edit-large-avatar-circle" id="editPageAvatarPreview">?</div>
+              <button type="button" class="edit-camera-badge-btn" onclick="document.getElementById('editAvatarInput').click()" aria-label="Upload profile picture">📷</button>
+            </div>
+            <input type="file" id="editAvatarInput" accept="image/*" style="display:none;" onchange="handleEditAvatarFilePreview(event)">
+          </div>
+
+          <div class="edit-question-card">
+            <label class="edit-question-label" for="editUsernameInput">Username</label>
+            <div class="edit-question-hint" id="usernameCooldownHint">Can be changed once every 15 days.</div>
+            <input type="text" id="editUsernameInput" class="glass-input" placeholder="username" required>
+          </div>
+
+          <div class="edit-question-card">
+            <label class="edit-question-label" for="editFullNameInput">Real Name</label>
+            <div class="edit-question-hint" id="realNameCooldownHint">Can be changed once every 31 days.</div>
+            <input type="text" id="editFullNameInput" class="glass-input" placeholder="Your real name" required>
+          </div>
+
+          <div class="edit-question-card">
+            <label class="edit-question-label" for="editBioInput">Bio</label>
+            <div class="edit-question-hint">No date limit — update anytime.</div>
+            <textarea id="editBioInput" class="glass-textarea" placeholder="Write your bio..."></textarea>
+          </div>
+
+          <div class="edit-question-card">
+            <label class="edit-question-label" for="editPronounsSelect">Pronouns</label>
+            <div class="edit-question-hint">Choose your pronouns.</div>
+            <select id="editPronounsSelect" class="glass-select" onchange="toggleCustomPronounsField()">
+              <option value="">Select pronouns...</option>
+              <option value="she/her">she/her</option>
+              <option value="he/him">he/him</option>
+              <option value="they/them">they/them</option>
+              <option value="she/they">she/they</option>
+              <option value="he/they">he/they</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+              <option value="custom">Custom...</option>
+            </select>
+            <input type="text" id="editCustomPronounsInput" class="glass-input" placeholder="Enter custom pronouns" style="display:none; margin-top:10px;">
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- OTHER USER PROFILE PAGE (PROFILE, FOLLOWERS & VIDEOS ONLY — NO SETTINGS) -->
+    <section class="page-view" id="page-user-profile">
+      <div class="glass-panel page-card">
+        <div class="profile-top-actions">
+          <button type="button" class="secondary-btn" id="userProfileBackBtn" onclick="goBackFromUserProfile()">← Back</button>
+          <span class="page-title" style="font-size:18px; margin:0;" id="viewedUserHeaderTitle">@username</span>
+          <button type="button" class="primary-btn" id="viewedUserFollowBtn" onclick="toggleFollowViewedUser()">Follow</button>
+        </div>
+
+        <div class="profile-hero-card">
+          <div class="profile-hero-left">
+            <div class="profile-display-name" id="viewedUserFullName">Member</div>
+            <div class="profile-handle-line" id="viewedUserHandle">@username</div>
+            <div class="profile-pronouns-tag" id="viewedUserPronounsTag" style="display:none;"></div>
+
+            <div class="profile-metrics-row">
+              <div class="profile-metric-box clickable-metric" onclick="openViewedUserFollowersTab()" title="View followers">
+                <span class="profile-metric-num" id="viewedUserFollowersCount">0</span>
+                <span class="profile-metric-label">Followers ›</span>
+              </div>
+            </div>
+
+            <p class="profile-bio-box" id="viewedUserBioText">No bio yet.</p>
+          </div>
+
+          <div class="profile-avatar-wrapper">
+            <div class="profile-big-avatar" id="viewedUserAvatar">?</div>
+          </div>
+        </div>
+
+        <div class="profile-posts-header">
+          <button type="button" class="subtab-btn active" style="width:100%;">
+            🎬 Videos (<span id="viewedUserVideosCount">0</span>)
+          </button>
+        </div>
+
+        <div class="profile-media-grid" id="viewedUserVideosGrid">
+          <div class="empty-state" style="grid-column: 1 / -1;">No videos yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEWED USER FOLLOWERS TAB -->
+    <section class="page-view" id="page-user-followers">
+      <div class="glass-panel page-card">
+        <div class="profile-top-actions">
+          <button type="button" class="secondary-btn" onclick="switchPage('user-profile')">← Profile</button>
+          <span class="page-title" style="font-size:18px; margin:0;">Followers</span>
+          <span class="status-tag" id="viewedFollowersTabCount">0</span>
+        </div>
+
+        <div class="member-cards-list" id="viewedUserFollowersList">
+          <div class="empty-state">No followers yet.</div>
         </div>
       </div>
     </section>
@@ -1903,7 +2418,7 @@
         <button type="button" class="secondary-btn" onclick="closeSettingsModal()">✕</button>
       </div>
 
-      <button type="button" class="share-option-btn" onclick="closeSettingsModal(); toggleProfileEditPanel();">
+      <button type="button" class="share-option-btn" onclick="closeSettingsModal(); openEditProfilePage();">
         <span>✏️</span>
         <span>Edit Profile</span>
       </button>
@@ -2008,11 +2523,15 @@
       { label: "Bright", css: "brightness(1.12) contrast(1.05)" },
       { label: "Moody", css: "contrast(1.18) brightness(0.92)" }
     ];
+    const PRESET_PRONOUNS = ["she/her", "he/him", "they/them", "she/they", "he/they", "Prefer not to say"];
+    const USERNAME_COOLDOWN_MS = 15 * 24 * 60 * 60 * 1000;
+    const REAL_NAME_COOLDOWN_MS = 31 * 24 * 60 * 60 * 1000;
 
     let currentUser = null;
     let myProfile = null;
     let otherProfiles = [];
     let profileMap = {};
+    let allMediaPosts = [];
     let postsMap = {};
     let streamCountsMap = {};
     let postViewersMap = {};
@@ -2021,12 +2540,13 @@
     let postLikersMap = {};
     let likedPostIds = new Set();
     let savedPostIds = new Set();
+    let savedSoundKeys = new Set();
     let commentCountsMap = {};
     let followingIds = new Set();
     let followerIds = new Set();
+    let allFollowRows = [];
     let followerEvents = [];
     let seenFollowerIds = new Set();
-    let totalReceivedMessagesCount = 0;
     let unreadFromSenderCounts = {};
     let lastSeenSenderMsgIds = {};
     let conversationMessagesById = {};
@@ -2035,6 +2555,8 @@
     let activeReplyMessage = null;
     let messageToForward = null;
     let highlightedReelId = null;
+    let activeSoundContext = null;
+    let selectedSoundForPost = null;
     let activeChatTab = "suggested";
     let selectedPartner = null;
     let activeSharePost = null;
@@ -2042,6 +2564,15 @@
     let unreadInboxCount = 0;
     let syncPollTimer = null;
     let feedReloadTimer = null;
+
+    // Viewed other user profile state
+    let viewedUserId = null;
+    let viewedUserReturnPage = "home";
+    let profileCooldownState = {
+      usernameChangedAt: null,
+      fullNameChangedAt: null,
+      pronouns: ""
+    };
 
     // Composer state
     let draftMediaFile = null;
@@ -2094,10 +2625,16 @@
         pageName === "private-chat" ? "chats" :
         pageName === "composer" ? "create" :
         pageName === "reels" ? "home" :
+        pageName === "sound" ? "home" :
+        pageName === "edit-profile" ? "profile" :
+        pageName === "user-followers" ? "home" :
+        pageName === "user-profile" ? "home" :
         pageName;
-      document.getElementById("nav-" + navTarget).classList.add("active");
+      const navBtn = document.getElementById("nav-" + navTarget);
+      if (navBtn) navBtn.classList.add("active");
 
       document.body.classList.toggle("reels-fullscreen", pageName === "reels");
+      document.body.classList.toggle("chat-fullscreen", pageName === "private-chat");
 
       if (pageName === "create") {
         document.body.classList.add("camera-fullscreen");
@@ -2168,6 +2705,12 @@
         savedPostIds = new Set();
       }
       try {
+        const rawSavedSounds = localStorage.getItem("texus_saved_sounds_" + currentUser.id);
+        savedSoundKeys = new Set(rawSavedSounds ? JSON.parse(rawSavedSounds) : []);
+      } catch (_) {
+        savedSoundKeys = new Set();
+      }
+      try {
         const rawStreams = localStorage.getItem("texus_video_streams_global");
         streamCountsMap = rawStreams ? JSON.parse(rawStreams) : {};
       } catch (_) {
@@ -2179,6 +2722,24 @@
       } catch (_) {
         postViewersMap = {};
       }
+      try {
+        const rawMeta = localStorage.getItem("texus_profile_meta_" + currentUser.id);
+        if (rawMeta) {
+          const parsed = JSON.parse(rawMeta);
+          profileCooldownState = {
+            usernameChangedAt: parsed.usernameChangedAt || null,
+            fullNameChangedAt: parsed.fullNameChangedAt || null,
+            pronouns: parsed.pronouns || ""
+          };
+        }
+      } catch (_) {}
+    }
+
+    function saveProfileMetaLocal() {
+      if (!currentUser) return;
+      try {
+        localStorage.setItem("texus_profile_meta_" + currentUser.id, JSON.stringify(profileCooldownState));
+      } catch (_) {}
     }
 
     function saveReactionState() {
@@ -2262,7 +2823,7 @@
           localStorage.setItem("texus_saved_posts_" + currentUser.id, JSON.stringify(Array.from(savedPostIds)));
         } catch (_) {}
       }
-      loadFeed();
+      renderFilteredFeed();
     }
 
     async function initDashboard() {
@@ -2290,6 +2851,10 @@
         avatar_url: ""
       };
 
+      if (myProfile.pronouns && !profileCooldownState.pronouns) {
+        profileCooldownState.pronouns = myProfile.pronouns;
+      }
+
       renderMyProfile();
       await loadAllProfiles();
       await loadFollows(true);
@@ -2302,16 +2867,89 @@
     function renderMyProfile() {
       const handle = myProfile.username || "member";
       const displayName = myProfile.full_name || handle;
+      const pronouns = profileCooldownState.pronouns || myProfile.pronouns || "";
 
       document.getElementById("topbarAvatar").innerHTML = renderAvatarContent(myProfile, handle);
       document.getElementById("currentUserBadge").textContent = "@" + handle;
 
       document.getElementById("profileAvatar").innerHTML = renderAvatarContent(myProfile, displayName);
+      document.getElementById("editPageAvatarPreview").innerHTML = renderAvatarContent(myProfile, displayName);
       document.getElementById("profileFullName").textContent = displayName;
       document.getElementById("profileUsername").textContent = "@" + handle;
+
+      const pronounsTag = document.getElementById("profilePronounsTag");
+      if (pronouns) {
+        pronounsTag.textContent = pronouns;
+        pronounsTag.style.display = "inline-block";
+      } else {
+        pronounsTag.style.display = "none";
+      }
+
       document.getElementById("profileBioText").textContent = myProfile.bio || "No bio yet.";
-      document.getElementById("editFullNameInput").value = myProfile.full_name || "";
+    }
+
+    function getCooldownRemainingDays(lastChangedIso, windowMs) {
+      if (!lastChangedIso) return 0;
+      const lastTime = new Date(lastChangedIso).getTime();
+      if (!lastTime || Number.isNaN(lastTime)) return 0;
+      const elapsed = Date.now() - lastTime;
+      const remainingMs = windowMs - elapsed;
+      if (remainingMs <= 0) return 0;
+      return Math.ceil(remainingMs / (24 * 60 * 60 * 1000));
+    }
+
+    function openEditProfilePage() {
+      const handle = myProfile.username || "";
+      const displayName = myProfile.full_name || "";
+      const pronouns = profileCooldownState.pronouns || myProfile.pronouns || "";
+
+      document.getElementById("editPageAvatarPreview").innerHTML = renderAvatarContent(myProfile, displayName || handle || "?");
+      document.getElementById("editUsernameInput").value = handle;
+      document.getElementById("editFullNameInput").value = displayName;
       document.getElementById("editBioInput").value = myProfile.bio || "";
+
+      const uDays = getCooldownRemainingDays(profileCooldownState.usernameChangedAt, USERNAME_COOLDOWN_MS);
+      const uHint = document.getElementById("usernameCooldownHint");
+      uHint.textContent = uDays > 0
+        ? `Locked — you can change your username again in ${uDays} day${uDays === 1 ? "" : "s"} (15-day rule).`
+        : "Can be changed once every 15 days.";
+
+      const nDays = getCooldownRemainingDays(profileCooldownState.fullNameChangedAt, REAL_NAME_COOLDOWN_MS);
+      const nHint = document.getElementById("realNameCooldownHint");
+      nHint.textContent = nDays > 0
+        ? `Locked — you can change your real name again in ${nDays} day${nDays === 1 ? "" : "s"} (31-day rule).`
+        : "Can be changed once every 31 days.";
+
+      const selectEl = document.getElementById("editPronounsSelect");
+      const customInput = document.getElementById("editCustomPronounsInput");
+      if (!pronouns) {
+        selectEl.value = "";
+        customInput.style.display = "none";
+        customInput.value = "";
+      } else if (PRESET_PRONOUNS.includes(pronouns)) {
+        selectEl.value = pronouns;
+        customInput.style.display = "none";
+        customInput.value = "";
+      } else {
+        selectEl.value = "custom";
+        customInput.style.display = "block";
+        customInput.value = pronouns;
+      }
+
+      switchPage("edit-profile");
+    }
+
+    function toggleCustomPronounsField() {
+      const selectEl = document.getElementById("editPronounsSelect");
+      const customInput = document.getElementById("editCustomPronounsInput");
+      customInput.style.display = selectEl.value === "custom" ? "block" : "none";
+    }
+
+    function handleEditAvatarFilePreview(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file || !file.type.startsWith("image/")) return;
+      const url = URL.createObjectURL(file);
+      document.getElementById("editPageAvatarPreview").innerHTML = `<img src="${escapeHtml(url)}" alt="Preview">`;
     }
 
     async function loadAllProfiles() {
@@ -2334,6 +2972,109 @@
       renderChatTabList();
       renderFollowNotifications();
       renderComposerTagChips();
+      if (viewedUserId) {
+        renderViewedUserProfile();
+      }
+    }
+
+    /* ---------------- OTHER USER PROFILE (PROFILE, FOLLOWERS & VIDEOS ONLY) ---------------- */
+    function openOtherUserProfile(targetUserId, returnPage = "home") {
+      if (!targetUserId) return;
+      if (targetUserId === currentUser.id) {
+        switchPage("profile");
+        return;
+      }
+      viewedUserId = targetUserId;
+      viewedUserReturnPage = returnPage;
+      renderViewedUserProfile();
+      switchPage("user-profile");
+    }
+
+    function goBackFromUserProfile() {
+      switchPage(viewedUserReturnPage || "home");
+    }
+
+    function renderViewedUserProfile() {
+      if (!viewedUserId) return;
+      const target = profileMap[viewedUserId] || { id: viewedUserId, username: "member", full_name: "TexUs Member", bio: "" };
+      const handle = target.username || "member";
+      const displayName = target.full_name || handle;
+      const isFollowing = followingIds.has(viewedUserId);
+
+      const followersOfTarget = allFollowRows
+        .filter(row => row.following_id === viewedUserId)
+        .map(row => row.follower_id);
+      const uniqueFollowerIds = Array.from(new Set(followersOfTarget));
+
+      const userVideos = allMediaPosts.filter(p => p.user_id === viewedUserId && p.media_type === "video");
+
+      document.getElementById("viewedUserHeaderTitle").textContent = "@" + handle;
+      document.getElementById("viewedUserFullName").textContent = displayName;
+      document.getElementById("viewedUserHandle").textContent = "@" + handle;
+      document.getElementById("viewedUserBioText").textContent = target.bio || "No bio yet.";
+      document.getElementById("viewedUserAvatar").innerHTML = renderAvatarContent(target, displayName);
+      document.getElementById("viewedUserFollowersCount").textContent = formatSpaceCount(uniqueFollowerIds.length);
+      document.getElementById("viewedUserVideosCount").textContent = String(userVideos.length);
+
+      const followBtn = document.getElementById("viewedUserFollowBtn");
+      followBtn.textContent = isFollowing ? "Following" : "Follow";
+      followBtn.className = isFollowing ? "secondary-btn" : "primary-btn";
+
+      const gridEl = document.getElementById("viewedUserVideosGrid");
+      if (!userVideos.length) {
+        gridEl.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No videos yet.</div>`;
+      } else {
+        gridEl.innerHTML = userVideos.map(v => {
+          const viewersCount = getUniqueViewersCount(v);
+          return `
+            <div class="profile-grid-tile" onclick="openVideoInReels('${v.id}')">
+              <video src="${escapeHtml(v.media_url)}" playsinline preload="none" muted></video>
+              <span class="profile-tile-viewers">▶ <span data-viewer-count-for="${escapeHtml(String(v.id))}">${formatCompactCount(viewersCount)}</span></span>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    async function toggleFollowViewedUser() {
+      if (!viewedUserId) return;
+      await toggleFollow(viewedUserId);
+      renderViewedUserProfile();
+    }
+
+    async function openViewedUserFollowersTab() {
+      if (!viewedUserId) return;
+      const listEl = document.getElementById("viewedUserFollowersList");
+      listEl.innerHTML = `<div class="empty-state">Loading followers...</div>`;
+
+      const { data } = await supabaseClient
+        .from("follows")
+        .select("follower_id")
+        .eq("following_id", viewedUserId);
+
+      const followerUserIds = Array.from(new Set((data || []).map(r => r.follower_id)));
+      document.getElementById("viewedFollowersTabCount").textContent = formatSpaceCount(followerUserIds.length);
+
+      if (!followerUserIds.length) {
+        listEl.innerHTML = `<div class="empty-state">No followers yet.</div>`;
+      } else {
+        listEl.innerHTML = followerUserIds.map(fid => {
+          const fProf = profileMap[fid] || { id: fid, username: "member", full_name: "TexUs Member" };
+          return `
+            <div class="member-row-card friend-account-card" onclick="openOtherUserProfile('${fid}', 'user-followers')">
+              <div class="member-row-left">
+                <div class="avatar-circle">${renderAvatarContent(fProf)}</div>
+                <div style="min-width:0;">
+                  <div class="post-author-name">${escapeHtml(fProf.full_name || fProf.username)}</div>
+                  <div class="post-author-handle">@${escapeHtml(fProf.username)}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      switchPage("user-followers");
     }
 
     /* ---------------- FOLLOWS, NOTIFICATIONS & MUTUAL FRIENDS ---------------- */
@@ -2341,7 +3082,6 @@
       const { data, error } = await supabaseClient
         .from("follows")
         .select("follower_id, following_id, created_at")
-        .or(`follower_id.eq.${currentUser.id},following_id.eq.${currentUser.id}`)
         .order("created_at", { ascending: false });
 
       if (error) {
@@ -2350,12 +3090,13 @@
         return;
       }
 
+      allFollowRows = data || [];
       const prevFollowers = new Set(followerIds);
       followingIds = new Set();
       followerIds = new Set();
       const incoming = [];
 
-      (data || []).forEach(row => {
+      allFollowRows.forEach(row => {
         if (row.follower_id === currentUser.id) followingIds.add(row.following_id);
         if (row.following_id === currentUser.id) {
           followerIds.add(row.follower_id);
@@ -2391,6 +3132,10 @@
         closePrivateChatTab();
       }
 
+      if (viewedUserId) {
+        renderViewedUserProfile();
+      }
+
       renderChatTabList();
     }
 
@@ -2412,7 +3157,7 @@
 
         return `
           <div class="inbox-item">
-            <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+            <div class="clickable-user" style="display:flex; align-items:center; gap:12px; min-width:0;" onclick="openOtherUserProfile('${ev.follower_id}', 'inbox')">
               <div class="avatar-circle">${renderAvatarContent(follower)}</div>
               <div style="min-width:0;">
                 <div class="post-author-name">@${escapeHtml(follower.username)} followed you</div>
@@ -2466,7 +3211,42 @@
       await loadFeed();
     }
 
-    /* ---------------- 1. HOME FEED & VERTICAL REEL VIEWER ---------------- */
+    /* ---------------- 1. HOME FEED, SEARCH, REELS & SOUND PAGE ---------------- */
+    function toggleHomeSearch() {
+      const drawer = document.getElementById("homeSearchDrawer");
+      const isOpen = drawer.classList.toggle("open");
+      if (isOpen) {
+        document.getElementById("homeFeedSearchInput").focus();
+      } else {
+        document.getElementById("homeFeedSearchInput").value = "";
+        renderFilteredFeed();
+      }
+    }
+
+    function renderFilteredFeed() {
+      const feedList = document.getElementById("feedList");
+      const inputEl = document.getElementById("homeFeedSearchInput");
+      const q = inputEl ? inputEl.value.trim().toLowerCase() : "";
+
+      const filtered = !q
+        ? allMediaPosts
+        : allMediaPosts.filter(post => {
+            const author = profileMap[post.user_id] || {};
+            const handle = String(author.username || "").toLowerCase();
+            const fullName = String(author.full_name || "").toLowerCase();
+            const caption = String(post.caption || "").toLowerCase();
+            const soundLabel = getSoundInfoForPost(post).soundByText.toLowerCase();
+            return handle.includes(q) || fullName.includes(q) || caption.includes(q) || soundLabel.includes(q);
+          });
+
+      if (!filtered.length) {
+        feedList.innerHTML = `<div class="empty-state">${q ? "No matching posts found." : "No photos or videos in the Home Feed yet."}</div>`;
+        return;
+      }
+
+      feedList.innerHTML = filtered.map(p => renderHomePostCard(p)).join("");
+    }
+
     function isMediaPost(post) {
       return Boolean(post.media_url) && (post.media_type === "image" || post.media_type === "video");
     }
@@ -2474,20 +3254,136 @@
     function parseCaptionAndTags(rawCaption) {
       const text = String(rawCaption || "");
       const lines = text.split("\n");
-      const lastLine = lines[lines.length - 1] || "";
-      const tagMatch = lastLine.match(/^Tagged:\s*(.+)$/i);
-      if (tagMatch) {
-        const tags = tagMatch[1].split(/[\s,]+/).map(t => t.trim()).filter(Boolean);
-        lines.pop();
-        return {
-          cleanCaption: lines.join("\n").trim(),
-          tags
-        };
+
+      let soundTrackName = "";
+      if (lines.length && /^Sound:\s*/i.test(lines[lines.length - 1])) {
+        soundTrackName = lines.pop().replace(/^Sound:\s*/i, "").trim();
       }
+
+      let tags = [];
+      if (lines.length && /^Tagged:\s*/i.test(lines[lines.length - 1])) {
+        const lastLine = lines.pop();
+        tags = lastLine.replace(/^Tagged:\s*/i, "").split(/[\s,]+/).map(t => t.trim()).filter(Boolean);
+      }
+
       return {
-        cleanCaption: text.trim(),
-        tags: []
+        cleanCaption: lines.join("\n").trim(),
+        tags,
+        soundTrackName
       };
+    }
+
+    function getSoundInfoForPost(post) {
+      const producer = profileMap[post.user_id] || { id: post.user_id, username: "member", full_name: "TexUs Member" };
+      const producerHandle = producer.username || "member";
+      const parsed = parseCaptionAndTags(post.caption);
+      const isArtistMusic = Boolean(parsed.soundTrackName);
+
+      return {
+        soundKey: isArtistMusic ? `track:${producer.id}:${parsed.soundTrackName}` : `producer:${producer.id}`,
+        producerId: producer.id,
+        producerHandle,
+        producerName: producer.full_name || producerHandle,
+        producerObj: producer,
+        isArtistMusic,
+        trackTitle: parsed.soundTrackName || `sound by @${producerHandle}`,
+        soundByText: `sound by @${producerHandle}`,
+        sourcePostId: post.id
+      };
+    }
+
+    function openSoundPageFromReel(postId) {
+      const post = postsMap[postId];
+      if (!post) return;
+      const info = getSoundInfoForPost(post);
+      activeSoundContext = info;
+      renderSoundPage();
+      switchPage("sound");
+    }
+
+    function renderSoundPage() {
+      if (!activeSoundContext) return;
+      const info = activeSoundContext;
+      const producer = profileMap[info.producerId] || info.producerObj || { username: info.producerHandle };
+
+      const matchingVideos = allMediaPosts.filter(p => {
+        if (p.media_type !== "video") return false;
+        const pInfo = getSoundInfoForPost(p);
+        return pInfo.soundKey === info.soundKey;
+      });
+
+      document.getElementById("soundPageAvatar").innerHTML = renderAvatarContent(producer, info.producerHandle);
+      document.getElementById("soundPageTitle").textContent = info.isArtistMusic
+        ? `${info.trackTitle} • ${info.soundByText}`
+        : info.soundByText;
+      document.getElementById("soundPageProducerLink").textContent = info.soundByText;
+      document.getElementById("soundPageTypeLabel").textContent = info.isArtistMusic ? "Artist music" : "User sound";
+      document.getElementById("soundPagePostsStat").textContent = `${formatSpaceCount(matchingVideos.length)} videos`;
+      document.getElementById("soundPostsCountBadge").textContent = `${formatSpaceCount(matchingVideos.length)} posts`;
+
+      const saveBtn = document.getElementById("saveSoundBtn");
+      const isSaved = savedSoundKeys.has(info.soundKey);
+      saveBtn.textContent = isSaved ? "✓ Saved" : "🔖 Save";
+
+      const gridEl = document.getElementById("soundVideosGrid");
+      if (!matchingVideos.length) {
+        gridEl.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No videos using this sound yet.</div>`;
+      } else {
+        gridEl.innerHTML = matchingVideos.map(v => {
+          const viewersCount = getUniqueViewersCount(v);
+          return `
+            <div class="profile-grid-tile" onclick="openVideoInReels('${v.id}')">
+              <video src="${escapeHtml(v.media_url)}" playsinline preload="none" muted></video>
+              <span class="profile-tile-viewers">▶ <span data-viewer-count-for="${escapeHtml(String(v.id))}">${formatCompactCount(viewersCount)}</span></span>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function openSoundProducerProfile() {
+      if (!activeSoundContext || !activeSoundContext.producerId) return;
+      openOtherUserProfile(activeSoundContext.producerId, "sound");
+    }
+
+    function toggleSaveActiveSound() {
+      if (!activeSoundContext) return;
+      const key = activeSoundContext.soundKey;
+      if (savedSoundKeys.has(key)) {
+        savedSoundKeys.delete(key);
+      } else {
+        savedSoundKeys.add(key);
+      }
+      if (currentUser) {
+        try {
+          localStorage.setItem("texus_saved_sounds_" + currentUser.id, JSON.stringify(Array.from(savedSoundKeys)));
+        } catch (_) {}
+      }
+      renderSoundPage();
+    }
+
+    function useActiveSoundInCreate() {
+      if (!activeSoundContext) return;
+      selectedSoundForPost = { ...activeSoundContext };
+      updateSelectedSoundBanner();
+      switchPage("create");
+    }
+
+    function updateSelectedSoundBanner() {
+      const banner = document.getElementById("selectedSoundBanner");
+      const textEl = document.getElementById("selectedSoundBannerText");
+      if (!banner || !textEl) return;
+      if (selectedSoundForPost) {
+        textEl.textContent = `♫ ${selectedSoundForPost.isArtistMusic ? selectedSoundForPost.trackTitle + " (" + selectedSoundForPost.soundByText + ")" : selectedSoundForPost.soundByText}`;
+        banner.classList.add("visible");
+      } else {
+        banner.classList.remove("visible");
+      }
+    }
+
+    function clearSelectedSound() {
+      selectedSoundForPost = null;
+      updateSelectedSoundBanner();
     }
 
     function handleReelVideoPlay(videoEl, postId) {
@@ -2512,6 +3408,10 @@
     }
 
     function openVideoInReels(postId) {
+      if (!postId) {
+        switchPage("reels");
+        return;
+      }
       recordPostView(postId, currentUser && currentUser.id);
       highlightedReelId = postId;
       const existingCard = document.getElementById("reel-card-" + postId);
@@ -2653,6 +3553,7 @@
       }
 
       const mediaPosts = (data || []).filter(isMediaPost);
+      allMediaPosts = mediaPosts;
       const videoPosts = mediaPosts.filter(p => p.media_type === "video");
 
       postsMap = {};
@@ -2666,11 +3567,7 @@
       document.getElementById("profilePostCount").textContent = String(myPosts.length);
       document.getElementById("profileLikesReceivedCount").textContent = formatSpaceCount(totalLikesReceived);
 
-      if (!mediaPosts.length) {
-        feedList.innerHTML = `<div class="empty-state">No photos or videos in the Home Feed yet.</div>`;
-      } else {
-        feedList.innerHTML = mediaPosts.map(p => renderHomePostCard(p)).join("");
-      }
+      renderFilteredFeed();
 
       if (!videoPosts.length) {
         reelsList.innerHTML = `<div class="empty-state" style="color:#ffffff;">No reels available yet.</div>`;
@@ -2682,6 +3579,14 @@
         myPostsGrid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No posts yet.</div>`;
       } else {
         myPostsGrid.innerHTML = myPosts.map(renderProfileTile).join("");
+      }
+
+      if (viewedUserId) {
+        renderViewedUserProfile();
+      }
+
+      if (activeSoundContext && document.getElementById("page-sound").classList.contains("active")) {
+        renderSoundPage();
       }
     }
 
@@ -2716,7 +3621,7 @@
       return `
         <div class="post-card">
           <div class="post-top">
-            <div class="post-author">
+            <div class="post-author clickable-user" onclick="openOtherUserProfile('${post.user_id}', 'home')">
               <div class="avatar-circle">${renderAvatarContent(author)}</div>
               <div>
                 <div class="post-author-name">${escapeHtml(author.full_name || author.username)}</div>
@@ -2746,6 +3651,7 @@
       const viewersCount = getUniqueViewersCount(post);
       const isSelected = highlightedReelId === post.id;
       const parsedCap = parseCaptionAndTags(post.caption);
+      const soundInfo = getSoundInfoForPost(post);
 
       const followBadgeHtml = isOwnPost
         ? ""
@@ -2759,7 +3665,7 @@
       return `
         <div class="reel-card" id="reel-card-${post.id}">
           <div class="reel-top-bar">
-            <span class="reel-top-username-pill">@${escapeHtml(author.username)}</span>
+            <span class="reel-top-username-pill" onclick="openOtherUserProfile('${post.user_id}', 'reels')">@${escapeHtml(author.username)}</span>
             <button type="button" class="reel-glass-pill" onclick="switchPage('home')">✕</button>
           </div>
 
@@ -2776,7 +3682,7 @@
 
           <div class="reel-right-stack">
             <div class="reel-avatar-follow-wrap">
-              <div class="reel-stack-avatar">${renderAvatarContent(author)}</div>
+              <div class="reel-stack-avatar" onclick="openOtherUserProfile('${post.user_id}', 'reels')">${renderAvatarContent(author)}</div>
               ${followBadgeHtml}
             </div>
 
@@ -2794,16 +3700,24 @@
               <span class="rail-icon">➤</span>
               <span>${formatCompactCount(sharesCount)}</span>
             </button>
+
+            <button type="button" class="reel-sound-circle-btn" onclick="openSoundPageFromReel('${post.id}')" aria-label="Open sound page" title="${escapeHtml(soundInfo.soundByText)}">
+              ${renderAvatarContent(author, "♪")}
+            </button>
           </div>
 
           <div class="reel-bottom-meta">
-            <div class="reel-bottom-handle">
+            <div class="reel-bottom-handle" onclick="openOtherUserProfile('${post.user_id}', 'reels')">
               <span>@${escapeHtml(author.username)}</span>
             </div>
             <div class="reel-viewers-line">
               <span data-viewer-count-for="${escapeHtml(String(post.id))}">${formatCompactCount(viewersCount)}</span> viewers
             </div>
             ${captionText ? `<div class="reel-bottom-caption">${escapeHtml(captionText)}</div>` : ""}
+            <button type="button" class="reel-sound-by-btn" onclick="openSoundPageFromReel('${post.id}')">
+              <span>♫</span>
+              <span>${escapeHtml(soundInfo.soundByText)}</span>
+            </button>
           </div>
         </div>
       `;
@@ -3103,7 +4017,14 @@
       await loadFeed();
     }
 
-    /* ---------------- 2. CHATS, 2s LONG-PRESS ACTIONS, MEDIA UPLOAD & RECEIVED TOTAL ---------------- */
+    /* ---------------- 2. CHATS, 2s LONG-PRESS ACTIONS, MEDIA UPLOAD & PINK NEON DOT ---------------- */
+    function insertQuickChatSmile() {
+      const input = document.getElementById("messageInput");
+      if (!input) return;
+      input.value = (input.value ? input.value + " " : "") + "💖";
+      input.focus();
+    }
+
     function parseMessageText(rawText) {
       const text = String(rawText || "");
       let replyHandle = null;
@@ -3454,22 +4375,14 @@
       }
 
       const rows = data || [];
-      let receivedTotal = 0;
       const incomingBySender = {};
 
       rows.forEach(row => {
         if (row.receiver_id === currentUser.id) {
-          receivedTotal++;
           if (!incomingBySender[row.sender_id]) incomingBySender[row.sender_id] = [];
           incomingBySender[row.sender_id].push(row);
         }
       });
-
-      totalReceivedMessagesCount = receivedTotal;
-      const badgeEl = document.getElementById("totalReceivedCountBadge");
-      if (badgeEl) {
-        badgeEl.textContent = formatSpaceCount(totalReceivedMessagesCount);
-      }
 
       Object.keys(incomingBySender).forEach(senderId => {
         const senderMsgs = incomingBySender[senderId];
@@ -3507,7 +4420,6 @@
       activeChatTab = tabName;
       document.getElementById("subtab-suggested").classList.toggle("active", tabName === "suggested");
       document.getElementById("subtab-friends").classList.toggle("active", tabName === "friends");
-      document.getElementById("friendsTopSummary").classList.toggle("visible", tabName === "friends");
 
       renderChatTabList();
       if (tabName === "friends") {
@@ -3539,7 +4451,7 @@
 
           return `
             <div class="member-row-card">
-              <div class="member-row-left">
+              <div class="member-row-left clickable-user" onclick="openOtherUserProfile('${user.id}', 'chats')">
                 <div class="avatar-circle">${renderAvatarContent(user)}</div>
                 <div style="min-width:0;">
                   <div class="post-author-name">${escapeHtml(user.full_name || user.username)}</div>
@@ -3565,26 +4477,21 @@
 
         container.innerHTML = friendsList.map(user => {
           const unreadCount = unreadFromSenderCounts[user.id] || 0;
-          const newMsgHtml = unreadCount > 0
-            ? `
-              <span class="new-msg-alert">
-                <span>New Message</span>
-                <span class="pink-count-circle">${formatSpaceCount(unreadCount)}</span>
-              </span>
-            `
+          const neonDotHtml = unreadCount > 0
+            ? `<span class="pink-neon-dot" title="New message"></span>`
             : "";
 
           return `
             <div class="member-row-card friend-account-card" onclick="openFriendChat('${user.id}')" title="Open private chat with @${escapeHtml(user.username)}">
               <div class="member-row-left">
-                <div class="avatar-circle">${renderAvatarContent(user)}</div>
+                <div class="avatar-circle" onclick="event.stopPropagation(); openOtherUserProfile('${user.id}', 'chats')">${renderAvatarContent(user)}</div>
                 <div style="min-width:0;">
                   <div class="post-author-name">${escapeHtml(user.full_name || user.username)}</div>
                   <div class="post-author-handle">@${escapeHtml(user.username)}</div>
                 </div>
               </div>
               <div class="member-row-actions">
-                ${newMsgHtml}
+                ${neonDotHtml}
               </div>
             </div>
           `;
@@ -3619,7 +4526,6 @@
       activeChatTab = "friends";
       document.getElementById("subtab-suggested").classList.remove("active");
       document.getElementById("subtab-friends").classList.add("active");
-      document.getElementById("friendsTopSummary").classList.add("visible");
       renderChatTabList();
       switchPage("chats");
     }
@@ -3875,6 +4781,7 @@
       document.getElementById("composerCaptionInput").value = "";
       document.getElementById("composerTagSearch").value = "";
       document.getElementById("composerTrimBox").classList.remove("visible");
+      updateSelectedSoundBanner();
 
       const previewBox = document.getElementById("composerPreviewBox");
       const trimToggleBtn = document.getElementById("composerTrimToggleBtn");
@@ -4007,9 +4914,14 @@
         .map(id => profileMap[id] && profileMap[id].username ? `@${profileMap[id].username}` : null)
         .filter(Boolean);
 
-      const finalCaption = taggedHandles.length
-        ? `${captionText}${captionText ? "\n" : ""}Tagged: ${taggedHandles.join(" ")}`
-        : captionText;
+      const extraLines = [];
+      if (captionText) extraLines.push(captionText);
+      if (taggedHandles.length) extraLines.push(`Tagged: ${taggedHandles.join(" ")}`);
+      if (selectedSoundForPost && selectedSoundForPost.isArtistMusic && selectedSoundForPost.trackTitle) {
+        extraLines.push(`Sound: ${selectedSoundForPost.trackTitle}`);
+      }
+
+      const finalCaption = extraLines.join("\n");
 
       const { error: insertError } = await supabaseClient
         .from("posts")
@@ -4032,6 +4944,7 @@
       draftMediaFile = null;
       draftMediaType = null;
       selectedTaggedUserIds.clear();
+      clearSelectedSound();
       await loadFeed();
       switchPage("home");
     }
@@ -4048,11 +4961,7 @@
       }, 2500);
     }
 
-    /* ---------------- 5. PROFILE ---------------- */
-    function toggleProfileEditPanel() {
-      document.getElementById("profileEditPanel").classList.toggle("open");
-    }
-
+    /* ---------------- 5. PROFILE & DEDICATED EDIT PROFILE ---------------- */
     function triggerAvatarUpload() {
       document.getElementById("quickAvatarInput").click();
     }
@@ -4108,10 +5017,34 @@
       event.preventDefault();
       const avatarInput = document.getElementById("editAvatarInput");
       const avatarFile = avatarInput.files && avatarInput.files[0];
+      const nextUsernameRaw = document.getElementById("editUsernameInput").value.trim().replace(/^@+/, "");
       const fullName = document.getElementById("editFullNameInput").value.trim();
       const bio = document.getElementById("editBioInput").value.trim();
-      const btn = document.getElementById("saveProfileBtn");
 
+      const pronounSelectVal = document.getElementById("editPronounsSelect").value;
+      const customPronounsVal = document.getElementById("editCustomPronounsInput").value.trim();
+      const chosenPronouns = pronounSelectVal === "custom" ? customPronounsVal : pronounSelectVal;
+
+      const currentUsername = myProfile.username || "";
+      const currentFullName = myProfile.full_name || "";
+
+      if (nextUsernameRaw && nextUsernameRaw !== currentUsername) {
+        const uDays = getCooldownRemainingDays(profileCooldownState.usernameChangedAt, USERNAME_COOLDOWN_MS);
+        if (uDays > 0) {
+          alert(`You can only change your username once every 15 days. ${uDays} day${uDays === 1 ? "" : "s"} remaining.`);
+          return;
+        }
+      }
+
+      if (fullName !== currentFullName) {
+        const nDays = getCooldownRemainingDays(profileCooldownState.fullNameChangedAt, REAL_NAME_COOLDOWN_MS);
+        if (nDays > 0) {
+          alert(`You can only change your real name once every 31 days. ${nDays} day${nDays === 1 ? "" : "s"} remaining.`);
+          return;
+        }
+      }
+
+      const btn = document.getElementById("saveProfileBtn");
       btn.disabled = true;
       btn.textContent = "Saving...";
 
@@ -4120,7 +5053,7 @@
       if (avatarFile) {
         if (!avatarFile.type.startsWith("image/")) {
           btn.disabled = false;
-          btn.textContent = "Save Changes";
+          btn.textContent = "Save";
           alert("Please choose an image file for your profile picture.");
           return;
         }
@@ -4134,7 +5067,7 @@
 
         if (uploadError) {
           btn.disabled = false;
-          btn.textContent = "Save Changes";
+          btn.textContent = "Save";
           alert("Could not upload profile picture: " + uploadError.message);
           return;
         }
@@ -4146,27 +5079,51 @@
         nextAvatarUrl = publicUrlData.publicUrl;
       }
 
+      const nextUsername = nextUsernameRaw || currentUsername;
+      const updatePayload = {
+        username: nextUsername,
+        full_name: fullName,
+        bio,
+        avatar_url: nextAvatarUrl
+      };
+
       const { error } = await supabaseClient
         .from("profiles")
-        .update({ full_name: fullName, bio, avatar_url: nextAvatarUrl })
+        .update(updatePayload)
         .eq("id", currentUser.id);
 
       btn.disabled = false;
-      btn.textContent = "Save Changes";
+      btn.textContent = "Save";
 
       if (error) {
         alert("Could not save profile: " + error.message);
         return;
       }
 
+      const nowIso = new Date().toISOString();
+      if (nextUsername !== currentUsername) {
+        profileCooldownState.usernameChangedAt = nowIso;
+      }
+      if (fullName !== currentFullName) {
+        profileCooldownState.fullNameChangedAt = nowIso;
+      }
+      profileCooldownState.pronouns = chosenPronouns;
+      saveProfileMetaLocal();
+      localStorage.setItem("texus_username", nextUsername);
+
       avatarInput.value = "";
-      myProfile.full_name = fullName;
-      myProfile.bio = bio;
-      myProfile.avatar_url = nextAvatarUrl;
+      myProfile = {
+        ...myProfile,
+        username: nextUsername,
+        full_name: fullName,
+        bio,
+        avatar_url: nextAvatarUrl,
+        pronouns: chosenPronouns
+      };
       profileMap[currentUser.id] = { ...profileMap[currentUser.id], ...myProfile };
       renderMyProfile();
-      document.getElementById("profileEditPanel").classList.remove("open");
       await loadFeed();
+      switchPage("profile");
     }
 
     /* ---------------- REALTIME SUBSCRIPTIONS ---------------- */
