@@ -255,7 +255,7 @@
       padding: 32px 16px;
     }
 
-    /* 1. HOME FEED */
+    /* 1. HOME FEED & REELS */
     .feed-list {
       display: flex;
       flex-direction: column;
@@ -265,11 +265,11 @@
     .reels-list {
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 22px;
     }
 
     .post-card {
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.88);
       border: 1.5px solid #ffffff;
       border-radius: 26px;
       padding: 18px;
@@ -279,7 +279,7 @@
     .reel-card {
       position: relative;
       background: #140213;
-      border: 2px solid rgba(255, 255, 255, 0.85);
+      border: 2px solid rgba(255, 255, 255, 0.9);
       border-radius: 28px;
       overflow: hidden;
       box-shadow: 0 12px 30px rgba(120, 0, 70, 0.35);
@@ -331,69 +331,27 @@
 
     .reel-video-box {
       width: 100%;
-      min-height: 440px;
-      max-height: 640px;
+      background: #0d010c;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #120210;
     }
 
     .reel-video-player {
       width: 100%;
-      max-height: 640px;
+      height: auto;
+      max-height: 75vh;
       display: block;
-      background: #120210;
+      background: #0d010c;
       object-fit: contain;
     }
 
-    .reel-right-rail {
-      position: absolute;
-      right: 14px;
-      bottom: 20px;
+    .reel-footer-bar {
+      background: rgba(255, 255, 255, 0.94);
+      padding: 12px 16px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 16px;
-      z-index: 6;
-    }
-
-    .reel-rail-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .reel-rail-btn {
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(255, 255, 255, 0.72);
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.28), rgba(255, 160, 225, 0.16));
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      color: #ffffff;
-      font-size: 22px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-      transition: transform 0.14s ease, background 0.14s ease;
-    }
-
-    .reel-rail-btn:active { transform: scale(0.92); }
-
-    .reel-rail-btn.liked {
-      background: linear-gradient(135deg, rgba(255, 26, 156, 0.85), rgba(217, 0, 126, 0.85));
-      border-color: #ffffff;
-    }
-
-    .reel-rail-count {
-      font-size: 12px;
-      font-weight: 800;
-      color: #ffffff;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+      gap: 6px;
     }
 
     .post-top {
@@ -472,14 +430,11 @@
       right: 12px;
       padding: 7px 14px;
       border-radius: 20px;
-      background: linear-gradient(135deg, rgba(255, 26, 156, 0.88), rgba(179, 0, 119, 0.88));
-      border: 1.5px solid rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(20, 2, 19, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.75);
       color: #ffffff;
       font-size: 12px;
       font-weight: 800;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
     }
 
     .post-body {
@@ -495,7 +450,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .post-tag-chip {
@@ -507,38 +462,85 @@
       border-radius: 14px;
     }
 
-    .post-actions {
+    /* Reference-style clean action strip */
+    .social-action-strip {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-top: 1px solid rgba(255, 26, 156, 0.15);
-      padding-top: 10px;
+      gap: 12px;
+      padding-top: 8px;
     }
 
-    .post-action-buttons {
+    .social-action-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 16px;
       flex-wrap: wrap;
     }
 
-    .like-btn,
-    .share-btn {
-      background: rgba(255, 26, 156, 0.12);
+    .social-icon-btn {
+      background: transparent;
       border: none;
-      color: #d9007e;
-      padding: 7px 14px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: 800;
+      padding: 4px 2px;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
+      color: #1f0521;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1;
+      transition: transform 0.12s ease, color 0.12s ease;
     }
 
-    .like-btn.liked {
-      background: linear-gradient(135deg, #ff1a9c, #d9007e);
+    .social-icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .social-icon-btn .glyph {
+      font-size: 21px;
+      line-height: 1;
+    }
+
+    .social-icon-btn.liked .glyph,
+    .social-icon-btn.liked {
+      color: #e6007e;
+    }
+
+    .social-icon-btn.saved .glyph,
+    .social-icon-btn.saved {
+      color: #1f0521;
+    }
+
+    .liked-by-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #1f0521;
+    }
+
+    .liked-by-mini-avatar {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff1a9c, #b30077);
       color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .liked-by-mini-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .post-time {
@@ -1527,7 +1529,7 @@
         <div class="composer-topbar">
           <div>
             <div class="page-title">Reels</div>
-            <div class="page-subtitle" style="margin-bottom: 0;">Keep watching videos</div>
+            <div class="page-subtitle" style="margin-bottom: 0;">Full video playback (data-friendly on-demand loading)</div>
           </div>
           <button type="button" class="secondary-btn" onclick="switchPage('home')">← Home Feed</button>
         </div>
@@ -1892,7 +1894,9 @@
     let profileMap = {};
     let postsMap = {};
     let likeCountsMap = {};
+    let postLikersMap = {};
     let likedPostIds = new Set();
+    let savedPostIds = new Set();
     let commentCountsMap = {};
     let followingIds = new Set();
     let followerIds = new Set();
@@ -1916,7 +1920,7 @@
 
     // Composer state
     let draftMediaFile = null;
-    let draftMediaType = null; // "image" | "video"
+    let draftMediaType = null;
     let draftMediaPreviewUrl = null;
     let composerFilterIdx = 0;
     let selectedTaggedUserIds = new Set();
@@ -1930,11 +1934,23 @@
     let recordedChunks = [];
     let isRecording = false;
 
+    function pauseAllVideosExcept(keepVideoEl = null) {
+      document.querySelectorAll("video").forEach(v => {
+        if (v !== keepVideoEl && v.id !== "cameraPreview") {
+          v.pause();
+        }
+      });
+    }
+
     function switchPage(pageName) {
       if (pageName !== "private-chat") {
         selectedPartner = null;
         clearReplyTarget();
         closeMessageActionsModal();
+      }
+
+      if (pageName !== "reels") {
+        pauseAllVideosExcept(null);
       }
 
       document.querySelectorAll(".page-view").forEach(p => p.classList.remove("active"));
@@ -1990,19 +2006,24 @@
       return escapeHtml(initial);
     }
 
-    function formatStatCount(num) {
+    function formatSpaceCount(num) {
       const n = Number(num || 0);
-      if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
-      if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "K";
-      return String(n);
+      return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
     }
 
-    function loadSavedReactionState() {
+    function loadSavedLocalPrefs() {
+      if (!currentUser) return;
       try {
-        const raw = localStorage.getItem("texus_msg_reactions_" + (currentUser ? currentUser.id : ""));
-        messageReactionsMap = raw ? JSON.parse(raw) : {};
+        const rawReactions = localStorage.getItem("texus_msg_reactions_" + currentUser.id);
+        messageReactionsMap = rawReactions ? JSON.parse(rawReactions) : {};
       } catch (_) {
         messageReactionsMap = {};
+      }
+      try {
+        const rawSaved = localStorage.getItem("texus_saved_posts_" + currentUser.id);
+        savedPostIds = new Set(rawSaved ? JSON.parse(rawSaved) : []);
+      } catch (_) {
+        savedPostIds = new Set();
       }
     }
 
@@ -2011,6 +2032,21 @@
       try {
         localStorage.setItem("texus_msg_reactions_" + currentUser.id, JSON.stringify(messageReactionsMap));
       } catch (_) {}
+    }
+
+    function toggleSavePost(postId) {
+      const key = String(postId);
+      if (savedPostIds.has(key)) {
+        savedPostIds.delete(key);
+      } else {
+        savedPostIds.add(key);
+      }
+      if (currentUser) {
+        try {
+          localStorage.setItem("texus_saved_posts_" + currentUser.id, JSON.stringify(Array.from(savedPostIds)));
+        } catch (_) {}
+      }
+      loadFeed();
     }
 
     async function initDashboard() {
@@ -2022,7 +2058,7 @@
       }
 
       currentUser = session.user;
-      loadSavedReactionState();
+      loadSavedLocalPrefs();
 
       const { data: prof } = await supabaseClient
         .from("profiles")
@@ -2132,8 +2168,8 @@
       updateInboxBadge();
       renderFollowNotifications();
 
-      document.getElementById("profileFollowingCount").textContent = formatStatCount(followingIds.size);
-      document.getElementById("profileFollowersCount").textContent = formatStatCount(followerIds.size);
+      document.getElementById("profileFollowingCount").textContent = formatSpaceCount(followingIds.size);
+      document.getElementById("profileFollowersCount").textContent = formatSpaceCount(followerIds.size);
 
       if (selectedPartner && !isMutualFriend(selectedPartner.id)) {
         closePrivateChatTab();
@@ -2214,7 +2250,7 @@
       await loadFollows(false);
     }
 
-    /* ---------------- 1. HOME FEED & AUTO-OPENING REELS ---------------- */
+    /* ---------------- 1. HOME FEED & DATA-CONSCIOUS REELS ---------------- */
     function isMediaPost(post) {
       return Boolean(post.media_url) && (post.media_type === "image" || post.media_type === "video");
     }
@@ -2238,6 +2274,16 @@
       };
     }
 
+    function playReelVideo(videoEl) {
+      if (!videoEl) return;
+      pauseAllVideosExcept(videoEl);
+      if (videoEl.preload !== "auto") {
+        videoEl.preload = "auto";
+        videoEl.load();
+      }
+      videoEl.play().catch(() => {});
+    }
+
     function openVideoInReels(postId) {
       highlightedReelId = postId;
       switchPage("reels");
@@ -2245,12 +2291,13 @@
       if (targetCard) {
         targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
         const vid = targetCard.querySelector("video");
-        if (vid) vid.play().catch(() => {});
+        playReelVideo(vid);
       }
     }
 
     async function loadEngagementStats(postIds) {
       likeCountsMap = {};
+      postLikersMap = {};
       likedPostIds = new Set();
       commentCountsMap = {};
 
@@ -2263,6 +2310,8 @@
 
       (likesRows || []).forEach(row => {
         likeCountsMap[row.post_id] = (likeCountsMap[row.post_id] || 0) + 1;
+        if (!postLikersMap[row.post_id]) postLikersMap[row.post_id] = [];
+        postLikersMap[row.post_id].push(row.user_id);
         if (row.user_id === currentUser.id) {
           likedPostIds.add(row.post_id);
         }
@@ -2278,6 +2327,55 @@
       });
     }
 
+    function renderSocialActionBar(post) {
+      const likesCount = likeCountsMap[post.id] || 0;
+      const isLiked = likedPostIds.has(post.id);
+      const isSaved = savedPostIds.has(String(post.id));
+      const commentsCount = commentCountsMap[post.id] || 0;
+      const sharesCount = post.shares_count || 0;
+      const likerIds = postLikersMap[post.id] || [];
+      const firstLiker = likerIds.length ? (profileMap[likerIds[0]] || { username: "member", full_name: "Member" }) : null;
+
+      const likedByHtml = firstLiker
+        ? `
+          <div class="liked-by-line">
+            <span class="liked-by-mini-avatar">${renderAvatarContent(firstLiker, firstLiker.username || "M")}</span>
+            <span>Liked by <strong>${escapeHtml(firstLiker.username || "member")}</strong>${likesCount > 1 ? " and <strong>others</strong>" : ""}</span>
+          </div>
+        `
+        : "";
+
+      return `
+        <div class="social-action-strip">
+          <div class="social-action-left">
+            <button type="button" class="social-icon-btn ${isLiked ? "liked" : ""}" onclick="togglePostLike('${post.id}')" aria-label="Like">
+              <span class="glyph">${isLiked ? "♥" : "♡"}</span>
+              <span>${formatSpaceCount(likesCount)}</span>
+            </button>
+
+            <button type="button" class="social-icon-btn" onclick="openCommentsModal('${post.id}')" aria-label="Comments">
+              <span class="glyph">💬</span>
+              <span>${formatSpaceCount(commentsCount)}</span>
+            </button>
+
+            <button type="button" class="social-icon-btn" onclick="reshareSelectedPostDirect('${post.id}')" aria-label="Repost">
+              <span class="glyph">↻</span>
+              <span>${formatSpaceCount(sharesCount)}</span>
+            </button>
+
+            <button type="button" class="social-icon-btn" onclick="openShareModal('${post.id}')" aria-label="Send">
+              <span class="glyph">➢</span>
+            </button>
+          </div>
+
+          <button type="button" class="social-icon-btn ${isSaved ? "saved" : ""}" onclick="toggleSavePost('${post.id}')" aria-label="Save">
+            <span class="glyph">${isSaved ? "🔖" : "🏷"}</span>
+          </button>
+        </div>
+        ${likedByHtml}
+      `;
+    }
+
     function renderProfileTile(post) {
       const safeUrl = escapeHtml(post.media_url);
       const isVideo = post.media_type === "video";
@@ -2286,7 +2384,7 @@
         : `switchPage('home');`;
 
       const mediaTag = isVideo
-        ? `<video src="${safeUrl}" playsinline preload="metadata" muted></video><span class="profile-tile-badge">🎬 Reel</span>`
+        ? `<video src="${safeUrl}" playsinline preload="none" muted></video><span class="profile-tile-badge">🎬 Reel</span>`
         : `<img src="${safeUrl}" alt="TexUs post" loading="lazy"><span class="profile-tile-badge">📷 Photo</span>`;
 
       return `
@@ -2327,7 +2425,7 @@
       const totalLikesReceived = myPosts.reduce((sum, p) => sum + (likeCountsMap[p.id] || 0), 0);
 
       document.getElementById("profilePostCount").textContent = String(myPosts.length);
-      document.getElementById("profileLikesReceivedCount").textContent = formatStatCount(totalLikesReceived);
+      document.getElementById("profileLikesReceivedCount").textContent = formatSpaceCount(totalLikesReceived);
 
       if (!mediaPosts.length) {
         feedList.innerHTML = `<div class="empty-state">No photos or videos in the Home Feed yet.</div>`;
@@ -2354,9 +2452,6 @@
       const safeUrl = escapeHtml(post.media_url);
       const isOwnPost = post.user_id === currentUser.id;
       const isFollowingAuthor = followingIds.has(post.user_id);
-      const likesCount = likeCountsMap[post.id] || 0;
-      const isLiked = likedPostIds.has(post.id);
-      const commentsCount = commentCountsMap[post.id] || 0;
       const parsedCap = parseCaptionAndTags(post.caption);
 
       const followPlusHtml = isOwnPost
@@ -2366,8 +2461,8 @@
       const mediaHtml = post.media_type === "video"
         ? `
           <div class="post-media-wrap home-video-trigger" onclick="openVideoInReels('${post.id}')" title="Open in Reels">
-            <video class="post-media-video" src="${safeUrl}" playsinline preload="metadata" muted></video>
-            <span class="home-video-badge">🎬 Watch in Reels</span>
+            <video class="post-media-video" src="${safeUrl}" playsinline preload="none" muted></video>
+            <span class="home-video-badge">▶ Watch Reel</span>
           </div>
         `
         : `<div class="post-media-wrap"><img class="post-media-img" src="${safeUrl}" alt="TexUs media post" loading="lazy"></div>`;
@@ -2395,20 +2490,8 @@
           ${mediaHtml}
           ${captionHtml}
           ${tagsHtml}
-          <div class="post-actions">
-            <div class="post-action-buttons">
-              <button type="button" class="like-btn ${isLiked ? "liked" : ""}" onclick="togglePostLike('${post.id}')">
-                ${isLiked ? "♥" : "♡"} ${formatStatCount(likesCount)}
-              </button>
-              <button type="button" class="share-btn" onclick="openCommentsModal('${post.id}')">
-                💬 ${formatStatCount(commentsCount)}
-              </button>
-              <button type="button" class="share-btn" onclick="openShareModal('${post.id}')">
-                ↗ ${formatStatCount(post.shares_count || 0)}
-              </button>
-            </div>
-            <span class="post-time">${timeStr}</span>
-          </div>
+          ${renderSocialActionBar(post)}
+          <div style="margin-top:6px;"><span class="post-time">${timeStr}</span></div>
         </div>
       `;
     }
@@ -2418,15 +2501,17 @@
       const safeUrl = escapeHtml(post.media_url);
       const isOwnPost = post.user_id === currentUser.id;
       const isFollowingAuthor = followingIds.has(post.user_id);
-      const likesCount = likeCountsMap[post.id] || 0;
-      const isLiked = likedPostIds.has(post.id);
-      const commentsCount = commentCountsMap[post.id] || 0;
-      const sharesCount = post.shares_count || 0;
       const highlightClass = highlightedReelId === post.id ? "highlighted-reel" : "";
+      const isSelected = highlightedReelId === post.id;
+      const parsedCap = parseCaptionAndTags(post.caption);
 
       const followPlusHtml = isOwnPost
         ? ""
         : `<button type="button" class="follow-plus-btn ${isFollowingAuthor ? "following" : ""}" onclick="toggleFollow('${post.user_id}')" title="${isFollowingAuthor ? "Following" : "Follow"}">${isFollowingAuthor ? "✓" : "+"}</button>`;
+
+      const captionHtml = parsedCap.cleanCaption
+        ? `<div class="post-body" style="margin-bottom:4px;">${escapeHtml(parsedCap.cleanCaption)}</div>`
+        : "";
 
       return `
         <div class="reel-card ${highlightClass}" id="reel-card-${post.id}">
@@ -2442,30 +2527,19 @@
           </div>
 
           <div class="reel-video-box">
-            <video class="reel-video-player" src="${safeUrl}" controls playsinline preload="metadata" ${highlightedReelId === post.id ? "autoplay" : ""}></video>
+            <video
+              class="reel-video-player"
+              src="${safeUrl}"
+              controls
+              playsinline
+              preload="${isSelected ? "auto" : "none"}"
+              onplay="playReelVideo(this)"
+            ></video>
           </div>
 
-          <div class="reel-right-rail">
-            <div class="reel-rail-item">
-              <button type="button" class="reel-rail-btn ${isLiked ? "liked" : ""}" onclick="togglePostLike('${post.id}')" aria-label="Like reel">
-                ${isLiked ? "♥" : "♡"}
-              </button>
-              <span class="reel-rail-count">${formatStatCount(likesCount)}</span>
-            </div>
-
-            <div class="reel-rail-item">
-              <button type="button" class="reel-rail-btn" onclick="openCommentsModal('${post.id}')" aria-label="Comment on reel">
-                💬
-              </button>
-              <span class="reel-rail-count">${formatStatCount(commentsCount)}</span>
-            </div>
-
-            <div class="reel-rail-item">
-              <button type="button" class="reel-rail-btn" onclick="openShareModal('${post.id}')" aria-label="Share reel">
-                ↗
-              </button>
-              <span class="reel-rail-count">${formatStatCount(sharesCount)}</span>
-            </div>
+          <div class="reel-footer-bar">
+            ${captionHtml}
+            ${renderSocialActionBar(post)}
           </div>
         </div>
       `;
@@ -2641,6 +2715,13 @@
       await incrementShareCount(post);
       closeShareModal();
       await loadFeed();
+    }
+
+    async function reshareSelectedPostDirect(postId) {
+      const post = postsMap[postId];
+      if (!post) return;
+      activeSharePost = post;
+      await reshareSelectedPost();
     }
 
     async function reshareSelectedPost() {
@@ -3121,7 +3202,7 @@
       totalReceivedMessagesCount = receivedTotal;
       const badgeEl = document.getElementById("totalReceivedCountBadge");
       if (badgeEl) {
-        badgeEl.textContent = formatStatCount(totalReceivedMessagesCount);
+        badgeEl.textContent = formatSpaceCount(totalReceivedMessagesCount);
       }
 
       Object.keys(incomingBySender).forEach(senderId => {
@@ -3222,7 +3303,7 @@
             ? `
               <span class="new-msg-alert">
                 <span>New Message</span>
-                <span class="pink-count-circle">${formatStatCount(unreadCount)}</span>
+                <span class="pink-count-circle">${formatSpaceCount(unreadCount)}</span>
               </span>
             `
             : "";
@@ -3335,7 +3416,7 @@
 
       let mediaHtml = "";
       if (parsed.mediaUrl && parsed.mediaType === "video") {
-        mediaHtml = `<video class="msg-media-video" src="${escapeHtml(parsed.mediaUrl)}" controls playsinline preload="metadata"></video>`;
+        mediaHtml = `<video class="msg-media-video" src="${escapeHtml(parsed.mediaUrl)}" controls playsinline preload="none"></video>`;
       } else if (parsed.mediaUrl && parsed.mediaType === "image") {
         mediaHtml = `<img class="msg-media-img" src="${escapeHtml(parsed.mediaUrl)}" alt="Shared image" loading="lazy">`;
       }
