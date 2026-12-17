@@ -287,13 +287,60 @@
       transform: scale(0.94);
     }
 
-    .home-search-drawer {
-      display: none;
-      margin-bottom: 14px;
+    /* Dedicated Search Page */
+    .search-section-card {
+      background: rgba(255, 255, 255, 0.82);
+      border: 1.5px solid #ffffff;
+      border-radius: 24px;
+      padding: 16px;
+      margin-bottom: 16px;
     }
 
-    .home-search-drawer.open {
-      display: block;
+    .search-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .search-section-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: #1f0521;
+    }
+
+    .search-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .search-chip-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 20px;
+      border: 1.5px solid #ffffff;
+      background: rgba(255, 255, 255, 0.92);
+      color: #3d123b;
+      font-size: 12.5px;
+      font-weight: 800;
+      box-shadow: 0 3px 10px rgba(150, 0, 85, 0.1);
+    }
+
+    .search-chip-item:hover {
+      background: #ffffff;
+    }
+
+    .search-chip-remove {
+      background: transparent;
+      border: none;
+      color: #b30077;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 0 2px;
     }
 
     .avatar-circle {
@@ -2101,10 +2148,6 @@
       margin-bottom: 0;
     }
 
-    .profile-posts-header {
-      margin-bottom: 14px;
-    }
-
     .profile-media-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -2294,15 +2337,50 @@
             <div class="page-title">Home Feed</div>
             <div class="page-subtitle" style="margin-bottom: 0;">Photos &amp; videos shared by TexUs members</div>
           </div>
-          <button type="button" class="neon-search-btn" id="homeSearchBtn" onclick="toggleHomeSearch()" aria-label="Search feed" title="Search">🔍</button>
-        </div>
-
-        <div class="home-search-drawer" id="homeSearchDrawer">
-          <input type="text" id="homeFeedSearchInput" class="glass-input" placeholder="Search posts, captions, tags, or @username..." oninput="renderFilteredFeed()" style="margin-bottom:0;">
+          <button type="button" class="neon-search-btn" id="homeSearchBtn" onclick="openSearchPage()" aria-label="Open Search Page" title="Search">🔍</button>
         </div>
 
         <div class="feed-list" id="feedList">
           <div class="empty-state">Loading media posts...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEDICATED SEARCH PAGE -->
+    <section class="page-view" id="page-search">
+      <div class="glass-panel page-card">
+        <div class="profile-top-actions">
+          <button type="button" class="secondary-btn" onclick="switchPage('home')">← Back</button>
+          <span class="page-title" style="font-size:18px; margin:0;">Search</span>
+          <span style="width:68px;"></span>
+        </div>
+
+        <form onsubmit="handleSearchSubmit(event)" style="display:flex; gap:8px; margin-bottom:16px;">
+          <input type="text" id="dedicatedSearchInput" class="glass-input" placeholder="Search posts, captions, tags, or @username..." oninput="renderSearchPageResults()" style="margin-bottom:0;">
+          <button type="submit" class="primary-btn">Search</button>
+        </form>
+
+        <div class="search-section-card">
+          <div class="search-section-header">
+            <span class="search-section-title">🕒 Search History</span>
+            <button type="button" class="secondary-btn" style="padding:5px 12px; font-size:11px;" onclick="clearSearchHistory()">Clear</button>
+          </div>
+          <div class="search-chips-wrap" id="searchHistoryList">
+            <span class="empty-state" style="padding:8px 4px;">No recent searches yet.</span>
+          </div>
+        </div>
+
+        <div class="search-section-card">
+          <div class="search-section-header">
+            <span class="search-section-title">✨ Suggested Search</span>
+          </div>
+          <div class="search-chips-wrap" id="suggestedSearchList"></div>
+        </div>
+
+        <div id="searchResultsSection" style="display:none;">
+          <div class="page-title" style="font-size:18px; margin-bottom:10px;">Search Results</div>
+          <div class="member-cards-list" id="searchUsersResults" style="margin-bottom:14px;"></div>
+          <div class="feed-list" id="searchPostsResults"></div>
         </div>
       </div>
     </section>
@@ -2539,12 +2617,6 @@
           <button type="button" class="primary-btn" onclick="openEditProfilePage()">Edit Profile</button>
         </div>
 
-        <div class="profile-posts-header">
-          <button type="button" class="subtab-btn active" style="width:100%;">
-            🎬 Posts (<span id="profilePostCount">0</span>)
-          </button>
-        </div>
-
         <div class="profile-media-grid" id="myPostsGrid">
           <div class="empty-state" style="grid-column: 1 / -1;">No posts yet.</div>
         </div>
@@ -2622,9 +2694,17 @@
             <div class="profile-pronouns-tag" id="viewedUserPronounsTag" style="display:none;"></div>
 
             <div class="profile-metrics-row">
+              <div class="profile-metric-box">
+                <span class="profile-metric-num" id="viewedUserFollowingCount">0</span>
+                <span class="profile-metric-label">Following</span>
+              </div>
               <div class="profile-metric-box clickable-metric" onclick="openViewedUserFollowersTab()" title="View followers">
                 <span class="profile-metric-num" id="viewedUserFollowersCount">0</span>
                 <span class="profile-metric-label">Followers ›</span>
+              </div>
+              <div class="profile-metric-box">
+                <span class="profile-metric-num" id="viewedUserLikesCount">0</span>
+                <span class="profile-metric-label">Likes</span>
               </div>
             </div>
 
@@ -2634,12 +2714,6 @@
           <div class="profile-avatar-wrapper">
             <div class="profile-big-avatar" id="viewedUserAvatar">?</div>
           </div>
-        </div>
-
-        <div class="profile-posts-header">
-          <button type="button" class="subtab-btn active" style="width:100%;">
-            🎬 Videos (<span id="viewedUserVideosCount">0</span>)
-          </button>
         </div>
 
         <div class="profile-media-grid" id="viewedUserVideosGrid">
@@ -2817,6 +2891,7 @@
       { label: "Moody", css: "contrast(1.18) brightness(0.92)" }
     ];
     const PRESET_PRONOUNS = ["she/her", "he/him", "they/them", "she/they", "he/they", "Prefer not to say"];
+    const SUGGESTED_SEARCH_TERMS = ["reels", "vibes", "music", "friends", "new post", "trending"];
     const USERNAME_COOLDOWN_MS = 15 * 24 * 60 * 60 * 1000;
     const REAL_NAME_COOLDOWN_MS = 31 * 24 * 60 * 60 * 1000;
 
@@ -2835,6 +2910,7 @@
     let likedPostIds = new Set();
     let savedPostIds = new Set();
     let savedSoundKeys = new Set();
+    let searchHistoryList = [];
     let commentCountsMap = {};
     let followingIds = new Set();
     let followerIds = new Set();
@@ -2941,6 +3017,7 @@
         pageName === "composer" ? "create" :
         pageName === "reels" ? "home" :
         pageName === "sound" ? "home" :
+        pageName === "search" ? "home" :
         pageName === "edit-profile" ? "profile" :
         pageName === "user-followers" ? "home" :
         pageName === "user-profile" ? "home" :
@@ -3027,6 +3104,12 @@
         savedSoundKeys = new Set();
       }
       try {
+        const rawHistory = localStorage.getItem("texus_search_history_" + currentUser.id);
+        searchHistoryList = rawHistory ? JSON.parse(rawHistory) : [];
+      } catch (_) {
+        searchHistoryList = [];
+      }
+      try {
         const rawSeenNotifs = localStorage.getItem("texus_seen_notifs_" + currentUser.id);
         seenNotificationKeys = new Set(rawSeenNotifs ? JSON.parse(rawSeenNotifs) : []);
       } catch (_) {
@@ -3054,6 +3137,13 @@
             pronouns: parsed.pronouns || ""
           };
         }
+      } catch (_) {}
+    }
+
+    function saveSearchHistory() {
+      if (!currentUser) return;
+      try {
+        localStorage.setItem("texus_search_history_" + currentUser.id, JSON.stringify(searchHistoryList));
       } catch (_) {}
     }
 
@@ -3153,6 +3243,9 @@
         } catch (_) {}
       }
       renderFilteredFeed();
+      if (document.getElementById("page-search").classList.contains("active")) {
+        renderSearchPageResults();
+      }
     }
 
     async function initDashboard() {
@@ -3185,6 +3278,8 @@
       }
 
       renderMyProfile();
+      renderSearchHistory();
+      renderSuggestedSearches();
       await loadAllProfiles();
       await loadFollows(true);
       await loadChatStats(true);
@@ -3299,11 +3394,162 @@
         profileMap[myProfile.id] = { ...profileMap[myProfile.id], ...myProfile };
       }
       otherProfiles = (data || []).filter(p => p.id !== currentUser.id);
+      renderSuggestedSearches();
       renderChatTabList();
       renderNotifications();
       renderComposerTagChips();
       if (viewedUserId) {
         renderViewedUserProfile();
+      }
+    }
+
+    /* ---------------- DEDICATED SEARCH PAGE ---------------- */
+    function openSearchPage() {
+      switchPage("search");
+      renderSearchHistory();
+      renderSuggestedSearches();
+      renderSearchPageResults();
+      const input = document.getElementById("dedicatedSearchInput");
+      if (input) input.focus();
+    }
+
+    function addTermToSearchHistory(term) {
+      const clean = String(term || "").trim();
+      if (!clean) return;
+      searchHistoryList = [
+        clean,
+        ...searchHistoryList.filter(item => item.toLowerCase() !== clean.toLowerCase())
+      ].slice(0, 10);
+      saveSearchHistory();
+      renderSearchHistory();
+    }
+
+    function removeSearchHistoryItem(term) {
+      searchHistoryList = searchHistoryList.filter(item => item !== term);
+      saveSearchHistory();
+      renderSearchHistory();
+    }
+
+    function clearSearchHistory() {
+      searchHistoryList = [];
+      saveSearchHistory();
+      renderSearchHistory();
+    }
+
+    function renderSearchHistory() {
+      const container = document.getElementById("searchHistoryList");
+      if (!container) return;
+
+      if (!searchHistoryList.length) {
+        container.innerHTML = `<span class="empty-state" style="padding:8px 4px;">No recent searches yet.</span>`;
+        return;
+      }
+
+      container.innerHTML = searchHistoryList.map(term => `
+        <div class="search-chip-item" onclick="applySearchTerm('${escapeHtml(term)}')">
+          <span>${escapeHtml(term)}</span>
+          <button type="button" class="search-chip-remove" onclick="event.stopPropagation(); removeSearchHistoryItem('${escapeHtml(term)}')" aria-label="Remove">✕</button>
+        </div>
+      `).join("");
+    }
+
+    function renderSuggestedSearches() {
+      const container = document.getElementById("suggestedSearchList");
+      if (!container) return;
+
+      const userSuggestions = otherProfiles.slice(0, 4).map(u => "@" + (u.username || "member"));
+      const combined = Array.from(new Set([...SUGGESTED_SEARCH_TERMS, ...userSuggestions]));
+
+      container.innerHTML = combined.map(term => `
+        <button type="button" class="search-chip-item" onclick="applySearchTerm('${escapeHtml(term)}')">
+          <span>🔍</span>
+          <span>${escapeHtml(term)}</span>
+        </button>
+      `).join("");
+    }
+
+    function applySearchTerm(term) {
+      const input = document.getElementById("dedicatedSearchInput");
+      if (!input) return;
+      input.value = term;
+      addTermToSearchHistory(term);
+      renderSearchPageResults();
+    }
+
+    function handleSearchSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById("dedicatedSearchInput");
+      if (!input) return;
+      const q = input.value.trim();
+      if (q) {
+        addTermToSearchHistory(q);
+      }
+      renderSearchPageResults();
+    }
+
+    function renderSearchPageResults() {
+      const input = document.getElementById("dedicatedSearchInput");
+      const resultsSection = document.getElementById("searchResultsSection");
+      const usersBox = document.getElementById("searchUsersResults");
+      const postsBox = document.getElementById("searchPostsResults");
+      if (!input || !resultsSection || !usersBox || !postsBox) return;
+
+      const rawQ = input.value.trim();
+      const q = rawQ.replace(/^@+/, "").toLowerCase();
+
+      if (!q) {
+        resultsSection.style.display = "none";
+        usersBox.innerHTML = "";
+        postsBox.innerHTML = "";
+        return;
+      }
+
+      resultsSection.style.display = "block";
+
+      const matchingUsers = Object.values(profileMap).filter(u => {
+        if (!u || u.id === currentUser.id) return false;
+        const handle = String(u.username || "").toLowerCase();
+        const fullName = String(u.full_name || "").toLowerCase();
+        return handle.includes(q) || fullName.includes(q);
+      });
+
+      if (!matchingUsers.length) {
+        usersBox.innerHTML = "";
+      } else {
+        usersBox.innerHTML = matchingUsers.map(u => {
+          const isFollowing = followingIds.has(u.id);
+          return `
+            <div class="member-row-card friend-account-card" onclick="openOtherUserProfile('${u.id}', 'search')">
+              <div class="member-row-left">
+                <div class="avatar-circle">${renderAvatarContent(u)}</div>
+                <div style="min-width:0;">
+                  <div class="post-author-name">${escapeHtml(u.full_name || u.username)}</div>
+                  <div class="post-author-handle">@${escapeHtml(u.username)}</div>
+                </div>
+              </div>
+              <div class="member-row-actions">
+                <button type="button" class="${isFollowing ? "secondary-btn" : "primary-btn"}" onclick="event.stopPropagation(); toggleFollow('${u.id}')">
+                  ${isFollowing ? "Following" : "Follow"}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const matchingPosts = allMediaPosts.filter(post => {
+        const author = profileMap[post.user_id] || {};
+        const handle = String(author.username || "").toLowerCase();
+        const fullName = String(author.full_name || "").toLowerCase();
+        const caption = String(post.caption || "").toLowerCase();
+        const soundLabel = getSoundInfoForPost(post).soundByText.toLowerCase();
+        return handle.includes(q) || fullName.includes(q) || caption.includes(q) || soundLabel.includes(q);
+      });
+
+      if (!matchingPosts.length) {
+        postsBox.innerHTML = matchingUsers.length ? "" : `<div class="empty-state">No matching results for "${escapeHtml(rawQ)}".</div>`;
+      } else {
+        postsBox.innerHTML = matchingPosts.map(p => renderHomePostCard(p)).join("");
       }
     }
 
@@ -3331,38 +3577,37 @@
       const displayName = target.full_name || handle;
       const isFollowing = followingIds.has(viewedUserId);
 
+      const followingOfTarget = allFollowRows
+        .filter(row => row.follower_id === viewedUserId)
+        .map(row => row.following_id);
+      const uniqueFollowingIds = Array.from(new Set(followingOfTarget));
+
       const followersOfTarget = allFollowRows
         .filter(row => row.following_id === viewedUserId)
         .map(row => row.follower_id);
       const uniqueFollowerIds = Array.from(new Set(followersOfTarget));
 
-      const userVideos = allMediaPosts.filter(p => p.user_id === viewedUserId && p.media_type === "video");
+      const userPosts = allMediaPosts.filter(p => p.user_id === viewedUserId);
+      const totalLikesForUser = userPosts.reduce((sum, p) => sum + (likeCountsMap[p.id] || 0), 0);
 
       document.getElementById("viewedUserHeaderTitle").textContent = "@" + handle;
       document.getElementById("viewedUserFullName").textContent = displayName;
       document.getElementById("viewedUserHandle").textContent = "@" + handle;
       document.getElementById("viewedUserBioText").textContent = target.bio || "No bio yet.";
       document.getElementById("viewedUserAvatar").innerHTML = renderAvatarContent(target, displayName);
+      document.getElementById("viewedUserFollowingCount").textContent = formatSpaceCount(uniqueFollowingIds.length);
       document.getElementById("viewedUserFollowersCount").textContent = formatSpaceCount(uniqueFollowerIds.length);
-      document.getElementById("viewedUserVideosCount").textContent = String(userVideos.length);
+      document.getElementById("viewedUserLikesCount").textContent = formatSpaceCount(totalLikesForUser);
 
       const followBtn = document.getElementById("viewedUserFollowBtn");
       followBtn.textContent = isFollowing ? "Following" : "Follow";
       followBtn.className = isFollowing ? "secondary-btn" : "primary-btn";
 
       const gridEl = document.getElementById("viewedUserVideosGrid");
-      if (!userVideos.length) {
-        gridEl.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No videos yet.</div>`;
+      if (!userPosts.length) {
+        gridEl.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No posts yet.</div>`;
       } else {
-        gridEl.innerHTML = userVideos.map(v => {
-          const viewersCount = getUniqueViewersCount(v);
-          return `
-            <div class="profile-grid-tile" onclick="openVideoInReels('${v.id}')">
-              <video src="${escapeHtml(v.media_url)}" playsinline preload="none" muted></video>
-              <span class="profile-tile-viewers">▶ <span data-viewer-count-for="${escapeHtml(String(v.id))}">${formatCompactCount(viewersCount)}</span></span>
-            </div>
-          `;
-        }).join("");
+        gridEl.innerHTML = userPosts.map(renderProfileTile).join("");
       }
     }
 
@@ -3680,40 +3925,15 @@
       await loadFeed();
     }
 
-    /* ---------------- 1. HOME FEED, SEARCH, REELS & SOUND PAGE ---------------- */
-    function toggleHomeSearch() {
-      const drawer = document.getElementById("homeSearchDrawer");
-      const isOpen = drawer.classList.toggle("open");
-      if (isOpen) {
-        document.getElementById("homeFeedSearchInput").focus();
-      } else {
-        document.getElementById("homeFeedSearchInput").value = "";
-        renderFilteredFeed();
-      }
-    }
-
+    /* ---------------- 1. HOME FEED, REELS & SOUND PAGE ---------------- */
     function renderFilteredFeed() {
       const feedList = document.getElementById("feedList");
-      const inputEl = document.getElementById("homeFeedSearchInput");
-      const q = inputEl ? inputEl.value.trim().toLowerCase() : "";
-
-      const filtered = !q
-        ? allMediaPosts
-        : allMediaPosts.filter(post => {
-            const author = profileMap[post.user_id] || {};
-            const handle = String(author.username || "").toLowerCase();
-            const fullName = String(author.full_name || "").toLowerCase();
-            const caption = String(post.caption || "").toLowerCase();
-            const soundLabel = getSoundInfoForPost(post).soundByText.toLowerCase();
-            return handle.includes(q) || fullName.includes(q) || caption.includes(q) || soundLabel.includes(q);
-          });
-
-      if (!filtered.length) {
-        feedList.innerHTML = `<div class="empty-state">${q ? "No matching posts found." : "No photos or videos in the Home Feed yet."}</div>`;
+      if (!allMediaPosts.length) {
+        feedList.innerHTML = `<div class="empty-state">No photos or videos in the Home Feed yet.</div>`;
         return;
       }
 
-      feedList.innerHTML = filtered.map(p => renderHomePostCard(p)).join("");
+      feedList.innerHTML = allMediaPosts.map(p => renderHomePostCard(p)).join("");
     }
 
     function isMediaPost(post) {
@@ -4034,10 +4254,15 @@
       const myPosts = mediaPosts.filter(p => p.user_id === currentUser.id);
       const totalLikesReceived = myPosts.reduce((sum, p) => sum + (likeCountsMap[p.id] || 0), 0);
 
-      document.getElementById("profilePostCount").textContent = String(myPosts.length);
+      const postCountEl = document.getElementById("profilePostCount");
+      if (postCountEl) postCountEl.textContent = String(myPosts.length);
       document.getElementById("profileLikesReceivedCount").textContent = formatSpaceCount(totalLikesReceived);
 
       renderFilteredFeed();
+
+      if (document.getElementById("page-search").classList.contains("active")) {
+        renderSearchPageResults();
+      }
 
       if (!videoPosts.length) {
         reelsList.innerHTML = `<div class="empty-state" style="color:#ffffff;">No reels available yet.</div>`;
