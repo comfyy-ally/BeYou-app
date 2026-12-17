@@ -422,7 +422,6 @@
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
     }
 
-    /* Right-edge vertical action stack */
     .reel-right-stack {
       position: absolute;
       right: 12px;
@@ -519,7 +518,6 @@
       color: #ff4dc4;
     }
 
-    /* Small Sound Circle under Share icon */
     .reel-sound-circle-btn {
       width: 42px;
       height: 42px;
@@ -551,7 +549,6 @@
       to { transform: rotate(360deg); }
     }
 
-    /* Bottom-left creator handle, viewers, caption & sound by row */
     .reel-bottom-meta {
       position: absolute;
       left: 16px;
@@ -611,7 +608,7 @@
       text-overflow: ellipsis;
     }
 
-    /* SOUND PAGE (LIKE SECOND REFERENCE IMAGE IN APP THEME) */
+    /* SOUND PAGE */
     .sound-page-hero {
       display: flex;
       align-items: flex-start;
@@ -786,7 +783,6 @@
       border-radius: 14px;
     }
 
-    /* Clean social action strip */
     .social-action-strip {
       display: flex;
       align-items: center;
@@ -1189,7 +1185,6 @@
       border-radius: 16px;
     }
 
-    /* Small Pink Neon Circle Indicator for New Messages */
     .pink-neon-dot {
       width: 14px;
       height: 14px;
@@ -1204,6 +1199,7 @@
     }
 
     .full-inbox-shell {
+      position: relative;
       width: 100%;
       height: 100vh;
       display: flex;
@@ -1222,6 +1218,7 @@
       background: rgba(255, 255, 255, 0.72);
       border-bottom: 1.5px solid rgba(255, 255, 255, 0.95);
       flex-shrink: 0;
+      z-index: 12;
     }
 
     .inbox-header-left {
@@ -1265,6 +1262,7 @@
       align-items: center;
       gap: 8px;
       flex-shrink: 0;
+      position: relative;
     }
 
     .inbox-action-icon-btn {
@@ -1279,6 +1277,230 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+    }
+
+    .inbox-action-icon-btn.active-call-trigger {
+      background: linear-gradient(135deg, #ff1a9c, #d9007e);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(255, 26, 156, 0.65);
+    }
+
+    /* Call Option Bar (Video Call & Voice Call) */
+    .call-option-bar {
+      position: absolute;
+      top: 64px;
+      right: 16px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 218, 242, 0.92) 100%);
+      border: 1.5px solid #ffffff;
+      box-shadow:
+        0 10px 26px rgba(150, 0, 85, 0.28),
+        0 0 16px rgba(255, 26, 156, 0.25);
+      z-index: 25;
+    }
+
+    .call-option-bar.open {
+      display: flex;
+    }
+
+    .call-option-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 20px;
+      border: 1.5px solid #ffffff;
+      background: linear-gradient(135deg, #ff1a9c, #d9007e);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(217, 0, 126, 0.3);
+      transition: transform 0.14s ease;
+    }
+
+    .call-option-chip:active {
+      transform: scale(0.96);
+    }
+
+    /* Incoming Call Banner */
+    .incoming-call-banner {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 440px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 215, 240, 0.94) 100%);
+      border: 2px solid #ffffff;
+      box-shadow: 0 14px 36px rgba(150, 0, 85, 0.4);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      z-index: 120;
+    }
+
+    .incoming-call-banner.open {
+      display: flex;
+    }
+
+    /* Active 2-Person Call Screen Overlay */
+    .call-overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 25% 20%, rgba(255, 110, 200, 0.35), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(255, 26, 156, 0.3), transparent 50%),
+        linear-gradient(175deg, #2b0426 0%, #140213 55%, #3a0530 100%);
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 20px 36px;
+      z-index: 130;
+      color: #ffffff;
+    }
+
+    .call-overlay-backdrop.open {
+      display: flex;
+    }
+
+    .call-remote-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      max-width: 640px;
+      margin: 16px auto;
+      border-radius: 30px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .call-remote-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .call-remote-video.active {
+      display: block;
+    }
+
+    .call-voice-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .call-voice-card.hidden {
+      display: none;
+    }
+
+    .call-big-avatar {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      background: linear-gradient(135deg, #ff1a9c, #b30077);
+      color: #ffffff;
+      font-size: 38px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 0 28px rgba(255, 26, 156, 0.65);
+    }
+
+    .call-big-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .call-local-pip {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      width: 112px;
+      height: 152px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      background: #1a0318;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    .call-local-pip.active {
+      display: block;
+    }
+
+    .call-local-pip video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+
+    .call-controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      z-index: 2;
+    }
+
+    .call-round-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .call-round-btn.muted {
+      background: rgba(255, 255, 255, 0.9);
+      color: #1f0521;
+    }
+
+    .call-hangup-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      background: linear-gradient(135deg, #ff1e56, #b8002e);
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(255, 30, 86, 0.55);
     }
 
     .chat-messages {
@@ -1493,7 +1715,7 @@
       flex-shrink: 0;
     }
 
-    /* 3. CREATE CAMERA PAGE (LIQUID GLASS CAMERA) */
+    /* 3. CREATE CAMERA PAGE */
     .camera-stage {
       position: relative;
       width: 100%;
@@ -1633,6 +1855,17 @@
     }
 
     .inbox-item:hover { background: #ffffff; }
+
+    .notif-type-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #b30077;
+      background: rgba(255, 26, 156, 0.13);
+      padding: 2px 8px;
+      border-radius: 12px;
+      margin-top: 3px;
+    }
 
     /* 5. PROFILE PAGE & DEDICATED EDIT PROFILE PAGE */
     .profile-top-actions {
@@ -1996,6 +2229,53 @@
     <span class="ambient-heart" style="bottom:16%; right:8%; font-size:30px;">♡</span>
   </div>
 
+  <!-- INCOMING CALL BANNER -->
+  <div class="incoming-call-banner" id="incomingCallBanner">
+    <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+      <div class="avatar-circle" id="incomingCallerAvatar" style="width:42px; height:42px; font-size:15px;">📞</div>
+      <div style="min-width:0;">
+        <div class="post-author-name" id="incomingCallerName">Friend</div>
+        <div class="post-author-handle" id="incomingCallTypeLabel">Incoming Voice Call...</div>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+      <button type="button" class="primary-btn" style="padding:8px 14px; font-size:12px;" onclick="acceptIncomingCall()">Accept</button>
+      <button type="button" class="secondary-btn" style="padding:8px 12px; font-size:12px;" onclick="declineIncomingCall()">Decline</button>
+    </div>
+  </div>
+
+  <!-- ACTIVE 2-PERSON CALL OVERLAY -->
+  <div class="call-overlay-backdrop" id="callOverlayModal">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; max-width:640px; width:100%; margin:0 auto;">
+      <div>
+        <div style="font-size:18px; font-weight:900;" id="activeCallPartnerName">Friend</div>
+        <div style="font-size:12px; font-weight:700; color:#ffd6f0;" id="activeCallStatusText">Calling...</div>
+      </div>
+      <div style="padding:6px 12px; border-radius:16px; background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.35); font-size:12px; font-weight:800;" id="callTimerLabel">00:00</div>
+    </div>
+
+    <div class="call-remote-stage">
+      <video id="remoteCallVideo" class="call-remote-video" autoplay playsinline></video>
+      <audio id="remoteCallAudio" autoplay></audio>
+
+      <div class="call-voice-card" id="callVoiceCard">
+        <div class="call-big-avatar" id="callPartnerAvatar">✦</div>
+        <div style="font-size:20px; font-weight:900;" id="callVoicePartnerTitle">@username</div>
+        <div style="font-size:13px; font-weight:700; color:#ffd6f0;" id="callModeBadge">Voice Call</div>
+      </div>
+
+      <div class="call-local-pip" id="callLocalPip">
+        <video id="localCallVideo" autoplay playsinline muted></video>
+      </div>
+    </div>
+
+    <div class="call-controls-bar">
+      <button type="button" class="call-round-btn" id="toggleMuteBtn" onclick="toggleCallMute()" title="Mute/Unmute">🎙️</button>
+      <button type="button" class="call-round-btn" id="toggleVideoCamBtn" onclick="toggleCallCamera()" title="Toggle Camera">📹</button>
+      <button type="button" class="call-hangup-btn" onclick="endActiveCall(true)" title="End Call">✕</button>
+    </div>
+  </div>
+
   <div class="app-shell">
     <!-- TOP HEADER -->
     <header class="glass-panel topbar">
@@ -2034,7 +2314,7 @@
       </div>
     </section>
 
-    <!-- SOUND DETAIL PAGE (OPENS WHEN CLICKING THE SMALL SOUND CIRCLE ON REELS) -->
+    <!-- SOUND DETAIL PAGE -->
     <section class="page-view" id="page-sound">
       <div class="glass-panel page-card">
         <div class="profile-top-actions">
@@ -2100,9 +2380,22 @@
             </div>
           </div>
           <div class="inbox-header-actions">
+            <button type="button" class="inbox-action-icon-btn" id="openCallOptionBarBtn" onclick="toggleCallOptionBar(event)" title="Call Options" aria-label="Call Options">📞</button>
             <button type="button" class="inbox-action-icon-btn" onclick="switchPage('create')" title="Open Camera">📹</button>
             <button type="button" class="inbox-action-icon-btn" onclick="closePrivateChatTab()" title="Close Inbox">•••</button>
           </div>
+        </div>
+
+        <!-- CALL OPTION BAR (VIDEO CALL & VOICE CALL) -->
+        <div class="call-option-bar" id="callOptionBar" onclick="event.stopPropagation()">
+          <button type="button" class="call-option-chip" onclick="startTwoPersonCall('video')">
+            <span>📹</span>
+            <span>Video Call</span>
+          </button>
+          <button type="button" class="call-option-chip" onclick="startTwoPersonCall('voice')">
+            <span>📞</span>
+            <span>Voice Call</span>
+          </button>
         </div>
 
         <div class="chat-messages" id="chatMessages">
@@ -2192,13 +2485,13 @@
       </div>
     </section>
 
-    <!-- PAGE 4: NOTIFICATIONS (FOLLOWERS ONLY) -->
+    <!-- PAGE 4: NOTIFICATIONS (FOLLOWS, LIKES, TAGS & @USERNAME MENTIONS) -->
     <section class="page-view" id="page-inbox">
       <div class="glass-panel page-card">
         <div class="page-title">Notifications</div>
-        <div class="page-subtitle">People who followed you</div>
+        <div class="page-subtitle">Follows, likes on your posts, tags, and @username comments</div>
         <div class="inbox-list" id="inboxList">
-          <div class="empty-state">No new follower notifications yet.</div>
+          <div class="empty-state">No notifications yet.</div>
         </div>
       </div>
     </section>
@@ -2313,7 +2606,7 @@
       </div>
     </section>
 
-    <!-- OTHER USER PROFILE PAGE (PROFILE, FOLLOWERS & VIDEOS ONLY — NO SETTINGS) -->
+    <!-- OTHER USER PROFILE PAGE -->
     <section class="page-view" id="page-user-profile">
       <div class="glass-panel page-card">
         <div class="profile-top-actions">
@@ -2410,7 +2703,7 @@
     </div>
   </div>
 
-  <!-- SETTINGS MODAL (THREE STRIPES MENU) -->
+  <!-- SETTINGS MODAL -->
   <div class="share-modal-backdrop" id="settingsModal" onclick="if (event.target === this) closeSettingsModal();">
     <div class="share-sheet">
       <div class="share-sheet-header">
@@ -2531,6 +2824,7 @@
     let myProfile = null;
     let otherProfiles = [];
     let profileMap = {};
+    let allPostsRaw = [];
     let allMediaPosts = [];
     let postsMap = {};
     let streamCountsMap = {};
@@ -2546,7 +2840,8 @@
     let followerIds = new Set();
     let allFollowRows = [];
     let followerEvents = [];
-    let seenFollowerIds = new Set();
+    let notificationsList = [];
+    let seenNotificationKeys = new Set();
     let unreadFromSenderCounts = {};
     let lastSeenSenderMsgIds = {};
     let conversationMessagesById = {};
@@ -2564,6 +2859,20 @@
     let unreadInboxCount = 0;
     let syncPollTimer = null;
     let feedReloadTimer = null;
+
+    // 2-person call state
+    let callRoomChannel = null;
+    let incomingSignalChannel = null;
+    let peerConnection = null;
+    let localCallStream = null;
+    let remoteCallStream = null;
+    let pendingIncomingCall = null;
+    let activeCallPartner = null;
+    let activeCallType = "voice";
+    let isCallMuted = false;
+    let isCallCamOff = false;
+    let callTimerInterval = null;
+    let callSecondsElapsed = 0;
 
     // Viewed other user profile state
     let viewedUserId = null;
@@ -2590,9 +2899,13 @@
     let recordedChunks = [];
     let isRecording = false;
 
+    document.addEventListener("click", () => {
+      closeCallOptionBar();
+    });
+
     function pauseAllVideosExcept(keepVideoEl = null) {
       document.querySelectorAll("video").forEach(v => {
-        if (v !== keepVideoEl && v.id !== "cameraPreview") {
+        if (v !== keepVideoEl && v.id !== "cameraPreview" && v.id !== "localCallVideo" && v.id !== "remoteCallVideo") {
           v.pause();
         }
       });
@@ -2606,6 +2919,8 @@
     }
 
     function switchPage(pageName) {
+      closeCallOptionBar();
+
       if (pageName !== "private-chat") {
         selectedPartner = null;
         clearReplyTarget();
@@ -2645,10 +2960,11 @@
       }
 
       if (pageName === "inbox") {
-        followerEvents.forEach(ev => seenFollowerIds.add(ev.follower_id));
+        notificationsList.forEach(n => seenNotificationKeys.add(n.key));
+        saveSeenNotifications();
         unreadInboxCount = 0;
         updateInboxBadge();
-        renderFollowNotifications();
+        renderNotifications();
       }
     }
 
@@ -2711,6 +3027,12 @@
         savedSoundKeys = new Set();
       }
       try {
+        const rawSeenNotifs = localStorage.getItem("texus_seen_notifs_" + currentUser.id);
+        seenNotificationKeys = new Set(rawSeenNotifs ? JSON.parse(rawSeenNotifs) : []);
+      } catch (_) {
+        seenNotificationKeys = new Set();
+      }
+      try {
         const rawStreams = localStorage.getItem("texus_video_streams_global");
         streamCountsMap = rawStreams ? JSON.parse(rawStreams) : {};
       } catch (_) {
@@ -2732,6 +3054,13 @@
             pronouns: parsed.pronouns || ""
           };
         }
+      } catch (_) {}
+    }
+
+    function saveSeenNotifications() {
+      if (!currentUser) return;
+      try {
+        localStorage.setItem("texus_seen_notifs_" + currentUser.id, JSON.stringify(Array.from(seenNotificationKeys)));
       } catch (_) {}
     }
 
@@ -2860,6 +3189,7 @@
       await loadFollows(true);
       await loadChatStats(true);
       await loadFeed();
+      setupIncomingCallListener();
       subscribeRealtime();
       startSyncLoop();
     }
@@ -2970,14 +3300,14 @@
       }
       otherProfiles = (data || []).filter(p => p.id !== currentUser.id);
       renderChatTabList();
-      renderFollowNotifications();
+      renderNotifications();
       renderComposerTagChips();
       if (viewedUserId) {
         renderViewedUserProfile();
       }
     }
 
-    /* ---------------- OTHER USER PROFILE (PROFILE, FOLLOWERS & VIDEOS ONLY) ---------------- */
+    /* ---------------- OTHER USER PROFILE ---------------- */
     function openOtherUserProfile(targetUserId, returnPage = "home") {
       if (!targetUserId) return;
       if (targetUserId === currentUser.id) {
@@ -3077,7 +3407,7 @@
       switchPage("user-followers");
     }
 
-    /* ---------------- FOLLOWS, NOTIFICATIONS & MUTUAL FRIENDS ---------------- */
+    /* ---------------- FOLLOWS & NOTIFICATIONS ENGINE ---------------- */
     async function loadFollows(isInitial = false) {
       const { data, error } = await supabaseClient
         .from("follows")
@@ -3091,7 +3421,6 @@
       }
 
       allFollowRows = data || [];
-      const prevFollowers = new Set(followerIds);
       followingIds = new Set();
       followerIds = new Set();
       const incoming = [];
@@ -3106,25 +3435,6 @@
 
       followerEvents = incoming;
 
-      if (isInitial) {
-        followerEvents.forEach(ev => seenFollowerIds.add(ev.follower_id));
-        unreadInboxCount = 0;
-      } else {
-        const isInboxActive = document.getElementById("page-inbox").classList.contains("active");
-        followerEvents.forEach(ev => {
-          if (!prevFollowers.has(ev.follower_id) && !seenFollowerIds.has(ev.follower_id)) {
-            if (isInboxActive) {
-              seenFollowerIds.add(ev.follower_id);
-            } else {
-              unreadInboxCount++;
-            }
-          }
-        });
-      }
-
-      updateInboxBadge();
-      renderFollowNotifications();
-
       document.getElementById("profileFollowingCount").textContent = formatSpaceCount(followingIds.size);
       document.getElementById("profileFollowersCount").textContent = formatSpaceCount(followerIds.size);
 
@@ -3137,38 +3447,197 @@
       }
 
       renderChatTabList();
+      await rebuildAllNotifications(isInitial);
     }
 
-    function renderFollowNotifications() {
+    function mentionsMyUsername(text) {
+      const handle = String((myProfile && myProfile.username) || "").trim().toLowerCase();
+      if (!handle || !text) return false;
+      const lower = String(text).toLowerCase();
+      if (lower.includes("@" + handle)) return true;
+      const escaped = handle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const regex = new RegExp(`(^|[^a-z0-9_])${escaped}([^a-z0-9_]|$)`, "i");
+      return regex.test(lower);
+    }
+
+    function isUserTaggedInPost(post) {
+      if (!post || post.user_id === currentUser.id) return false;
+      const handle = String((myProfile && myProfile.username) || "").trim().toLowerCase();
+      if (!handle) return false;
+      const caption = String(post.caption || "");
+      const lines = caption.split("\n");
+      const hasTaggedLine = lines.some(line =>
+        /^Tagged:\s*/i.test(line) && line.toLowerCase().includes("@" + handle)
+      );
+      if (hasTaggedLine) return true;
+      const escaped = handle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return new RegExp(`@${escaped}(?![a-z0-9_])`, "i").test(caption);
+    }
+
+    async function rebuildAllNotifications(isInitial = false) {
+      if (!currentUser) return;
+      const combined = [];
+
+      // 1. Follow notifications
+      followerEvents.forEach(ev => {
+        if (ev.follower_id === currentUser.id) return;
+        const actor = profileMap[ev.follower_id] || { username: "member", full_name: "Member" };
+        combined.push({
+          key: `follow:${ev.follower_id}:${ev.created_at || ""}`,
+          type: "follow",
+          badgeLabel: "New Follower",
+          actorId: ev.follower_id,
+          title: `@${actor.username} followed you`,
+          subtitle: actor.full_name || actor.username,
+          createdAt: ev.created_at || new Date().toISOString(),
+          targetPostId: null
+        });
+      });
+
+      // 2. Post likes & 3. Post tags
+      const myPostIds = allPostsRaw
+        .filter(p => p.user_id === currentUser.id)
+        .map(p => p.id);
+
+      if (myPostIds.length) {
+        const { data: likesRows } = await supabaseClient
+          .from("post_likes")
+          .select("*")
+          .in("post_id", myPostIds)
+          .order("created_at", { ascending: false });
+
+        (likesRows || []).forEach(likeRow => {
+          if (!likeRow.user_id || likeRow.user_id === currentUser.id) return;
+          const actor = profileMap[likeRow.user_id] || { username: "member", full_name: "Member" };
+          combined.push({
+            key: `like:${likeRow.post_id}:${likeRow.user_id}:${likeRow.created_at || ""}`,
+            type: "like",
+            badgeLabel: "Post Like",
+            actorId: likeRow.user_id,
+            title: `@${actor.username} liked your post`,
+            subtitle: "Tap to view post",
+            createdAt: likeRow.created_at || new Date().toISOString(),
+            targetPostId: likeRow.post_id
+          });
+        });
+      }
+
+      allPostsRaw.forEach(post => {
+        if (isUserTaggedInPost(post)) {
+          const actor = profileMap[post.user_id] || { username: "member", full_name: "Member" };
+          combined.push({
+            key: `tag:${post.id}:${post.user_id}`,
+            type: "tag",
+            badgeLabel: "Tagged in Post",
+            actorId: post.user_id,
+            title: `@${actor.username} tagged you in a post`,
+            subtitle: "Tap to view post",
+            createdAt: post.created_at || new Date().toISOString(),
+            targetPostId: post.id
+          });
+        }
+      });
+
+      // 4. Comments using my username
+      const candidatePostIds = allPostsRaw.map(p => p.id);
+      if (candidatePostIds.length) {
+        const { data: commentRows } = await supabaseClient
+          .from("post_comments")
+          .select("*")
+          .in("post_id", candidatePostIds)
+          .order("created_at", { ascending: false });
+
+        (commentRows || []).forEach(cRow => {
+          if (!cRow.user_id || cRow.user_id === currentUser.id) return;
+          if (mentionsMyUsername(cRow.text)) {
+            const actor = profileMap[cRow.user_id] || { username: "member", full_name: "Member" };
+            combined.push({
+              key: `mention:${cRow.id || `${cRow.post_id}:${cRow.user_id}:${cRow.created_at}`}`,
+              type: "mention",
+              badgeLabel: "Comment Mention",
+              actorId: cRow.user_id,
+              title: `@${actor.username} mentioned your username in a comment`,
+              subtitle: `"${String(cRow.text || "").slice(0, 80)}"`,
+              createdAt: cRow.created_at || new Date().toISOString(),
+              targetPostId: cRow.post_id
+            });
+          }
+        });
+      }
+
+      combined.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      notificationsList = combined;
+
+      const isInboxActive = document.getElementById("page-inbox").classList.contains("active");
+      if (isInitial || isInboxActive) {
+        combined.forEach(item => seenNotificationKeys.add(item.key));
+        saveSeenNotifications();
+        unreadInboxCount = 0;
+      } else {
+        unreadInboxCount = combined.filter(item => !seenNotificationKeys.has(item.key)).length;
+      }
+
+      updateInboxBadge();
+      renderNotifications();
+    }
+
+    function openNotificationTarget(type, actorId, targetPostId) {
+      if (type === "mention" && targetPostId) {
+        openCommentsModal(targetPostId);
+        return;
+      }
+      if (targetPostId && postsMap[targetPostId]) {
+        const post = postsMap[targetPostId];
+        if (post.media_type === "video") {
+          openVideoInReels(targetPostId);
+          return;
+        }
+        switchPage("home");
+        return;
+      }
+      if (actorId) {
+        openOtherUserProfile(actorId, "inbox");
+      }
+    }
+
+    function renderNotifications() {
       const inboxList = document.getElementById("inboxList");
       if (!inboxList) return;
 
-      if (!followerEvents.length) {
-        inboxList.innerHTML = `<div class="empty-state">No new follower notifications yet.</div>`;
+      if (!notificationsList.length) {
+        inboxList.innerHTML = `<div class="empty-state">No notifications yet.</div>`;
         return;
       }
 
-      inboxList.innerHTML = followerEvents.map(ev => {
-        const follower = profileMap[ev.follower_id] || { username: "member", full_name: "Member" };
-        const timeStr = ev.created_at
-          ? new Date(ev.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+      inboxList.innerHTML = notificationsList.map(item => {
+        const actor = profileMap[item.actorId] || { username: "member", full_name: "Member" };
+        const timeStr = item.createdAt
+          ? new Date(item.createdAt).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
           : "";
-        const iFollowBack = followingIds.has(ev.follower_id);
+
+        let rightSideHtml = `<span class="post-time">${timeStr}</span>`;
+        if (item.type === "follow") {
+          const iFollowBack = followingIds.has(item.actorId);
+          rightSideHtml = `
+            <span class="post-time">${timeStr}</span>
+            <button type="button" class="${iFollowBack ? "secondary-btn" : "primary-btn"}" style="padding:7px 14px; font-size:12px;" onclick="event.stopPropagation(); toggleFollow('${item.actorId}')">
+              ${iFollowBack ? "Following" : "Follow Back"}
+            </button>
+          `;
+        }
 
         return `
-          <div class="inbox-item">
-            <div class="clickable-user" style="display:flex; align-items:center; gap:12px; min-width:0;" onclick="openOtherUserProfile('${ev.follower_id}', 'inbox')">
-              <div class="avatar-circle">${renderAvatarContent(follower)}</div>
+          <div class="inbox-item clickable-user" onclick="openNotificationTarget('${item.type}', '${item.actorId}', '${item.targetPostId || ""}')">
+            <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+              <div class="avatar-circle">${renderAvatarContent(actor)}</div>
               <div style="min-width:0;">
-                <div class="post-author-name">@${escapeHtml(follower.username)} followed you</div>
-                <div class="post-author-handle">${escapeHtml(follower.full_name || follower.username)}</div>
+                <div class="post-author-name">${escapeHtml(item.title)}</div>
+                <div class="post-author-handle">${escapeHtml(item.subtitle)}</div>
+                <span class="notif-type-pill">${escapeHtml(item.badgeLabel)}</span>
               </div>
             </div>
             <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
-              <span class="post-time">${timeStr}</span>
-              <button type="button" class="${iFollowBack ? "secondary-btn" : "primary-btn"}" style="padding:7px 14px; font-size:12px;" onclick="toggleFollow('${ev.follower_id}')">
-                ${iFollowBack ? "Following" : "Follow Back"}
-              </button>
+              ${rightSideHtml}
             </div>
           </div>
         `;
@@ -3552,14 +4021,15 @@
         return;
       }
 
-      const mediaPosts = (data || []).filter(isMediaPost);
+      allPostsRaw = data || [];
+      const mediaPosts = allPostsRaw.filter(isMediaPost);
       allMediaPosts = mediaPosts;
       const videoPosts = mediaPosts.filter(p => p.media_type === "video");
 
       postsMap = {};
-      mediaPosts.forEach(p => { postsMap[p.id] = p; });
+      allPostsRaw.forEach(p => { postsMap[p.id] = p; });
 
-      await loadEngagementStats(mediaPosts.map(p => p.id));
+      await loadEngagementStats(allPostsRaw.map(p => p.id));
 
       const myPosts = mediaPosts.filter(p => p.user_id === currentUser.id);
       const totalLikesReceived = myPosts.reduce((sum, p) => sum + (likeCountsMap[p.id] || 0), 0);
@@ -3588,6 +4058,8 @@
       if (activeSoundContext && document.getElementById("page-sound").classList.contains("active")) {
         renderSoundPage();
       }
+
+      await rebuildAllNotifications(false);
     }
 
     function renderHomePostCard(post) {
@@ -4017,7 +4489,357 @@
       await loadFeed();
     }
 
-    /* ---------------- 2. CHATS, 2s LONG-PRESS ACTIONS, MEDIA UPLOAD & PINK NEON DOT ---------------- */
+    /* ---------------- 2. CHATS, CALL OPTION BAR, 2-PERSON CALLS & PINK NEON DOT ---------------- */
+    function toggleCallOptionBar(event) {
+      if (event) event.stopPropagation();
+      const bar = document.getElementById("callOptionBar");
+      const btn = document.getElementById("openCallOptionBarBtn");
+      if (!bar) return;
+      const willOpen = !bar.classList.contains("open");
+      bar.classList.toggle("open", willOpen);
+      if (btn) btn.classList.toggle("active-call-trigger", willOpen);
+    }
+
+    function closeCallOptionBar() {
+      const bar = document.getElementById("callOptionBar");
+      const btn = document.getElementById("openCallOptionBarBtn");
+      if (bar) bar.classList.remove("open");
+      if (btn) btn.classList.remove("active-call-trigger");
+    }
+
+    function getCallRoomId(userA, userB) {
+      return [String(userA), String(userB)].sort().join("__");
+    }
+
+    function setupIncomingCallListener() {
+      if (!currentUser) return;
+      if (incomingSignalChannel) {
+        try { supabaseClient.removeChannel(incomingSignalChannel); } catch (_) {}
+      }
+      incomingSignalChannel = supabaseClient
+        .channel("texus_incoming_" + currentUser.id)
+        .on("broadcast", { event: "call-signal" }, payload => {
+          handleIncomingCallSignal(payload.payload || payload);
+        })
+        .subscribe();
+    }
+
+    function joinCallRoomChannel(roomId) {
+      if (callRoomChannel) {
+        try { supabaseClient.removeChannel(callRoomChannel); } catch (_) {}
+      }
+      callRoomChannel = supabaseClient
+        .channel("texus_call_room_" + roomId)
+        .on("broadcast", { event: "call-signal" }, payload => {
+          handleIncomingCallSignal(payload.payload || payload);
+        })
+        .subscribe();
+    }
+
+    function sendCallSignal(targetUserId, signalData) {
+      const roomId = getCallRoomId(currentUser.id, targetUserId);
+      const payloadWithMeta = {
+        ...signalData,
+        fromUserId: currentUser.id,
+        toUserId: targetUserId,
+        fromHandle: myProfile.username || "member",
+        fromName: myProfile.full_name || myProfile.username || "TexUs Member",
+        fromAvatar: myProfile.avatar_url || ""
+      };
+      if (callRoomChannel) {
+        callRoomChannel.send({
+          type: "broadcast",
+          event: "call-signal",
+          payload: payloadWithMeta
+        });
+      }
+      supabaseClient.channel("texus_incoming_" + targetUserId).send({
+        type: "broadcast",
+        event: "call-signal",
+        payload: payloadWithMeta
+      });
+    }
+
+    function createPeerConnection(targetUserId) {
+      if (peerConnection) {
+        try { peerConnection.close(); } catch (_) {}
+      }
+      const pc = new RTCPeerConnection({
+        iceServers: [
+          { urls: "stun:stun.l.google.com:19302" },
+          { urls: "stun:stun1.l.google.com:19302" }
+        ]
+      });
+
+      remoteCallStream = new MediaStream();
+      const remoteVideoEl = document.getElementById("remoteCallVideo");
+      const remoteAudioEl = document.getElementById("remoteCallAudio");
+      if (remoteVideoEl) remoteVideoEl.srcObject = remoteCallStream;
+      if (remoteAudioEl) remoteAudioEl.srcObject = remoteCallStream;
+
+      pc.ontrack = event => {
+        (event.streams[0] ? event.streams[0].getTracks() : [event.track]).forEach(track => {
+          if (track && !remoteCallStream.getTracks().some(t => t.id === track.id)) {
+            remoteCallStream.addTrack(track);
+          }
+        });
+        if (activeCallType === "video" && remoteVideoEl) {
+          remoteVideoEl.classList.add("active");
+          document.getElementById("callVoiceCard").classList.add("hidden");
+        }
+        document.getElementById("activeCallStatusText").textContent = "Connected";
+        startCallTimer();
+      };
+
+      pc.onicecandidate = event => {
+        if (event.candidate) {
+          sendCallSignal(targetUserId, {
+            kind: "ice-candidate",
+            candidate: event.candidate
+          });
+        }
+      };
+
+      pc.onconnectionstatechange = () => {
+        if (pc.connectionState === "connected") {
+          document.getElementById("activeCallStatusText").textContent = "Connected";
+          startCallTimer();
+        } else if (pc.connectionState === "disconnected" || pc.connectionState === "failed") {
+          document.getElementById("activeCallStatusText").textContent = "Connection lost";
+        }
+      };
+
+      if (localCallStream) {
+        localCallStream.getTracks().forEach(track => {
+          pc.addTrack(track, localCallStream);
+        });
+      }
+
+      peerConnection = pc;
+      return pc;
+    }
+
+    async function acquireCallMedia(isVideo) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error("Media devices are not supported in this browser.");
+      }
+      return await navigator.mediaDevices.getUserMedia({
+        audio: true,
+        video: isVideo ? { facingMode: "user" } : false
+      });
+    }
+
+    function openCallUI(partnerObj, callType, statusText) {
+      activeCallPartner = partnerObj;
+      activeCallType = callType;
+      isCallMuted = false;
+      isCallCamOff = false;
+
+      const displayName = partnerObj.full_name || partnerObj.username || "Friend";
+      const handle = partnerObj.username || "member";
+
+      document.getElementById("activeCallPartnerName").textContent = displayName;
+      document.getElementById("activeCallStatusText").textContent = statusText;
+      document.getElementById("callVoicePartnerTitle").textContent = "@" + handle;
+      document.getElementById("callModeBadge").textContent = callType === "video" ? "Video Call" : "Voice Call";
+      document.getElementById("callPartnerAvatar").innerHTML = renderAvatarContent(partnerObj, displayName);
+      document.getElementById("callTimerLabel").textContent = "00:00";
+
+      const remoteVideoEl = document.getElementById("remoteCallVideo");
+      const localPipEl = document.getElementById("callLocalPip");
+      const voiceCardEl = document.getElementById("callVoiceCard");
+      const camBtn = document.getElementById("toggleVideoCamBtn");
+
+      if (callType === "video") {
+        remoteVideoEl.classList.remove("active");
+        localPipEl.classList.add("active");
+        voiceCardEl.classList.remove("hidden");
+        camBtn.style.display = "inline-flex";
+      } else {
+        remoteVideoEl.classList.remove("active");
+        localPipEl.classList.remove("active");
+        voiceCardEl.classList.remove("hidden");
+        camBtn.style.display = "none";
+      }
+
+      document.getElementById("toggleMuteBtn").classList.remove("muted");
+      camBtn.classList.remove("muted");
+      document.getElementById("callOverlayModal").classList.add("open");
+    }
+
+    function startCallTimer() {
+      if (callTimerInterval) return;
+      callSecondsElapsed = 0;
+      callTimerInterval = setInterval(() => {
+        callSecondsElapsed += 1;
+        const mins = String(Math.floor(callSecondsElapsed / 60)).padStart(2, "0");
+        const secs = String(callSecondsElapsed % 60).padStart(2, "0");
+        const el = document.getElementById("callTimerLabel");
+        if (el) el.textContent = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    function stopCallTimer() {
+      if (callTimerInterval) {
+        clearInterval(callTimerInterval);
+        callTimerInterval = null;
+      }
+      callSecondsElapsed = 0;
+    }
+
+    async function startTwoPersonCall(callType) {
+      closeCallOptionBar();
+      if (!selectedPartner) return;
+
+      const target = selectedPartner;
+      joinCallRoomChannel(getCallRoomId(currentUser.id, target.id));
+      openCallUI(target, callType, `Calling @${target.username}...`);
+
+      try {
+        localCallStream = await acquireCallMedia(callType === "video");
+        if (callType === "video") {
+          const localVideo = document.getElementById("localCallVideo");
+          localVideo.srcObject = localCallStream;
+        }
+      } catch (err) {
+        alert("Could not access microphone/camera: " + err.message);
+        endActiveCall(false);
+        return;
+      }
+
+      const pc = createPeerConnection(target.id);
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+
+      sendCallSignal(target.id, {
+        kind: "call-invite",
+        callType,
+        offer: pc.localDescription
+      });
+    }
+
+    async function handleIncomingCallSignal(signal) {
+      if (!signal || !signal.fromUserId || signal.fromUserId === currentUser.id) return;
+      if (signal.toUserId && signal.toUserId !== currentUser.id) return;
+
+      if (signal.kind === "call-invite") {
+        pendingIncomingCall = signal;
+        const caller = profileMap[signal.fromUserId] || {
+          id: signal.fromUserId,
+          username: signal.fromHandle || "member",
+          full_name: signal.fromName || "TexUs Member",
+          avatar_url: signal.fromAvatar || ""
+        };
+        document.getElementById("incomingCallerAvatar").innerHTML = renderAvatarContent(caller, caller.username);
+        document.getElementById("incomingCallerName").textContent = caller.full_name || ("@" + caller.username);
+        document.getElementById("incomingCallTypeLabel").textContent =
+          signal.callType === "video" ? "Incoming Video Call..." : "Incoming Voice Call...";
+        document.getElementById("incomingCallBanner").classList.add("open");
+      } else if (signal.kind === "call-answer" && peerConnection && signal.answer) {
+        await peerConnection.setRemoteDescription(new RTCSessionDescription(signal.answer));
+        document.getElementById("activeCallStatusText").textContent = "Connected";
+        startCallTimer();
+      } else if (signal.kind === "ice-candidate" && peerConnection && signal.candidate) {
+        try {
+          await peerConnection.addIceCandidate(new RTCIceCandidate(signal.candidate));
+        } catch (_) {}
+      } else if (signal.kind === "call-decline" || signal.kind === "call-end") {
+        if (activeCallPartner && signal.fromUserId === activeCallPartner.id) {
+          endActiveCall(false);
+        }
+        if (pendingIncomingCall && signal.fromUserId === pendingIncomingCall.fromUserId) {
+          dismissIncomingCallBanner();
+        }
+      }
+    }
+
+    function dismissIncomingCallBanner() {
+      pendingIncomingCall = null;
+      document.getElementById("incomingCallBanner").classList.remove("open");
+    }
+
+    function declineIncomingCall() {
+      if (pendingIncomingCall) {
+        sendCallSignal(pendingIncomingCall.fromUserId, { kind: "call-decline" });
+      }
+      dismissIncomingCallBanner();
+    }
+
+    async function acceptIncomingCall() {
+      if (!pendingIncomingCall) return;
+      const incoming = pendingIncomingCall;
+      dismissIncomingCallBanner();
+
+      const caller = profileMap[incoming.fromUserId] || {
+        id: incoming.fromUserId,
+        username: incoming.fromHandle || "member",
+        full_name: incoming.fromName || "TexUs Member",
+        avatar_url: incoming.fromAvatar || ""
+      };
+      const callType = incoming.callType === "video" ? "video" : "voice";
+
+      joinCallRoomChannel(getCallRoomId(currentUser.id, caller.id));
+      openCallUI(caller, callType, "Connecting...");
+
+      try {
+        localCallStream = await acquireCallMedia(callType === "video");
+        if (callType === "video") {
+          document.getElementById("localCallVideo").srcObject = localCallStream;
+        }
+      } catch (err) {
+        alert("Could not access microphone/camera: " + err.message);
+        sendCallSignal(caller.id, { kind: "call-decline" });
+        endActiveCall(false);
+        return;
+      }
+
+      const pc = createPeerConnection(caller.id);
+      await pc.setRemoteDescription(new RTCSessionDescription(incoming.offer));
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+
+      sendCallSignal(caller.id, {
+        kind: "call-answer",
+        answer: pc.localDescription
+      });
+    }
+
+    function toggleCallMute() {
+      if (!localCallStream) return;
+      isCallMuted = !isCallMuted;
+      localCallStream.getAudioTracks().forEach(t => { t.enabled = !isCallMuted; });
+      const btn = document.getElementById("toggleMuteBtn");
+      btn.classList.toggle("muted", isCallMuted);
+      btn.textContent = isCallMuted ? "🔇" : "🎙️";
+    }
+
+    function toggleCallCamera() {
+      if (!localCallStream) return;
+      isCallCamOff = !isCallCamOff;
+      localCallStream.getVideoTracks().forEach(t => { t.enabled = !isCallCamOff; });
+      const btn = document.getElementById("toggleVideoCamBtn");
+      btn.classList.toggle("muted", isCallCamOff);
+      btn.textContent = isCallCamOff ? "📷" : "📹";
+    }
+
+    function endActiveCall(notifyPeer = true) {
+      if (notifyPeer && activeCallPartner) {
+        sendCallSignal(activeCallPartner.id, { kind: "call-end" });
+      }
+      stopCallTimer();
+      if (peerConnection) {
+        try { peerConnection.close(); } catch (_) {}
+        peerConnection = null;
+      }
+      if (localCallStream) {
+        localCallStream.getTracks().forEach(t => t.stop());
+        localCallStream = null;
+      }
+      remoteCallStream = null;
+      activeCallPartner = null;
+      document.getElementById("callOverlayModal").classList.remove("open");
+    }
+
     function insertQuickChatSmile() {
       const input = document.getElementById("messageInput");
       if (!input) return;
@@ -4510,6 +5332,9 @@
 
       unreadFromSenderCounts[friendId] = 0;
       clearReplyTarget();
+      closeCallOptionBar();
+      joinCallRoomChannel(getCallRoomId(currentUser.id, friendId));
+
       document.getElementById("chatHeaderAvatar").innerHTML = renderAvatarContent(selectedPartner, "✦");
       document.getElementById("chatPartnerName").textContent = selectedPartner.full_name || selectedPartner.username;
       document.getElementById("chatPartnerHandle").textContent = "@" + selectedPartner.username;
@@ -4522,6 +5347,7 @@
     function closePrivateChatTab() {
       selectedPartner = null;
       clearReplyTarget();
+      closeCallOptionBar();
       closeMessageActionsModal();
       activeChatTab = "friends";
       document.getElementById("subtab-suggested").classList.remove("active");
@@ -5185,6 +6011,7 @@
     }
 
     async function handleLogout() {
+      endActiveCall(false);
       stopCamera();
       if (syncPollTimer) clearInterval(syncPollTimer);
       await supabaseClient.auth.signOut();
