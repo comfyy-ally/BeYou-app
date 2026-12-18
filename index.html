@@ -12,149 +12,209 @@
   <div class="app-shell">
     <header class="topbar glass-panel">
       <div class="brand-logo">TexUs</div>
-      <div style="display:flex; align-items:center; gap:10px;">
+      <div class="topbar-right">
         <div class="current-user-pill">
           <span class="topbar-avatar" id="topbarAvatar">T</span>
           <span id="topbarUsername">@texus_creator</span>
         </div>
-        <button type="button" id="openSettingsModalBtn" class="three-stripes-btn" aria-label="Open menu">☰</button>
+        <button type="button" id="openSettingsMenuBtn" class="three-stripes-btn" aria-label="Open Settings Menu">☰</button>
       </div>
     </header>
 
-    <main id="mainWorkspace">
-      <section class="glass-panel page-card" id="homeWelcomeCard">
+    <main id="mainContent">
+      <!-- Default Home View -->
+      <section id="view-home" class="tex-page glass-panel page-card">
         <div class="home-header-row">
           <div>
-            <h1 class="page-title">Welcome to TexUs</h1>
-            <p class="page-subtitle" style="margin-bottom:0;">Open the menu to explore TexUs Studio, Offline Videos, Tex Wallet, Tex Promote, and Settings.</p>
+            <h1 class="page-title">TexUs</h1>
+            <p class="page-subtitle" style="margin-bottom:0;">Open the menu button to launch TexUs Studio, Offline Videos, Tex Wallet, Tex Promote, or Settings.</p>
           </div>
-          <button type="button" id="quickMenuBtn" class="neon-search-btn" aria-label="Menu">☰</button>
+          <button type="button" id="homeQuickMenuBtn" class="neon-search-btn" aria-label="Menu">☰</button>
         </div>
       </section>
 
-      <!-- 1. TexUs Studio Tab -->
-      <section id="tab-studio" class="tex-subtab glass-panel page-card" hidden>
+      <!-- 1. TexUs Studio Page -->
+      <section id="view-studio" class="tex-page glass-panel page-card" hidden>
         <div class="subtab-topbar">
-          <h2 class="page-title">🎬 TexUs Studio</h2>
-          <button type="button" class="secondary-btn" data-close-subtab>← Back</button>
+          <div>
+            <h1 class="page-title">🎬 TexUs Studio</h1>
+            <p class="page-subtitle" style="margin-bottom:0;">Overview, Insights, Performance, and Content</p>
+          </div>
+          <button type="button" class="secondary-btn" data-go-home>Home</button>
         </div>
+
         <div class="studio-nav-pills">
-          <button type="button" class="subtab-btn active" data-studio-section="overview">Overview</button>
-          <button type="button" class="subtab-btn" data-studio-section="insights">Insights</button>
-          <button type="button" class="subtab-btn" data-studio-section="performance">Performance</button>
-          <button type="button" class="subtab-btn" data-studio-section="content">Content</button>
+          <button type="button" class="subtab-btn active" data-studio-filter="all">All Sections</button>
+          <button type="button" class="subtab-btn" data-studio-filter="overview">Overview</button>
+          <button type="button" class="subtab-btn" data-studio-filter="insights">Insights</button>
+          <button type="button" class="subtab-btn" data-studio-filter="performance">Performance</button>
+          <button type="button" class="subtab-btn" data-studio-filter="content">Content</button>
         </div>
-        <div id="studioSectionContent"></div>
+
+        <div id="studioOverviewBlock" class="studio-section-block">
+          <h2 class="section-heading">Overview</h2>
+          <div id="studioOverviewCards" class="studio-stats-grid"></div>
+        </div>
+
+        <div id="studioInsightsBlock" class="studio-section-block">
+          <h2 class="section-heading">Insights</h2>
+          <div id="studioInsightsCard" class="studio-detail-card"></div>
+        </div>
+
+        <div id="studioPerformanceBlock" class="studio-section-block">
+          <h2 class="section-heading">Performance</h2>
+          <div id="studioPerformanceCard" class="studio-detail-card"></div>
+        </div>
+
+        <div id="studioContentBlock" class="studio-section-block">
+          <h2 class="section-heading">Content</h2>
+          <div id="studioContentList" class="member-cards-list"></div>
+        </div>
       </section>
 
-      <!-- 2. Offline Videos Tab -->
-      <section id="tab-offline-videos" class="tex-subtab" hidden>
+      <!-- 2. Offline Videos Page -->
+      <section id="view-offline-videos" class="tex-page" hidden>
         <div class="offline-header-bar glass-panel">
           <div>
-            <h2 class="page-title">📥 Offline Videos</h2>
-            <p id="offlineSyncStatus" class="page-subtitle" style="margin-bottom:0;">Auto-downloading reels for data-free playback...</p>
+            <h1 class="page-title">📥 Offline Videos</h1>
+            <p id="offlineDownloadStatus" class="page-subtitle" style="margin-bottom:0;">Auto-downloading reels so you can watch without using data...</p>
           </div>
-          <button type="button" class="secondary-btn" data-close-subtab>← Back</button>
+          <button type="button" class="secondary-btn" data-go-home>Home</button>
         </div>
-        <div id="offlineReelsFeed" class="reels-list"></div>
+        <div id="offlineReelsContainer" class="reels-list"></div>
       </section>
 
-      <!-- 3. Tex Wallet Tab -->
-      <section id="tab-wallet" class="tex-subtab glass-panel page-card" hidden>
+      <!-- 3. Tex Wallet Page -->
+      <section id="view-wallet" class="tex-page glass-panel page-card" hidden>
         <div class="subtab-topbar">
-          <h2 class="page-title">👛 Tex Wallet</h2>
-          <button type="button" class="secondary-btn" data-close-subtab>← Back</button>
+          <div>
+            <h1 class="page-title">👛 Tex Wallet</h1>
+            <p class="page-subtitle" style="margin-bottom:0;">Balance &amp; TexUs Studio Information</p>
+          </div>
+          <button type="button" class="secondary-btn" data-go-home>Home</button>
         </div>
+
         <div class="wallet-balance-card">
-          <span class="wallet-label">Current Balance</span>
-          <div id="walletBalanceDisplay" class="wallet-amount"></div>
+          <div class="wallet-label">Wallet Balance</div>
+          <div class="wallet-balance-row">
+            <span id="walletMoneyAmount" class="wallet-amount">0.00</span>
+            <span id="walletCurrencyBadge" class="wallet-currency-pill">ZAR</span>
+          </div>
+          <div class="wallet-currency-control">
+            <label for="walletCurrencySelect" class="wallet-label">Currency:</label>
+            <select id="walletCurrencySelect" class="glass-select wallet-inline-select">
+              <option value="ZAR|R">ZAR (R)</option>
+              <option value="USD|$">USD ($)</option>
+              <option value="EUR|€">EUR (€)</option>
+              <option value="GBP|£">GBP (£)</option>
+              <option value="NGN|₦">NGN (₦)</option>
+              <option value="KES|KSh">KES (KSh)</option>
+            </select>
+          </div>
         </div>
+
         <div class="wallet-studio-box">
-          <h3>TexUs Studio Information</h3>
-          <div id="walletStudioInfo"></div>
+          <h2 class="section-heading">TexUs Studio Information</h2>
+          <div id="walletStudioInfoBody"></div>
+          <button type="button" id="walletOpenStudioBtn" class="primary-btn" style="margin-top:12px;">Open TexUs Studio</button>
         </div>
       </section>
 
-      <!-- 4. Tex Promote Tab -->
-      <section id="tab-promote" class="tex-subtab glass-panel page-card" hidden>
+      <!-- 4. Tex Promote Page -->
+      <section id="view-promote" class="tex-page glass-panel page-card" hidden>
         <div class="subtab-topbar">
-          <h2 class="page-title">📢 Tex Promote</h2>
-          <button type="button" class="secondary-btn" data-close-subtab>← Back</button>
+          <div>
+            <h1 class="page-title">📢 Tex Promote</h1>
+            <p class="page-subtitle" style="margin-bottom:0;">Promote your own videos with growth packages</p>
+          </div>
+          <button type="button" class="secondary-btn" data-go-home>Home</button>
         </div>
-        <p class="page-subtitle">Choose one of your videos below and pick a promotion package.</p>
-        <h3 class="section-heading">Your Videos</h3>
-        <div id="promoteUserVideos" class="promote-videos-grid"></div>
-        <h3 class="section-heading" style="margin-top:18px;">Promotion Packages</h3>
-        <div id="promotePackagesList" class="promote-packages-grid"></div>
+
+        <h2 class="section-heading">Your Videos Only</h2>
+        <div id="promoteMyVideosList" class="promote-videos-grid"></div>
+
+        <h2 class="section-heading" style="margin-top:20px;">Promotion Packages</h2>
+        <div id="promotePackagesGrid" class="promote-packages-grid"></div>
+        <p id="promoteStatusBanner" class="promote-status-text"></p>
       </section>
 
-      <!-- 5. Settings Tab -->
-      <section id="tab-settings-page" class="tex-subtab glass-panel page-card" hidden>
+      <!-- 5. Settings Page -->
+      <section id="view-settings-page" class="tex-page glass-panel page-card" hidden>
         <div class="subtab-topbar">
-          <h2 class="page-title">⚙️ Settings</h2>
-          <button type="button" class="secondary-btn" data-close-subtab>← Back</button>
+          <div>
+            <h1 class="page-title">⚙️ Settings</h1>
+            <p class="page-subtitle" style="margin-bottom:0;">Account, theme, verification, About TexUs, TexAi, and session</p>
+          </div>
+          <button type="button" class="secondary-btn" data-go-home>Home</button>
         </div>
 
-        <div class="settings-block">
+        <div class="settings-section-card">
           <h3>Account Information</h3>
-          <p id="accountInfoText"></p>
+          <div id="settingsAccountInfo"></div>
         </div>
 
-        <div class="settings-block">
+        <div class="settings-section-card">
           <h3>Account Details</h3>
-          <div id="accountDetailsText"></div>
+          <div id="settingsAccountDetails"></div>
         </div>
 
-        <div class="settings-block">
+        <div class="settings-section-card">
           <h3>App Theme</h3>
-          <select id="appThemeSelect" class="glass-select" style="margin-bottom:0;">
-            <option value="pink-glass">Neon Pink Glass (Default)</option>
+          <p class="page-subtitle" style="margin-bottom:8px;">Choose how TexUs looks across your screen.</p>
+          <select id="settingsThemeSelect" class="glass-select" style="margin-bottom:0;">
+            <option value="pink-glass">Pink Glass (Default)</option>
             <option value="midnight-berry">Midnight Berry</option>
-            <option value="pastel-blush">Soft Pastel Blush</option>
+            <option value="pastel-blush">Pastel Blush</option>
           </select>
         </div>
 
-        <div class="settings-block">
+        <div class="settings-section-card">
           <h3>Account Verification</h3>
-          <p id="verificationStatusText"></p>
-          <button type="button" id="requestVerifyBtn" class="primary-btn" style="margin-top:8px;">Request Verification</button>
+          <p id="settingsVerificationStatus" style="margin-bottom:10px;"></p>
+          <button type="button" id="settingsVerifyBtn" class="primary-btn">Request Account Verification</button>
         </div>
 
-        <div class="settings-block">
+        <div class="settings-section-card">
           <h3>About TexUs</h3>
-          <p>TexUs is a space to watch and share short reels, connect with friends, and manage your creator activity.</p>
+          <p>TexUs is a social video and messaging platform built for sharing short reels, tracking creator stats in TexUs Studio, saving reels for offline viewing, and connecting with friends.</p>
         </div>
 
-        <div class="settings-block">
+        <div class="settings-section-card">
           <h3>🤖 TexAi Assistant</h3>
-          <p class="page-subtitle" style="margin-bottom:10px;">Ask TexAi for help navigating any tab or feature in TexUs.</p>
-          <div id="texAiMessages" class="texai-chat-log"></div>
-          <div style="display:flex; gap:8px; margin-top:8px;">
-            <input type="text" id="texAiInput" class="glass-input" style="margin-bottom:0;" placeholder="Ask TexAi how to use a feature..." />
-            <button type="button" id="texAiSendBtn" class="primary-btn">Ask</button>
+          <p class="page-subtitle" style="margin-bottom:10px;">TexAi is your built-in app guide whenever you need help finding features or navigating TexUs.</p>
+          <div class="texai-quick-prompts">
+            <button type="button" class="secondary-btn texai-prompt-chip" data-texai-q="How do I use TexUs Studio?">TexUs Studio help</button>
+            <button type="button" class="secondary-btn texai-prompt-chip" data-texai-q="How do offline videos work without data?">Offline videos help</button>
+            <button type="button" class="secondary-btn texai-prompt-chip" data-texai-q="How does Tex Wallet work?">Tex Wallet help</button>
+            <button type="button" class="secondary-btn texai-prompt-chip" data-texai-q="How does Tex Promote work?">Tex Promote help</button>
+          </div>
+          <div id="texAiChatBox" class="texai-chat-log"></div>
+          <div class="texai-input-row">
+            <input type="text" id="texAiChatInput" class="glass-input" style="margin-bottom:0;" placeholder="Ask TexAi for guidance on TexUs..." />
+            <button type="button" id="texAiChatSend" class="primary-btn">Send</button>
           </div>
         </div>
 
-        <div class="settings-block" style="border-bottom:none;">
-          <button type="button" id="logoutAccountBtn" class="share-option-btn danger" style="justify-content:center;">Log Out</button>
+        <div class="settings-section-card" style="border-bottom:none;">
+          <button type="button" id="settingsLogoutBtn" class="share-option-btn danger" style="justify-content:center;">Log Out</button>
         </div>
       </section>
     </main>
   </div>
 
   <!-- Settings Modal Sheet -->
-  <div id="settingsModal" class="share-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+  <div id="settingsSheetModal" class="share-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsSheetTitle">
     <div class="share-sheet">
       <div class="share-sheet-header">
-        <span id="settingsModalTitle" class="share-sheet-title">Settings</span>
-        <button type="button" id="closeSettingsModalBtn" class="secondary-btn" style="padding:6px 12px;">✕</button>
+        <span id="settingsSheetTitle" class="share-sheet-title">Settings</span>
+        <button type="button" id="closeSettingsSheetBtn" class="secondary-btn" style="padding:6px 12px;">✕</button>
       </div>
-      <div id="settingsSheetMenu" class="settings-menu">
-        <button type="button" class="settings-item" data-open-tab="studio">🎬 TexUs Studio</button>
-        <button type="button" class="settings-item" data-open-tab="offline-videos">📥 offline videos</button>
-        <button type="button" class="settings-item" data-open-tab="wallet">👛 Tex Wallet</button>
-        <button type="button" class="settings-item" data-open-tab="promote">📢 Tex Promote</button>
-        <button type="button" class="settings-item" data-open-tab="settings-page">⚙️ Settings</button>
+      <div class="settings-menu">
+        <button type="button" class="settings-item" data-launch-page="studio">🎬 TexUs Studio</button>
+        <button type="button" class="settings-item" data-launch-page="offline-videos">📥 offline videos</button>
+        <button type="button" class="settings-item" data-launch-page="wallet">👛 Tex Wallet</button>
+        <button type="button" class="settings-item" data-launch-page="promote">📢 Tex Promote</button>
+        <button type="button" class="settings-item" data-launch-page="settings-page">⚙️ Settings</button>
       </div>
     </div>
   </div>
