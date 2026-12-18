@@ -2785,14 +2785,29 @@
         <button type="button" class="secondary-btn" onclick="closeSettingsModal()">✕</button>
       </div>
 
-      <button type="button" class="share-option-btn" onclick="closeSettingsModal(); openEditProfilePage();">
-        <span>✏️</span>
-        <span>Edit Profile</span>
+      <button type="button" class="share-option-btn" onclick="closeSettingsModal(); handleSettingsOption('TexUs Studio');">
+        <span>🎬</span>
+        <span>TexUs Studio</span>
       </button>
 
-      <button type="button" class="share-option-btn danger" onclick="closeSettingsModal(); handleLogout();">
-        <span>🚪</span>
-        <span>Log Out</span>
+      <button type="button" class="share-option-btn" onclick="closeSettingsModal(); handleSettingsOption('offline videos');">
+        <span>📥</span>
+        <span>offline videos</span>
+      </button>
+
+      <button type="button" class="share-option-btn" onclick="closeSettingsModal(); handleSettingsOption('Tex Wallet');">
+        <span>👛</span>
+        <span>Tex Wallet</span>
+      </button>
+
+      <button type="button" class="share-option-btn" onclick="closeSettingsModal(); handleSettingsOption('Tex Promote');">
+        <span>📣</span>
+        <span>Tex Promote</span>
+      </button>
+
+      <button type="button" class="share-option-btn" onclick="closeSettingsModal(); handleSettingsOption('Settings');">
+        <span>⚙️</span>
+        <span>Settings</span>
       </button>
     </div>
   </div>
@@ -3051,6 +3066,10 @@
 
     function closeSettingsModal() {
       document.getElementById("settingsModal").classList.remove("open");
+    }
+
+    function handleSettingsOption(optionName) {
+      alert(optionName);
     }
 
     function updateInboxBadge() {
@@ -3723,7 +3742,6 @@
       if (!currentUser) return;
       const combined = [];
 
-      // 1. Follow notifications
       followerEvents.forEach(ev => {
         if (ev.follower_id === currentUser.id) return;
         const actor = profileMap[ev.follower_id] || { username: "member", full_name: "Member" };
@@ -3739,7 +3757,6 @@
         });
       });
 
-      // 2. Post likes & 3. Post tags
       const myPostIds = allPostsRaw
         .filter(p => p.user_id === currentUser.id)
         .map(p => p.id);
@@ -3783,7 +3800,6 @@
         }
       });
 
-      // 4. Comments using my username
       const candidatePostIds = allPostsRaw.map(p => p.id);
       if (candidatePostIds.length) {
         const { data: commentRows } = await supabaseClient
@@ -5192,7 +5208,13 @@
     }
 
     async function deleteChatMessage(msgId) {
-      if (!msgId) return;
+      if (!msgId || !currentUser) return;
+      const msg = conversationMessagesById[String(msgId)];
+      if (msg && msg.sender_id !== currentUser.id) {
+        alert("You can only delete your own messages.");
+        return;
+      }
+
       const { error } = await supabaseClient
         .from("messages")
         .delete()
