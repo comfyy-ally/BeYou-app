@@ -55,7 +55,9 @@
       { id: "pkg_views", label: "Get More Views", perk: "+2,500 views", cost: 55 },
       { id: "pkg_profile_views", label: "Get More Profile Views", perk: "+1,200 profile views", cost: 35 }
     ],
-    selectedPromoteVideoId: "vid_101"
+    selectedPromoteVideoId: "vid_101",
+    backendCheckoutUrl: "/api/promotions/checkout",
+    backendWebhookUrl: "/api/webhooks/payment"
   };
 
   function applyTheme(themeName) {
@@ -64,38 +66,37 @@
     localStorage.setItem("texus_theme", themeName);
   }
 
+  function buildPageUrl(pageKey) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("page", pageKey);
+    url.hash = `#${pageKey}`;
+    return url.toString();
+  }
+
+  function syncNewTabLinks() {
+    PAGE_KEYS.forEach((key) => {
+      const link = document.getElementById(`newTabLink-${key}`);
+      if (link) link.href = buildPageUrl(key);
+    });
+  }
+
   function syncTopbar() {
     const avatarEl = document.getElementById("topbarAvatar");
     const userEl = document.getElementById("topbarUsername");
     if (avatarEl) avatarEl.textContent = state.user.name.charAt(0).toUpperCase();
     if (userEl) userEl.textContent = state.user.handle;
     applyTheme(state.user.theme);
+    syncNewTabLinks();
   }
 
-  // Settings Modal Controls
-  const settingsSheetModal = document.getElementById("settingsSheetModal");
-
   function openSettingsSheet() {
-    if (settingsSheetModal) settingsSheetModal.classList.add("open");
+    const modal = document.getElementById("settingsSheetModal");
+    if (modal) modal.classList.add("open");
   }
 
   function closeSettingsSheet() {
-    if (settingsSheetModal) settingsSheetModal.classList.remove("open");
-  }
-
-  document.getElementById("openSettingsMenuBtn")?.addEventListener("click", openSettingsSheet);
-  document.getElementById("homeQuickMenuBtn")?.addEventListener("click", openSettingsSheet);
-  document.getElementById("closeSettingsSheetBtn")?.addEventListener("click", closeSettingsSheet);
-
-  settingsSheetModal?.addEventListener("click", (e) => {
-    if (e.target === settingsSheetModal) closeSettingsSheet();
-  });
-
-  function buildPageUrl(pageKey) {
-    const url = new URL(window.location.href);
-    url.searchParams.set("page", pageKey);
-    url.hash = `#${pageKey}`;
-    return url.toString();
+    const modal = document.getElementById("settingsSheetModal");
+    if (modal) modal.classList.remove("open");
   }
 
   function activatePage(pageKey) {
@@ -110,6 +111,14 @@
       activeSection.hidden = false;
     }
 
+    if (validKey !== "home") {
+      try {
+        history.replaceState(null, "", `#${validKey}`);
+      } catch (_) {
+        window.location.hash = validKey;
+      }
+    }
+
     if (validKey === "studio") renderStudioPage();
     if (validKey === "offline-videos") renderOfflineVideosPage();
     if (validKey === "wallet") renderWalletPage();
@@ -117,26 +126,109 @@
     if (validKey === "settings-page") renderSettingsPage();
   }
 
-  // Clicking any button in the Settings menu opens a new tab for that page
-  document.querySelectorAll("[data-launch-page]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const pageKey = btn.getAttribute("data-launch-page");
-      closeSettingsSheet();
-      const targetUrl = buildPageUrl(pageKey);
-      const newTab = window.open(targetUrl, "_blank", "noopener,noreferrer");
-      if (!newTab) {
-        window.location.href = targetUrl;
-      }
+  // Backend / Pending Order / Webhook Helpers (for server or test integration)
+  async function createPendingOrderOnBackend({ userId, videoId, packageId, amount, currency }) {
+    const response = await fetch(state.backendCheckoutUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId, videoId, packageId, amount, currency })
     });
-  });
 
-  document.querySelectorAll("[data-go-home]").forEach((btn) => {
-    btn.addEventListener("click", () => {
+    if (!response.ok) {
+      throw new Error(`Checkout request failed (${response.status})`);
+    }
+
+    return response.json();
+  }
+
+  async function sendTestPaymentWebhook({ orderId, paymentStatus = "success" }) {
+    const response = await fetch(state.backendWebhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ orderId, paymentStatus })
+    });
+
+    if (!response.ok) {
+      throw new Error(`Webhook request failed (${response.status})`);
+    }
+
+    return response.json();
+  }
+
+  // Event delegation for settings menu and page controls
+  document.addEventListener("click", (e) => {
+    const target = e.target;
+    if (!(target instanceof Element)) return;
+
+    if (target.closest("#openSettingsMenuBtn") || target.closest("#homeQuickMenuBtn")) {
+      e.preventDefault();
+      openSettingsSheet();
+      return;
+    }
+
+    if (target.closest("#closeSettingsSheetBtn") || target.id === "settingsSheetModal") {
+      e.preventDefault();
+      closeSettingsSheet();
+      return;
+    }
+
+    const launchBtn = target.closest("[data-launch-page]");
+    if (launchBtn) {
+      e.preventDefault();
+      const pageKey = launchBtn.getAttribute("data-launch-page");
+      closeSettingsSheet();
+      activatePage(pageKey);
+      return;
+    }
+
+    if (target.closest("[data-go-home]")) {
+      e.preventDefault();
       const url = new URL(window.location.href);
       url.searchParams.delete("page");
-      history.replaceState(null, "", url.pathname + url.search);
+      try {
+        history.replaceState(null, "", url.pathname + url.search);
+      } catch (_) {
+        window.location.hash = "";
+      }
       activatePage("home");
-    });
+      return;
+    }
+
+    const studioFilterBtn = target.closest("[data-studio-filter]");
+    if (studioFilterBtn) {
+      const filter = studioFilterBtn.getAttribute("data-studio-filter");
+      document.querySelectorAll("[data-studio-filter]").forEach((b) => {
+        b.classList.toggle("active", b === studioFilterBtn);
+      });
+      renderStudioPage(filter);
+      return;
+    }
+
+    const pickVideoBtn = target.closest("[data-pick-video]");
+    if (pickVideoBtn) {
+      state.selectedPromoteVideoId = pickVideoBtn.getAttribute("data-pick-video");
+      renderPromotePage();
+      return;
+    }
+
+    const selectPkgBtn = target.closest("[data-select-pkg]");
+    if (selectPkgBtn) {
+      const pkg = state.packages.find((p) => p.id === selectPkgBtn.getAttribute("data-select-pkg"));
+      const userOnlyVideos = state.videos.filter((v) => v.ownerId === state.user.id);
+      const targetVid = userOnlyVideos.find((v) => v.id === state.selectedPromoteVideoId);
+      const statusBanner = document.getElementById("promoteStatusBanner");
+      if (statusBanner && pkg && targetVid) {
+        statusBanner.textContent = `Pending order ready: "${pkg.label}" (${pkg.perk}) for "${targetVid.caption}" (${state.user.currencySymbol}${pkg.cost} ${state.user.currency}). Connect your backend route at ${state.backendCheckoutUrl} to persist pending orders.`;
+      }
+      return;
+    }
+
+    const promptBtn = target.closest("[data-texai-q]");
+    if (promptBtn) {
+      const q = promptBtn.getAttribute("data-texai-q");
+      addTexAiMessage("user", q);
+      setTimeout(() => addTexAiMessage("bot", answerTexAi(q)), 150);
+    }
   });
 
   // 1. TexUs Studio (Insights, Overview, Performance, Content)
@@ -201,16 +293,6 @@
         : `<div class="empty-state">No content items available yet.</div>`;
     }
   }
-
-  document.querySelectorAll("[data-studio-filter]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const filter = btn.getAttribute("data-studio-filter");
-      document.querySelectorAll("[data-studio-filter]").forEach((b) => {
-        b.classList.toggle("active", b === btn);
-      });
-      renderStudioPage(filter);
-    });
-  });
 
   // 2. Offline Videos (Reels layout + automatic download for data-free watching)
   async function autoDownloadAllReels(reels) {
@@ -306,22 +388,20 @@
       studioInfoEl.innerHTML = `
         <p><strong>Studio Account:</strong> ${state.user.name} (${state.user.handle})</p>
         <p style="margin-top:6px;"><strong>Studio Content Count:</strong> ${myCount} video(s) tracked in TexUs Studio.</p>
-        <p style="margin-top:6px;">View your full overview, insights, performance, and content inside TexUs Studio.</p>
+        <p style="margin-top:6px;">View your overview, insights, performance, and content inside TexUs Studio.</p>
       `;
     }
 
-    document.getElementById("walletOpenStudioBtn")?.addEventListener("click", () => {
-      const url = buildPageUrl("studio");
-      const win = window.open(url, "_blank", "noopener,noreferrer");
-      if (!win) activatePage("studio");
-    });
+    const openStudioBtn = document.getElementById("walletOpenStudioBtn");
+    if (openStudioBtn) {
+      openStudioBtn.onclick = () => activatePage("studio");
+    }
   }
 
   // 4. Tex Promote (User's videos only + 4 promotion packages)
   function renderPromotePage() {
     const videosGrid = document.getElementById("promoteMyVideosList");
     const packagesGrid = document.getElementById("promotePackagesGrid");
-    const statusBanner = document.getElementById("promoteStatusBanner");
 
     const userOnlyVideos = state.videos.filter((v) => v.ownerId === state.user.id);
     if (!state.selectedPromoteVideoId && userOnlyVideos[0]) {
@@ -345,13 +425,6 @@
             )
             .join("")
         : `<div class="empty-state">You have no videos available to promote yet.</div>`;
-
-      videosGrid.querySelectorAll("[data-pick-video]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.selectedPromoteVideoId = btn.getAttribute("data-pick-video");
-          renderPromotePage();
-        });
-      });
     }
 
     if (packagesGrid) {
@@ -368,16 +441,6 @@
         `
         )
         .join("");
-
-      packagesGrid.querySelectorAll("[data-select-pkg]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const pkg = state.packages.find((p) => p.id === btn.getAttribute("data-select-pkg"));
-          const targetVid = userOnlyVideos.find((v) => v.id === state.selectedPromoteVideoId);
-          if (statusBanner && pkg && targetVid) {
-            statusBanner.textContent = `Selected "${pkg.label}" (${pkg.perk}) for your video "${targetVid.caption}".`;
-          }
-        });
-      });
     }
   }
 
@@ -466,14 +529,6 @@
 
   addTexAiMessage("bot", "Hi! I'm TexAi, your TexUs assistant. Ask me how any feature works.");
 
-  document.querySelectorAll("[data-texai-q]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const q = btn.getAttribute("data-texai-q");
-      addTexAiMessage("user", q);
-      setTimeout(() => addTexAiMessage("bot", answerTexAi(q)), 150);
-    });
-  });
-
   document.getElementById("texAiChatSend")?.addEventListener("click", () => {
     const input = document.getElementById("texAiChatInput");
     if (!input) return;
@@ -501,6 +556,11 @@
 
     return "home";
   }
+
+  window.TexUsCheckoutHelpers = {
+    createPendingOrderOnBackend,
+    sendTestPaymentWebhook
+  };
 
   syncTopbar();
   activatePage(resolveInitialPage());
